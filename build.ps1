@@ -1,4 +1,4 @@
-param([switch]$Personal)
+param([switch]$Personal,[switch]$UseInstalledSdk)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Get-BuildTool($Name, $Url) {
@@ -13,6 +13,13 @@ function Get-BuildTool($Name, $Url) {
         Rename-Item -LiteralPath "$dir.tmp" -NewName $Name
     }
 }
+if($UseInstalledSdk){
+    $bt=Join-Path $env:ANDROID_HOME 'build-tools/36.0.0'
+    $android=Join-Path $env:ANDROID_HOME 'platforms/android-36/android.jar'
+    if(!(Test-Path "$bt/aapt2.exe") -or !(Test-Path $android)){throw 'Install Android Platform 36 and Build Tools 36.0.0 first'}
+    if($env:JAVA_HOME_17_X64){$env:JAVA_HOME=$env:JAVA_HOME_17_X64}
+    $env:Path="$env:JAVA_HOME\bin;$env:Path"
+}else{
 Get-BuildTool 'platform' 'https://dl.google.com/android/repository/platform-36_r02.zip'
 Get-BuildTool 'tools' 'https://dl.google.com/android/repository/build-tools_r36_windows.zip'
 Get-BuildTool 'jdk' 'https://corretto.aws/downloads/latest/amazon-corretto-17-x64-windows-jdk.zip'
@@ -20,6 +27,7 @@ $env:JAVA_HOME = (Get-ChildItem .tools/jdk -Directory | Select-Object -First 1).
 $env:Path="$env:JAVA_HOME\bin;$env:Path"
 $bt = (Get-ChildItem .tools/tools -Directory | Select-Object -First 1).FullName
 $android = (Resolve-Path .tools/platform/android-36/android.jar).Path
+}
 $work = "build/$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force "$work/classes","$work/gen",dist,.signing | Out-Null
 function Invoke-BuildCommand($Exe) {
@@ -53,6 +61,7 @@ Invoke-BuildCommand jar.exe uf "$work/base.apk" -C $work classes.dex
 Invoke-BuildCommand "$bt/zipalign.exe" -f -p 4 "$work/base.apk" "$work/aligned.apk"
 $key = '.signing/prototype.jks'
 if(!(Test-Path $key)){
+    if($env:GITHUB_ACTIONS -eq "true" -and $env:GITHUB_REF_TYPE -eq "tag"){throw "Missing personal signing key"}
     Invoke-BuildCommand keytool.exe -genkeypair -keystore $key -storepass android -keypass android -alias kotsu -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Kotsukotsu Local Prototype'
 }
 Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" sign --ks $key --ks-pass pass:android --out $apk "$work/aligned.apk"

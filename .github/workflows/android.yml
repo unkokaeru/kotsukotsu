@@ -1,0 +1,66 @@
+name: Android
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check planner and import rules
+        run: node --test tests/model.test.js tests/plan.test.js
+      - name: Compile the personal APK with a disposable key
+        if: github.ref_type != 'tag'
+        run: ./build.ps1 -Personal -UseInstalledSdk
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: windows-2025
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check release tag and branch
+        run: |
+          $version = ([xml](Get-Content app/AndroidManifest.xml -Raw)).manifest.versionName
+          if($env:GITHUB_REF_NAME -cne "v$version" -or $version -notmatch '^\d+\.\d+\.\d+$'){throw "Tag must match android:versionName"}
+          git merge-base --is-ancestor HEAD origin/main
+          if($LASTEXITCODE){throw 'Release commit must be on main'}
+      - name: Sign and verify personal update
+        env:
+          PERSONAL_KEYSTORE_B64: ${{ secrets.PERSONAL_KEYSTORE_B64 }}
+        run: |
+          if(!$env:PERSONAL_KEYSTORE_B64){throw 'Configure PERSONAL_KEYSTORE_B64 before releasing'}
+          New-Item .signing -ItemType Directory -Force | Out-Null
+          [IO.File]::WriteAllBytes((Join-Path $pwd '.signing/prototype.jks'), [Convert]::FromBase64String($env:PERSONAL_KEYSTORE_B64))
+          Remove-Item Env:PERSONAL_KEYSTORE_B64
+          try {
+            ./build.ps1 -Personal -UseInstalledSdk
+            if($LASTEXITCODE){throw 'Build failed'}
+          } finally {
+            Remove-Item -LiteralPath '.signing/prototype.jks' -ErrorAction SilentlyContinue
+          }
+          $cert = & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar "$env:ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" verify --print-certs dist/kotsukotsu-fresh.apk
+          if($LASTEXITCODE -or ($cert -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw 'Certificate mismatch'}
+          Copy-Item dist/kotsukotsu-fresh.apk dist/kotsukotsu.apk
+          (Get-FileHash dist/kotsukotsu.apk).Hash.ToLower() + '  kotsukotsu.apk' | Set-Content -Encoding ascii dist/SHA256.txt
+      - name: Publish APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "Personal edition for Android. Install over your existing personal copy to keep your plans. For a new plan, open Settings and choose Import a plan."
+          gh release create $env:GITHUB_REF_NAME --verify-tag --title "kotsukotsu $env:GITHUB_REF_NAME" --notes $notes dist/kotsukotsu.apk dist/SHA256.txt
+
