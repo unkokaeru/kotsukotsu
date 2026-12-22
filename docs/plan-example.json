@@ -1,0 +1,33 @@
+{
+  "format": "kotsukotsu.plan/1",
+  "name": "My week",
+  "notes": [
+    "Check meeting length"
+  ],
+  "routines": [
+    {
+      "title": "Practise guitar",
+      "area": "Music",
+      "days": [
+        "Tue",
+        "Thu"
+      ],
+      "time": "18:30",
+      "minutes": 15,
+      "source": "suggested",
+      "cue": "After dinner",
+      "steps": [
+        "Pick up my guitar",
+        "Play the chorus"
+      ],
+      "mini": "Play one chord"
+    },
+    {
+      "title": "Collect parcel",
+      "area": "Home",
+      "date": "2030-05-15",
+      "minutes": 10,
+      "source": "fixed"
+    }
+  ]
+}

@@ -1,8 +1,17 @@
 # Release checks
 
+## 1.1.0 · version code 4
+
+The personal update keeps the package ID and signing certificate from 1.0.0. Android 16 emulator checks included installing over 1.0.0, opening setup, copying the prompt, choosing a synthetic plan with Android's file picker, unchecking one routine, saving and reopening. No private data is in the fixture.
+
+- `node --test tests/model.test.js tests/plan.test.js` runs 18 tests, including date rollover, continuations, repeat imports, history preservation and removal with a running timer.
+- `node tests/ui.js` and `node tests/import-ui.js` use the local Playwright package and Comet. The import checks include a failed write, trying again, Undo, interrupted editing, optional items, a 320-pixel layout, dark appearance and large text. An optional file argument exercises a local plan without logging its contents.
+- `python tests/qr.py --version 1.1.0` uses Segno, Pillow and ZXing-C++ to generate the stable and tagged APK codes. It decodes the images and compares every byte to the intended URLs. The separate private plan option writes alongside the supplied local text file.
+- `node docs/handbook/build.js` checks four kinds of references per decision, colour coverage, layout, mobile reading and search. This edition has 252 entries, 72 sources and 60 pages.
+
 ## 1.0.0 · version code 3
 
-Both packages target Android 16, API 36. The [checksums](../dist/SHA256.txt) refer to the current APK and signed AAB. Local verification uses apksigner, jarsigner, bundletool 1.18.3 and an APK generated from the signed AAB. The upload certificate is self-signed. Verification reports the expected issuer and timestamp warnings. A local signature cannot establish that Play has accepted a release.
+Both packages target Android 16, API 36. The original local checksums refer to the 1.0.0 APK and signed AAB. Local verification uses apksigner, jarsigner, bundletool 1.18.3 and an APK generated from the signed AAB. The upload certificate is self-signed. Verification reports the expected issuer and timestamp warnings. A local signature cannot establish that Play has accepted a release.
 
 - On a separate Android 15 AOSP emulator with WebView 124, the test APK updated over 0.2.0. An existing Study session and its completion remained. The Play application ID installed alongside the test copy. Captures used a 1080 × 1920 viewport at 360 dpi. Checked Today at 150% system font size and returned it to normal.
 - Restored the fictional JSON file created by tests/store-demo.js through Android Downloads, checked the count prompt, started focus, ticked a step, finished the routine and reviewed Plan, Areas and Progress. Android permission was requested only after enabling the card. The silent card displayed Ring Gran, the time, cue and 4/7 done. Start opened its five-minute timer. Export to Downloads produced a valid JSON file with seven areas and eight routines. Settings displayed the export date.
