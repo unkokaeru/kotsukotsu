@@ -107,10 +107,10 @@ function clearSamples(){
 }
 // Keep the actual form nodes alive so cancelling a dismissal also preserves selection and scroll.
 let deferred=null;
-function protectDraft(next,skip=false){
+function protectDraft(next,skip=false,review=false){
     if(deferred)return true;
     const form=$("#overlay form");
-    if(!form||(!form.dataset.dirty&&!(modal==="guide"&&wizard?.t&&wizard.stage===3&&!skip)))return false;
+    if(!review&&(!form||(!form.dataset.dirty&&!(modal==="guide"&&wizard?.t&&wizard.stage===3&&!skip))))return false;
     deferred=next;
     const sheet=$(".sheet");
     sheet.inert=true;
@@ -130,7 +130,7 @@ document.addEventListener("input",markEdited);
 document.addEventListener("change",markEdited);
 function dispatch(act,v,confirmed=false){
     if(deferred)return resolveDraft(act==="discard");
-    const exits=["close","outside","guide","guideBack","templates","archive","pauseTask","samples","pattern","clearJournal","journal","import","bring","planFile"];
+    const exits=["close","outside","guide","guideBack","templates","archive","pauseTask","samples","pattern","clearJournal","journal","import","bring","planFile","imports"];
     if(!confirmed&&exits.includes(act)&&!(act==="outside"&&modal==="guide")&&protectDraft(()=>dispatch(act,v,true),act==="guideBack"&&wizard?.stage===3))return;
     switch(act){
         case "outside":case "close":
@@ -146,6 +146,9 @@ function dispatch(act,v,confirmed=false){
             document.querySelectorAll('#planRows input:not(:disabled)').forEach(el=>el.checked=act==="planAll");
             return updateReview();
         case "planAdd":return addPlan();
+        case "imports":return showImports();
+        case "planRemove":return removePlan(v,false);
+        case "planRemoveConfirmed":return removePlan(v,true);
         case "guide":return guide();
         case "guideBack":return guideBack();
         case "guidePick":return pickGuide(v);
@@ -267,7 +270,7 @@ window.kotsuBack=function(confirmed=false){
 };
 document.addEventListener("keydown",e=>{if(e.key==="Escape")window.kotsuBack()});
 window.openReminder=(k,begin=false,confirmed=false)=>{
-    if(!confirmed&&protectDraft(()=>window.openReminder(k,begin,true)))return;
+    if(!confirmed&&protectDraft(()=>window.openReminder(k,begin,true),false,modal==="reviewPlan"))return;
     if(begin&&get(k)&&!closed(get(k).log)&&k.slice(-10)===today()&&!S.focus){go("today");return start(k)}
     if(S.focus?.key===k)return showFocus();
     if(get(k)){go("today",k.slice(-10));detail(k)}

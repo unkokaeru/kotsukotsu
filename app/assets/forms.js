@@ -145,6 +145,7 @@ function settings(){
     ${sub("Saved on this device. Backups include routines, notes and history in plain text. Keep them private.")}
     ${native?`<p id="lastExport" class="sub">${exportDate()}</p>`:""}
     <div class="actions">${btn("export","Export","soft")}${btn("import","Restore","soft")}</div>
+    ${S.tasks.some(t=>t.importBatch)?btn("imports","Manage previous imports","soft wide"):""}
     ${S.tasks.some(t=>t.sample)?btn("samples","Manage starter routines","text wide"):""}
     <details class="policy"><summary>Privacy policy</summary><h3>kotsukotsu privacy policy</h3>${privacy.map(([h,p])=>title(h,3)+`<p>${esc(p)}</p>`).join("")}</details>
     <details class="policy"><summary>Typeface & licence</summary><pre>${esc(native?.fontLicence?.()||"Nunito · Copyright 2014 The Nunito Project Authors · SIL Open Font License 1.1")}</pre></details>
@@ -213,6 +214,7 @@ function saveForm(e){
         case "areaForm":{
             if(!v.name.trim())return formError("Give the area a name.");
             if(S.areas.some(a=>a.id!==draft.id&&a.name.toLowerCase()===v.name.trim().toLowerCase()))return formError("That name is already in use.");
+            delete draft.importBatch;
             Object.assign(draft,{name:v.name.trim(),why:v.why.trim(),goal:+v.goal,icon:v.icon});
             if(!S.areas.includes(draft))S.areas.push(draft);
             areaId=draft.id;break;

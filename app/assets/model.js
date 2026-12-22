@@ -106,10 +106,10 @@ function validBackup(s){
         const areas=new Set(s.areas.map(a=>a.id)),tasks=new Set(s.tasks.map(t=>t.id));
         const key=k=>tasks.has(k.slice(0,-11))&&k.at(-11)==="@"&&day(k.slice(-10));
         const flags=(x,names)=>names.every(k=>x[k]===undefined||typeof x[k]==="boolean");
-        const ok=t=>flags(t,["archived","paused","remind","sample","follow"])&&id(t.id)&&areas.has(t.area)&&str(t.title)&&t.title.trim()&&str(t.cue)&&str(t.mini)&&day(t.start)&&(t.until===""||day(t.until)&&t.until>=t.start)
+        const ok=t=>(t.importBatch===undefined||id(t.importBatch)&&str(t.importName,80)&&day(t.importedOn))&&flags(t,["archived","paused","remind","sample","follow"])&&id(t.id)&&areas.has(t.area)&&str(t.title)&&t.title.trim()&&str(t.cue)&&str(t.mini)&&day(t.start)&&(t.until===""||day(t.until)&&t.until>=t.start)
             &&(t.time===""||time(t.time))&&num(t.minutes,1440)&&t.minutes>0&&Array.isArray(t.steps)&&t.steps.length<=30&&t.steps.every(x=>str(x,160))&&repeats.includes(t.repeat)
             &&Array.isArray(t.days)&&(t.repeat!=="weekly"||t.days.length>0)&&t.days.every(x=>num(x,6))&&num(t.every,365)&&t.every>=1&&num(t.lead,60);
-        return flags(s,["newInstall","guided"])&&(!s.coach||id(s.coach))&&areas.size===s.areas.length&&tasks.size===s.tasks.length&&s.areas.every(a=>id(a.id)&&str(a.name)&&str(a.why)&&icons.includes(a.icon)&&num(a.goal,999))
+        return flags(s,["newInstall","guided"])&&(!s.coach||id(s.coach))&&areas.size===s.areas.length&&tasks.size===s.tasks.length&&s.areas.every(a=>id(a.id)&&(a.importBatch===undefined||id(a.importBatch))&&str(a.name)&&str(a.why)&&icons.includes(a.icon)&&num(a.goal,999))
             &&s.tasks.every(ok)&&Object.entries(s.versions).every(([k,v])=>tasks.has(k)&&Array.isArray(v)&&v.every(o=>day(o.before)&&o.task.id===k&&ok(o.task)))
             &&Object.entries(s.logs).every(([k,l])=>key(k)&&obj(l)&&(l.title===undefined||str(l.title))&&(l.area===undefined||areas.has(l.area))&&(!finished(l)||str(l.title)&&areas.has(l.area))&&(l.time===undefined||l.time===""||time(l.time))&&(l.status===undefined||["open","skip","done","mini"].includes(l.status))&&(l.when===undefined||Number.isFinite(l.when))&&(l.steps===undefined||Array.isArray(l.steps)&&l.steps.every(x=>num(x,29))))
             &&Object.entries(s.journal).every(([d,j])=>day(d)&&obj(j)&&str(j.text,2000)&&["","low","steady","high"].includes(j.energy))

@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
     private boolean begin;
     private SharedPreferences prefs;
     private String incoming;
+    private int pendingDocument;
     private final java.util.concurrent.ExecutorService files=java.util.concurrent.Executors.newSingleThreadExecutor();
 
     @Override protected void onCreate(Bundle state) {
@@ -85,7 +86,7 @@ public class MainActivity extends Activity {
                 }
                 return new WebResourceResponse("text/plain","utf-8",new ByteArrayInputStream(new byte[0]));
             }
-            @Override public void onPageFinished(WebView w,String u){ready=true; deliver();}
+            @Override public void onPageFinished(WebView w,String u){ready=true; deliver();deliverDocument();}
         });
         if(state==null)handle(getIntent());
         web.loadUrl(ORIGIN+"index.html");
@@ -134,6 +135,12 @@ public class MainActivity extends Activity {
         if(!"content".equals(uri.getScheme()))return;
         files.execute(()->readOrWrite(request,uri));
     }
+    private void deliverDocument(){
+        if(!ready||web==null||pendingDocument==0)return;
+        boolean plan=pendingDocument==PLAN;
+        pendingDocument=0;
+        web.evaluateJavascript((plan?"window.receivePlanFile":"window.readBackup")+"(Kotsu.takeBackup())",null);
+    }
     private void readOrWrite(int request,Uri uri){
         if(request==SAVE){
             try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
@@ -153,7 +160,8 @@ public class MainActivity extends Activity {
                 runOnUiThread(()->{
                     if(!isDestroyed()&&web!=null){
                         synchronized(MainActivity.this){incoming=copy;}
-                        web.evaluateJavascript((request==PLAN?"window.readPlan":"window.readBackup")+"(Kotsu.takeBackup())",null);
+                        pendingDocument=request;
+                        deliverDocument();
                     }
                 });
             }catch(Exception e){message(request==PLAN?"Choose a JSON plan under 256 KB.":"Could not read backup. Choose a kotsukotsu JSON file under 8 MB.");}

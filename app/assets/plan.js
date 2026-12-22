@@ -5,11 +5,11 @@ const PlanIO=(()=>{
     const format="kotsukotsu.plan/1";
     const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
     const symbols=["drop","house","book","heart","case","leaf","star","cup","moon","apple","sun","cat"];
-    const prompt=`Help me turn my commitments and habits into an editable kotsukotsu plan. Ask me first about my fixed times, repeat days, goals, constraints and what makes starting difficult. Use my answers. Don’t look things up or contact anyone. If something is unclear, ask or leave it in notes. Keep names and sensitive details out unless I choose to include them.
+    const prompt=()=>`Today is ${core.today()} in my local time. Help me turn my commitments and habits into an editable kotsukotsu plan. Ask me first about my fixed times, repeat days, goals, constraints and what makes starting difficult. Use my answers. Don’t look things up or contact anyone. If something is unclear, ask or leave it in notes. Keep names and sensitive details out unless I choose to include them.
 
 Keep fixed commitments intact. Leave travel time and gaps. Put one thing at a time in a slot. Suggest a lighter version of effortful tasks. Avoid inventing dates, medical instructions or a full day of chores. Label proposed times "suggested", established commitments "fixed", and extras I could leave out "optional". Use local time.
 
-Return only valid UTF-8 JSON I can paste, and if possible offer the same content as a file named my-plan.json. Use exactly this shape. Replace both examples:
+Once I’ve answered, return only valid UTF-8 JSON I can paste, and if possible offer the same content as a file named my-plan.json. Use exactly this shape. Replace both examples:
 {"format":"kotsukotsu.plan/1","name":"My week","notes":["Check meeting length"],"routines":[{"title":"Practise guitar","area":"Music","days":["Tue","Thu"],"time":"18:30","minutes":15,"source":"suggested","cue":"After dinner","steps":["Pick up my guitar","Play the chorus"],"mini":"Play one chord"},{"title":"Collect parcel","area":"Home","date":"2030-05-15","minutes":10,"source":"fixed"}]}
 
 Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minutes (whole number 1–1440), and exactly one of days or date. Use days:"daily" or an array from Mon,Tue,Wed,Thu,Fri,Sat,Sun. For one-offs use date:"YYYY-MM-DD". Repeaters may have start and until dates in that format. Omit time for anytime, otherwise use HH:mm with a 24-hour clock. Optional cue, mini and up to 30 steps each have a 160 character limit, 3000 characters total for steps. Use at most 12 short notes (200 characters each), name up to 80. No other fields, IDs, logs, alerts or comments.`;
@@ -21,8 +21,15 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         if(typeof input!=="string"||!input.trim())fail("Paste your plan or choose a JSON file.");
         if(new TextEncoder().encode(input).length>262144)fail("Choose a plan smaller than 256 KB.");
         let p;
-        try{p=JSON.parse(input.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i,"$1"))}
-        catch{fail("This isn’t complete JSON. Copy everything from the first { through the final }.")}
+        const raw=input.trim();
+        try{p=JSON.parse(raw)}
+        catch{
+            const blocks=[...raw.matchAll(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/gi)];
+            if(blocks.length>1)fail("Paste one plan at a time.");
+            const piece=blocks[0]?.[1]||raw.slice(raw.indexOf("{"),raw.lastIndexOf("}")+1);
+            try{p=JSON.parse(piece)}
+            catch{fail("This isn’t complete JSON. Copy everything from the first { through the final }.")}
+        }
         if(object(p)&&p.version===1&&p.tasks)fail("This is a full backup. Use Settings → Restore to replace your plan and history.");
         if(!object(p)||p.format!==format)fail("Use the kotsukotsu plan format. Copy the prompt below to get an example.");
         let prefix="";
@@ -79,13 +86,39 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
     }
     function analyse(plan,state,removeExamples){
         const names=new Map(state.areas.map(a=>[a.id,a.name]));
-        const current=state.tasks.filter(t=>!(removeExamples&&t.sample));
-        const seen=new Set(current.map(t=>identity(names.get(t.area),t)));
+        const seen=new Map(),now=core.today();
+        function remember(id,t){
+            if(!seen.has(id))seen.set(id,[]);
+            seen.get(id).push(t);
+        }
+        for(const t of state.tasks){
+            if(t.archived||removeExamples&&t.sample||t.until&&t.until<now||t.repeat==="once"&&t.start<now)continue;
+            remember(identity(names.get(t.area),t),t);
+        }
         return plan.rows.map(row=>{
             const id=identity(row.area,row.value);
-            const duplicate=seen.has(id);
-            if(!row.past)seen.add(id);
-            return {...row,duplicate,disabled:duplicate||row.past};
+            let value=row.value,renewAfter="";
+            const hasNext=t=>Array.from({length:7},(_,j)=>core.add(t.start,j)).some(d=>core.occurs(t,d));
+            // A renewal may add dates after an existing term. Never schedule the shared dates twice.
+            const overlaps=t=>{
+                const start=[now,t.start,value.start].sort().at(-1);
+                for(let i=0;i<7;i++){
+                    const d=core.add(start,i);
+                    if(core.occurs(t.paused?{...t,paused:false}:t,d)&&core.occurs(value,d))return true;
+                }
+                return false;
+            };
+            let match=seen.get(id)?.find(overlaps);
+            while(match?.until&&!match.paused&&match.area&&value.repeat!=="once"&&(!value.until||value.until>match.until)){
+                const continuation={...value,start:core.add(match.until,1)};
+                if(!hasNext(continuation))break;
+                renewAfter=match.until;
+                value=continuation;
+                match=seen.get(id)?.find(overlaps);
+            }
+            const duplicate=!!match;
+            if(!row.past&&!duplicate)remember(id,value);
+            return {...row,value,renewAfter,matchPaused:!!match?.paused,duplicate,disabled:duplicate||row.past};
         });
     }
     // Compare the next week, each later start and every one-off date, including moved occurrences.
@@ -124,22 +157,45 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         const rows=analyse(plan,state,removeExamples);
         const areas=[...state.areas],tasks=removeExamples?[]:[...state.tasks];
         const versions=removeExamples?{}:state.versions;
+        const batch=newID();
         let count=0;
         rows.forEach((r,i)=>{
             if(!selected.has(i)||r.disabled)return;
             let a=areas.find(x=>key(x.name)===key(r.area));
             if(!a){
-                a={id:newID(),name:r.area,icon:r.icon,goal:0,why:""};
+                a={id:newID(),name:r.area,icon:r.icon,goal:0,why:"",importBatch:batch};
                 areas.push(a);
             }
-            tasks.push({...r.value,area:a.id});
+            tasks.push({...r.value,area:a.id,importBatch:batch,importName:plan.name,importedOn:core.today()});
             count++;
         });
         if(!count)fail("Select at least one new routine.");
         const next={...state,areas,tasks,versions,guided:true,coach:false};
         delete next.newInstall;
-        return {next,count};
+        return {next,count,batch};
     }
-    return {format,prompt,parse,analyse,merge,clashes,key};
+    // Remove only unchanged, unused items. Preserve later activity even when the source was imported.
+    function removal(state,batch){
+        if(!batch)fail("Choose a saved import.");
+        const members=state.tasks.filter(t=>t.importBatch===batch);
+        if(!members.length)fail("This import is no longer available.");
+        const active=new Set(Object.keys(state.logs).map(k=>k.split("@")[0]));
+        if(state.focus)active.add(state.focus.key.split("@")[0]);
+        const unused=new Set(members.filter(t=>!active.has(t.id)&&!state.versions[t.id]?.length).map(t=>t.id));
+        const tasks=state.tasks.filter(t=>!unused.has(t.id)).map(t=>{
+            if(t.importBatch!==batch)return t;
+            const {importBatch,importName,importedOn,...kept}=t;
+            return kept;
+        });
+        const versions={...state.versions};
+        for(const id of unused)delete versions[id];
+        const inUse=new Set(tasks.map(t=>t.area));
+        for(const list of Object.values(versions))for(const v of list)inUse.add(v.task.area);
+        for(const l of Object.values(state.logs))if(l.area)inUse.add(l.area);
+        const areas=state.areas.filter(a=>a.importBatch!==batch||inUse.has(a.id));
+        if(!areas.length)fail("Keep at least one life area.");
+        return {next:{...state,areas,tasks,versions},count:unused.size,kept:members.length-unused.size};
+    }
+    return {format,prompt,parse,analyse,merge,clashes,key,removal};
 })();
 if(typeof module!=="undefined")module.exports=PlanIO;
