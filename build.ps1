@@ -1,4 +1,4 @@
-param([switch]$Personal,[switch]$UseInstalledSdk)
+param([switch]$Personal,[switch]$UseInstalledSdk,[switch]$DisposableKey)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Get-BuildTool($Name, $Url) {
@@ -59,12 +59,17 @@ Invoke-BuildCommand jar.exe cf "$work/classes.jar" -C "$work/classes" .
 Invoke-BuildCommand java.exe -cp "$bt/lib/d8.jar" com.android.tools.r8.D8 --lib $android --min-api 28 --output $work "$work/classes.jar"
 Invoke-BuildCommand jar.exe uf "$work/base.apk" -C $work classes.dex
 Invoke-BuildCommand "$bt/zipalign.exe" -f -p 4 "$work/base.apk" "$work/aligned.apk"
-$key = '.signing/prototype.jks'
+$key = if($DisposableKey){"$work/disposable.jks"}else{'.signing/prototype.jks'}
+if($DisposableKey){$apk="$work/disposable.apk"}
 if(!(Test-Path $key)){
-    if($env:GITHUB_ACTIONS -eq "true" -and $env:GITHUB_REF_TYPE -eq "tag"){throw "Missing personal signing key"}
+    if($Personal -and !$DisposableKey){throw 'Restore .signing/prototype.jks before building an update. Use -DisposableKey only on a clean checkout for isolated testing.'}
     Invoke-BuildCommand keytool.exe -genkeypair -keystore $key -storepass android -keypass android -alias kotsu -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Kotsukotsu Local Prototype'
 }
 Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" sign --ks $key --ks-pass pass:android --out $apk "$work/aligned.apk"
 Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" verify --verbose $apk
+if($Personal -and !$DisposableKey){
+    $cert=Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" verify --print-certs $apk
+    if(($cert -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw "Wrong signing certificate for the personal edition"}
+}
 Get-FileHash $apk -Algorithm SHA256 | Format-List
 
