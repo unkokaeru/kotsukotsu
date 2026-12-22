@@ -1,0 +1,72 @@
+# Art, symbols and story
+## A familiar landscape
+A stationary illustrated valley|A fixed sky, lake, distant hills and foreground frame the day. The absence of scrolling scenery limits competing movement. Simpler visuals removes the scene.|sensory hike bees dark
+Sky, tree and path|The open upper left gives dark lettering a quiet field. The tree and signpost frame the right. A winding path suggests an available direction. This is composition, not a claim that green heals attention.|colour hike visual wcag
+Sumi and the scarf|The dark silhouette separates the cat from the sky. A red scarf is a small recognition feature repeated in the launcher. The cat waits without making demands.|pictures grove petals finch
+Crops and repetition|Today uses a 2.14 aspect ratio with a 169 px minimum height. Setup and story use a 2.5 crop. Recognisable scenery links getting started with returning later.|pictures hike bees finch
+Launcher art|A 108 dp adaptive vector uses #28273A fur, #F08C78 ear and nose details, #FFDD72 eyes and #DF5232 scarf over #BAF5EA. A central face remains recognisable under different icon masks.|pictures farm bees finch
+Notification sprout|The white leaf silhouette fits the Android status bar. The ordinary notification requests #1B654F as its accent. The card uses #20654E. Android controls rendering and may recolour it.|colour grove petals channels
+## Small symbols, first set
+Sprite system|Twelve shapes use a 12 by 12 grid. #34323B outlines shapes, #FFFBE8 picks out highlights, #F15C37 colours the scarf and #FFDC79 the eyes. Crisp cells preserve their silhouettes.|pictures farm bees areas
+Drop / Self-care|#E1F2FA, #67C6F4 and #378ED8 put water in the foreground. Washing is one concrete point of entry into a wider area that the user can rename.|pictures farm petals areas
+House / Home|#FFEBD6, #FA9658 and #CC633E recall a warm roof and doorway. The shape supplies a spatial shortcut for domestic maintenance.|pictures unpack bees areas
+Book / Learning|#ECE6FB, #AB98EF and #826ACB separate study from work. A book can label a qualification or a reading routine without implying a score.|pictures farm bees areas
+Heart / Relationships|#FFE4E9, #FF879D and #DE536C identify connection. The heart is a category symbol, never a measurement of the quality of a relationship.|sdt grove petals areas
+Briefcase / Work|#F6E8D6, #CA9561 and #9D6241 make a recognisable handled object. A custom name or a different symbol distinguishes a second job.|pictures unpack bees areas
+## Small symbols, second set
+Sprout / Movement|#DEF1D6, #86C943 and #429258 link movement, steady energy and the app’s identity. This repeated image is optional. Labels clarify which meaning is intended.|pictures farm seed areas
+Star / Suggested action|#FFF2C8, #FFCC43 and #EF9528 act as a small highlight. It also offers a neutral starting symbol for a newly created area.|colour hike petals areas
+Cup / A personal anchor|#F6E5D2, #F1A365 and #B55939 suggest a recurring drink or break. A user can choose a familiar object to stand for a personally useful cue.|ifthen unpack clock areas
+Moon / Low energy|#E8E5FC, #FFD673 and #EF993A pair an evening association with the Low label. The symbol can also mark a night shift. It does not imply when a user should sleep.|pictures grove niche areas
+Apple / A tangible goal|#FCE5DC, #FF7261 and #DB4945 offer a non-work symbol for cooking, shopping or another personal category. It echoes the orchard scene.|pictures unpack seed areas
+Sun and cat|Sun uses #FFF1CC, #FFCF4D and #F79931 for High energy and open days. Cat uses #E5E6F6, #46425E and #252539 for story and rest. Both remain available as area symbols.|pictures grove clock finch
+## Interface glyphs
+Line icons versus pixel icons|Actions use rounded strokes on a 24-unit grid, normally 1.9 units wide. Pixel art conveys identity. This division makes controls visually distinct from category badges.|group tidy visual tick
+Home, calendar, grid and bars|One familiar outline per destination is paired with a persistent name. Position stays constant as the body of the screen changes.|pictures hike bees tick
+Play, pause, clock and skip|A filled play triangle, paired bars, clock hands and a skip mark distinguish starting, pausing, scheduling and releasing a single occurrence. Text explains each consequential choice.|pictures micro clock tick
+Check, repeat, arrows and steps|A heavier 2.6-unit check signals confirmation. Repeat arrows indicate return, a straight arrow points to a cue and numbered positions keep a sequence legible.|group tidy ants tasks
+Gear, sliders, edit and overflow|Gear opens global preferences. Sliders affect the day view. Pencil edits a stored rule. The three-dot overflow opens the same details as the featured title.|offload unpack bees well
+Bell, notebook, leaf and close|A bell marks an alert preference. A notebook marks reflection. A leaf supports the light-day label. The close mark leaves a sheet. Icon-only controls carry accessible names.|pictures grove bees finch
+## Sumi’s trail, first half
+Optional narrative|The Progress panel can be disabled independently of artwork. Accumulated full and small check-ins unlock pages. The story never asks for food, money or daily attendance.|sdt grove rings finch
+How thresholds work|The thresholds are 0, 1, 3, 7, 12, 20, 35 and 50. They space the writing across early and later visits. Reopening or removing a recorded win can lower the total and hide a page again.|monitor skills rings finch
+0 / The first morning|Sumi looks away from the arrow and shares a sunny spot. The prologue gives something before the first check-in and permits a moment of stillness.|sdt hike niche finch
+1 / Something in the grass|A brass key appears under the daisies after one action. It gives the first return a concrete memory rather than requiring a long run of perfect days.|pictures grove cache finch
+3 / A box under the bridge|The key opens a box with thread, needle and torn map. The objects connect this visit to the previous one and offer a small puzzle without a time limit.|gamepsych unpack cache dayone
+7 / A new river|A stitched map changes the route. Repair becomes part of the story. Seven actions can occur on any number of days, so the scene has no weekly deadline.|compassion hike seed finch
+## Sumi’s trail, second half
+12 / Windfalls|Sumi takes the apple basket. Carrying fruit in pockets is a small comic adjustment to a plan. Familiar objects help the scene remain short.|gamepsych unpack seed finch
+20 / The night train|Apples become a ticket. Sumi already has a pass. A payoff from a previous scene rewards remembering the story, without changing the functioning of the planner.|pictures grove cache finch
+35 / An old address|A postcard shows the starting valley. Seeing it from elsewhere gives a small retrospective pause, echoing the purpose of the history view.|monitor hike bees dayone
+50 / Home by the long way|The arrow points home and a light is on. A finite ending allows the narrative to close. The planner and personal check-ins remain available indefinitely.|sdt hike clock finch
+Newest page first|The latest chapter is immediately readable. Earlier pages remain below it when their thresholds are met. The order limits the effort of recovering a thread after time away.|interrupt grove cache dayone
+All-time count and distance|The panel shows the cumulative count and how many more actions reveal a page. No countdown to losing progress is displayed. The user can turn off the whole panel.|monitor skills rings finch
+# Comfort, privacy and recovery
+## Choosing what to see
+Simpler visuals|Hide scenery and decorative pixels without changing the routine schedule. Area symbols become written names in the picker so the setting cannot leave an empty control.|sensory unpack visual dark
+Independent preferences|Dark appearance, larger text, a hidden countdown, one item at a time and the story switch can be combined. A diagnosis is neither requested nor needed.|participation hike niche dark
+Clock convention|A 12-hour default and 24-hour option affect displayed routine times. The phone can supply its own conventions inside native picker dialogs.|adhdpm grove clock calendar
+Empty days|An open day gets an invitation to add something. A day with all planned items closed offers reflection. Neither case invents an obligation to continue using the app.|compassion hike seed myday
+Quiet language|Buttons use direct verbs. A skipped action and a low-energy day are recorded neutrally. Preferences or timing errors are corrected with a specific instruction.|compassion micro seed finch
+No random interruptions|The app never picks a surprise time or increases alert frequency after a missed day. A user can test a silent reminder, a chosen daily cue, both or neither.|cost unpack hab well
+## Keeping a record
+Local assets and local state|The WebView serves packaged scripts, artwork and type. The manifest requests no network access. Private preferences keep the plan on the installation. Losing the installation can lose the record.|offload unpack cache backup
+No account or cloud sync|There is no sign-in gate. Your Pixel and the emulator have independent histories. Sharing between them requires a deliberate export and restore.|sdt hike niche backup
+Export|Android’s picker writes a plain JSON file including reflections. A provider selected by the user may be cloud-backed. Keep the file somewhere private.|offload rewind cache files
+Read and validate|The importer checks core dates, identifiers, areas, schedules, notes and settings. It rejects invalid files and limits input to 8,000,000 bytes. The size limit is a storage safeguard.|revision rewind cache files
+Restore confirmation|Review area and routine counts before replacing the local plan and settings. Cancel preserves the current state. Timers stop. A plan with reminders can prompt for Android permission.|sdt rewind seed backup
+Storage failure|A failed write rolls back to the saved plan and shows an error. Export copies that saved plan. If a file fails checks at launch, the app offers Export and Restore before allowing edits.|offload rewind cache files
+## Avoiding surprises
+More options|The first editor keeps title, first step, time and repeat visible. Expand More options for area, minutes, cue and small version. The summary shows the area and duration before saving.|memory unpack ants tasks
+Discard changes|Back, a close button or a tap beyond an edited sheet can interrupt a thought. Keep editing leaves the form in place. The user can also discard it deliberately.|interrupt rewind cache files
+A nudge, a reflection and a completion|A nudge asks for attention. A reflection records words or energy. Done counts a routine. Different names keep those actions separate when scanning a page.|group tidy bees myday
+Quiet hour conflicts|A reminder inside quiet hours needs a different time. An advance warning or follow-up can fall inside that window even if the main alert is outside. The editor identifies the muted part.|adhdpm grove clock alarm
+End of focus in quiet hours|A note on the timer names the muted end alert before the user looks away. The ring and timer still end normally. Android can also silence permitted sounds.|auditory unpack clock well
+Card title first|The routine name leads. Its time or timer state follows. A narrow system notification can truncate the line, so the most useful text for identifying it comes first.|cue micro petals channels
+## Keeping control between visits
+Last export date|Settings shows the local date of a successful file write. Seeing it can prompt another copy before a phone change. The date cannot tell whether that file still exists.|offload grove rings files
+Explicit transfer|Android backup and transfer are excluded. The local copy is labelled kotsukotsu test. Settings shows the package ID. Restore explicitly and avoid running two reminder schedules.|sdt rewind seed backup
+Choosing a file|Android’s picker accepts backups labelled as JSON, text or binary. File contents still have to pass the same checks. This accommodates providers that label the same document differently.|revision tidy cache files
+Reading the policy offline|Settings contains the privacy policy and the Nunito licence. Expand each independently. Reading about backups does not require leaving a form or going online.|participation hike niche files
+Recovering the display|An old Android System WebView gets an update instruction. If Android closes the renderer, a button reopens saved work. An unfinished edit can still be lost if a process is killed.|interrupt rewind cache backup
+Recognising the app|The store uses the scarf and square eyes from the launcher, plus the valley and lower-case name from Today. A familiar visual cue connects the listing to the first open.|pictures grove bees nunito

@@ -1,0 +1,73 @@
+# Focus and transitions
+## Getting into focus
+A separate workspace|A full-height sheet gives one routine the screen. The day list stays underneath. Close returns to the previous place while the timer can keep running.|switch unpack flower well
+Two-minute trial|When the planned session exceeds two minutes, details offer a shorter entry point. Trying it never automatically logs completion. Two minutes is a reversible experiment.|inertia micro seed tick
+One timer at a time|Switching from an active timer requires confirmation. Checked steps stay saved. A new timer replaces the previous one, avoiding competing clocks.|switch rewind flower tick
+First step and next step|The first unchecked instruction appears with a count. Marking it advances to the next one. When there are no steps, the cue or title supplies a starting point.|inertia micro ants tasks
+Full sequence on demand|All steps expands the list, including completed ones. Someone who needs a preview can inspect the whole sequence before acting or undo an individual check.|offload unpack cache tasks
+The next transition|If another timed routine is still ahead today, the focus screen names the next one. The preview helps the user judge whether to extend the current session.|switch hike clock calendar
+## Time and interruptions
+Remaining time ring|A 186 px circle around a 166 px centre shows the remaining fraction. Digits supply precision. A steady location lets the user check time with a brief glance.|timing farm clock tick
+Pause and continue|Pause stores remaining milliseconds. Continue calculates a new end time. A person can step away without recording a failure or starting the routine from scratch.|interrupt rewind seed tick
+Add five minutes|The extension adds to the active deadline or paused time. If time has expired it starts from now. A single fixed increment keeps the decision short.|revision micro clock tick
+Time’s up|The timer offers a stopping point. The user still chooses whether to finish, extend, stop or count the smaller action. Elapsed time is a poor proxy for completion.|sdt hike clock tick
+Hide countdown|Replace moving seconds and the ring with a 68 px status panel. The clock still works. The compact resume bar also uses words when this preference is on.|sensory unpack visual well
+Resume after leaving|A sticky bar carries the title and remaining time. The local deadline survives closing and reopening. Large manual clock changes can affect its accuracy.|interrupt rewind cache tick
+## Protecting attention
+Save a thought for later|Capture up to 300 characters from focus. The text joins the day’s reflection so it has a known retrieval location. It is not scheduled as a new task.|plans grove cache tasks
+Preserve the timer while writing|Opening the thought form neither pauses nor restarts the clock. The person can pause first if writing deserves its own time. Back returns to focus.|interrupt hike flower tick
+Finish and count small|The primary action records a full completion. The smaller action shows what was defined as sufficient. A person need not complete every checkbox to give an honest report.|sdt hike seed finch
+Stop and leave open|End the timer without recording completion. Previously checked steps remain visible so a later attempt starts from a known point.|compassion rewind cache tasks
+Undo and reopen|Undo appears for ten seconds by default. Android can lengthen this. It can also recover a timer stopped by the action. Reopen stays available afterwards.|revision rewind seed myday
+No streak or loss message|A skipped day cannot hurt Sumi. The next date offers another opportunity. The habit research does not establish that missing any number of repetitions has no effect.|habit grove rings finch
+# Returning without remembering
+## The silent Up next card
+A standing cue|One low-importance notification shows what is actionable outside the app. The user opts in. No permanent background service runs and Android may let the user dismiss it.|offload grove ants channels
+One slot, changing content|Update one notification in place. A new routine, checked step, pause or completed item changes its content. Meaningful change may help with familiarity. Habituation remains possible.|cost micro hab channels
+Actionable text|Show the next unfinished step. With no steps, use the cue, small version or duration. Low energy prioritises the small version before focus starts. Private content can be visible on an unlocked screen.|inertia micro ants myday
+Time and progress in context|The title shows local time or Anytime. A fraction counts the day’s completed and unskipped items. The card mirrors the day’s ordering instead of introducing a second priority system.|monitor skills rings tick
+Tap versus Start|The body opens details. The Start button enters focus for the current occurrence. If focus is already active it returns to the existing session or details instead of replacing the timer silently.|interrupt hike bees channels
+Hide today|Hide suppresses the card for its displayed date. A late dismissal cannot hide tomorrow’s card. Swiping away on supported devices has the same intent. Settings can bring it back. Timed alerts are controlled separately.|sdt rewind seed dismiss
+## A daily fallback
+Choose a daily nudge time|The separate daily prompt is initially off. Enabling it reveals an editable 09:00 default. Choose a time when there is usually capacity to act. Nine is a starting suggestion.|cue grove clock calendar
+Only with a remaining plan|No scheduled open item means no daily prompt. An empty day does not call the person back just to use the app. The persistent card also disappears when all items are closed.|sdt hike seed well
+Any completion is enough|If any item has been recorded as full or small for the day, the daily prompt stays quiet. It serves as a return cue, not a demand to finish everything.|compassion grove rings finch
+Protect focus|An existing focus session, including a paused one, suppresses the daily prompt. The running session is already a return point. An abandoned timer can suppress a later nudge until stopped.|cost unpack flower well
+Avoid overlapping alerts|While evaluating the daily cue, skip it if the scheduler sees another enabled alert within about 15 minutes. This is a local collision rule, not awareness of other apps.|cost tidy hab channels
+One per local day|Remember the last delivered date. A delayed nudge expires about an hour after its intended time and never runs beyond the quiet boundary. There is no escalating series.|message grove hab alarm
+## Routine reminders
+Per-routine opt-in|A specified time and Remind me produce a cue on matching days. Routine and timer alerts have their own setting. The silent card and daily fallback can work independently.|adhdpm grove clock calendar
+Transition warning|Choose none, 5, 10, 15 or 30 minutes before a timed routine. A warning names the upcoming activity. The intervals are design options to test, not clinical prescriptions.|switch hike clock calendar
+At the scheduled time|A notification uses the task name and start cue, falling back to the small version or an invitation to open the first step. Tapping it opens that date’s item.|pmm micro ants calendar
+One follow-up|If selected, one follow-up is due 15 minutes after the planned time. Closed or active occurrences are excluded. This offers one more opportunity without indefinite repetition.|message grove hab channels
+In 10 min|A snooze on the initial alert replaces remaining prompts for that occurrence with one delayed reminder. It does not change the recurring plan or silence the separate card.|sdt rewind clock alarm
+Automatic cleanup|Ordinary reminder notifications expire after 90 minutes. Completing, skipping or otherwise removing an item lets the scheduler clear stale signals. Avoid leaving yesterday’s instructions in view.|cost tidy hab channels
+## Android delivery
+Quiet hours|The initial window is 22:00 to 08:00. The start is included and the end is excluded. Users can change or disable it. It covers the card, check-ins, timer and routine alerts.|auditory unpack clock well
+Separate channels|Android gets a low-importance Up next channel with no requested sound or vibration and a standard Routines and focus channel for ordinary alerts. Android user settings take precedence.|sensory unpack visual channels
+Permission in context|Ask after a reminder choice or restoring a plan with reminders. Today shows a route to Android settings if alerts are blocked. Planning and tracking still work when access is denied.|sdt hike seed permission
+Precise timing access|Where Android requires it, precise alarm access is a separate choice. Without it Android can batch alerts. Even with access, this app is unsuitable for safety-critical reminders.|timing grove clock alarm
+One rolling alarm|Re-evaluate the next meaningful time boundary rather than continually polling. Boot, package changes, clock changes and app resume recalculate. Force-stop may interrupt delivery until the next open.|offload grove clock alarm
+Notification privacy|Request private lock-screen visibility. The card is local to the device. Actual visibility depends on Android preferences. Avoid sensitive task names if other people can see the screen.|sdt hike cache channels
+# Reflection and progress
+## Energy and daily notes
+A question at the bottom of Today|The optional invitation follows the task list. It does not block the first action. An existing note becomes a shortcut back to the reflection.|label grove rings dayone
+Low, Steady and High|A three-way choice is brief and subjective. Moon, sprout and sun repeat familiar symbols. These words describe perceived capacity without classifying a diagnosis.|label farm clock finch
+Light day|Low energy surfaces a defined small version on that date. It does not rewrite the schedule, move deadlines or change future days. The larger action remains available.|compassion hike seed finch
+Free text|A note can hold up to 2,000 characters, including parked thoughts. The prompt asks about circumstances. An energy label alone or a note alone is enough.|monitor unpack rings dayone
+Edit or clear a day|Reopen a dated reflection to change it. Clearing asks for confirmation because both energy and note will be removed. Task completions are kept separately.|sdt rewind cache dayone
+Reflection list|Notes in the chosen period appear newest first. A date and a short energy label give a way back into context. No score is calculated from the language.|offload grove cache dayone
+## Reading the numbers
+Seven and 28 days|The windows end today. One shows a week in detail. Four weeks include four of each weekday. Neither window is a deadline for developing a habit.|habit grove clock tick
+Done, small and active days|Done counts completed occurrences. Small is a subset of Done. Active days counts distinct dates. Three small completions on one day give 3, 3 and 1.|monitor skills rings tick
+Equivalent previous period|When the preceding block has recorded activity, show its count and the difference. A short area week is compared against the same weekdays last week. Exposure may differ.|revision skills rings dayone
+Daily columns|The tallest count sets the scale. A small baseline keeps zero dates visible. Seven days show weekday labels and positive counts. Daily totals gives each date in the longer view its own row.|monitor tidy rings tick
+Area share|Each bar divides that area’s logged check-ins by all check-ins in the period. A long bar can mean more frequent tasks. It cannot measure how important an area is.|monitor skills niche areas
+Recent wins|Up to 12 recent entries retain title, date, area and the small-step distinction. Tapping one opens its day for review. The limit keeps this a shortlist.|compassion grove cache dayone
+## Routine history
+Rolling 28-day grid|The first column starts 27 days ago. Seven columns by four rows align repeated weekdays. This grid explains one routine in detail, unlike the month planner.|monitor grove clock dayone
+Five separate states|Unscheduled means no matching occurrence. Open means no outcome was recorded. Skipped, Done and Small step are explicit decisions. A gap never proves failure.|compassion rewind rings dayone
+Correction by date|Each cell opens its day. This lets a forgotten check-in be recorded later. The chosen local date determines its position, even if the entry happened later.|offload rewind cache calendar
+A previous 28-day block|Compare counts of the same routine ID. A changed schedule or paused period alters opportunity counts, so this difference is descriptive only.|revision skills rings tick
+Prompts from the record|If small wins exist, name them. With more than two open dates and no small version, suggest defining one. This is an explicit rule with no inferred diagnosis.|revision hike seed finch
+No automatic productivity claim|Check-ins are self-reports. Duration is a plan. Focus time is not a work-quality metric. A lower week can reflect an intentional reduction in commitments.|sdt hike niche areas

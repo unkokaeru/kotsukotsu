@@ -1,0 +1,29 @@
+App name
+kotsukotsu
+
+Short description
+Plan routines, follow one step at a time and see what you’ve done offline.
+
+Full description
+“Practise guitar” can sit on a list for weeks. “Pick up the guitar” gives you somewhere to start.
+
+In kotsukotsu, a routine can have a first step, a time and a smaller version for days when the whole thing feels like too much. Play one chord today and you can still tick it off.
+
+Plan around your week
+Give work, home, study and the people in your life their own space. Add as many areas as you need, including separate jobs or courses. Pick weekdays, repeat every few days or put a one-off task on the calendar. Move just today’s session without changing next week.
+
+See what comes next
+Follow a checklist one step at a time. Try two minutes, set a longer timer or hide the countdown. If you remember something halfway through, save it in today’s notes and get back to the step you were on.
+
+Choose what gets your attention
+Keep the next routine on a silent notification, set a daily nudge or choose alerts for individual routines. Start straight from the card or hide it for the day. Set quiet hours or leave reminders off.
+
+Look back when you want to
+Review the last seven or 28 days, see which parts of life got your time and leave a note about what helped. Small versions count. There’s no streak to lose.
+
+Along the way, a cat called Sumi has a train to catch. You can read her story in Progress, or switch it off along with the scenery.
+
+Your plan stays on your device. No account, ads or internet connection required. Export a private backup before changing phones or uninstalling.
+
+Release notes
+Plan routines across life areas, choose a smaller version for a busy day and follow a checklist with a focus timer. Optional reminders include a silent Up next card. Export and restore your plan in Settings.

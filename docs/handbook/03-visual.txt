@@ -1,0 +1,66 @@
+# Type and visual hierarchy
+## The letterforms
+Nunito variable font|Rounded terminals echo the soft controls and contrast with the square pixels of the illustrations. One local font keeps the interface consistent offline. No paper identifies a best ADHD font.|type unpack retina nunito
+One family, many weights|The file exposes a 200-1000 CSS range. The interface asks for multiple weights within it. Browsers can clamp to available weights. Reusing shapes keeps hierarchy in size and weight.|type tidy bees nunito
+Body text|The base is 16 CSS px, with weight 650 and 1.4 line height. A slightly substantial stroke keeps labels distinct against the paper colour. Test on the user’s screen at their preferred size.|type unpack retina wcag
+Reading longer sentences|Paragraphs use a more open 1.55 line height. A 12 px vertical margin separates instructions. This gives the eye somewhere to return after a line break.|spacing tidy visual nunito
+Long user-entered names|Allow wrapping inside words when necessary. Keep the metadata below the title. The compact resume bar alone truncates its long title so the current time remains visible.|spacing farm visual tasks
+Larger text|The preference raises body text to 118% and most form text to 1.1 rem. Paired fields stack and setup options use one column. This is a prototype scale, not full accessibility certification.|participation unpack retina dark
+## Headings and numbers
+Main and section titles|H1, H2 and H3 ask for 2, 1.32 and 1.08 em at weight 850 and 1.25 line height. Three levels distinguish location, section and object without adding more colours.|group tidy visual tick
+Heading spacing|Tracking tightens from -0.045 em on H1 to -0.03 and -0.02 on H2 and H3. The aim is to group short words. Dense or unfamiliar text needs checking for crowding.|spacing unpack retina nunito
+Today and its date|Today uses 2.24 em, 1.15 line height and -0.05 em tracking. The 0.91 em full date sits close below. The larger word is a landmark, the second line disambiguates it.|pictures hike bees calendar
+The wordmark|Lower-case lettering at 1.11 em with a requested weight of 920 and -0.045 em tracking sits by a 23 px sprout. The familiar silhouette should survive a quick glance.|type farm bees nunito
+Overlines and secondary text|Brief 0.74 em capitals with 0.105 em tracking introduce the current action. Supporting text is normally 0.84 em with 1.38 line height. Sentences stay in mixed case.|spacing micro visual tick
+Timer numerals|The face asks for tabular figures, 1.92 em at weight 850 with -0.04 em tracking. Equal-width digits, where supported, keep the colon still when seconds change.|timing micro retina tick
+# Colour by function
+## Light surfaces and type
+Paper|#F8F9F3 is the light page surface. A slightly warm white leaves room for a lighter card. The warmth is an art direction choice and carries no medical promise.|contrast unpack retina wcag
+Card|#FFFEFA lifts lists and fields slightly above the page. Border and spacing also indicate boundaries because the two pale surfaces differ little in luminance.|group tidy visual wcag
+Primary ink|#1F372F carries routine names and main text. Its dark value separates letters from the page while tying type to the dark tree shapes in the artwork.|contrast hike retina wcag
+Muted ink|#556A61 carries time, duration and hints. Lower emphasis keeps them beside rather than ahead of the action. Contrast depends on the surface beneath it.|contrast farm retina wcag
+Primary green and its text|#20654E with #FFFFFF identifies filled actions and selected days. Repeating this pairing makes selection familiar. Labels describe exactly what the control does.|colour tidy petals wcag
+Next-item mint|#E2F3E5 groups the featured routine, prompt preview, story invitation and guided tip. The common surface marks a suggested place to begin, while titles distinguish purpose.|group hike visual myday
+## Structure and status
+Soft background|#E9F1E9 sits behind secondary actions, tags and segmented controls. A person can tell which action has more visual weight without treating the quieter control as disabled.|colour unpack petals tick
+Dividers and interactive borders|#DFE7DE separates rows and panels. #BFDCC9 edges fields and the next card. Both are intentionally recessive. Labels must still make the controls findable.|group tidy retina wcag
+Filled and remaining progress|#318560 represents recorded activity against #E3EAE0. The counter supplies an exact value and the bar helps compare lengths. The same fill is used in the timer ring.|monitor skills rings tick
+History’s small version|#FFE4A1 carries #5E4405 text. A small action receives its own warm swatch and an explicit count, avoiding a success-to-failure colour scale.|compassion grove petals finch
+Errors|#8F301E on #FFE8D6 marks a field or storage problem. The accompanying sentence explains what can be fixed. A missed routine never turns this colour.|colour rewind petals wcag
+Focus and empty controls|The keyboard focus outline is 3 px of #C97F1C. #748B7F outlines an empty completion circle. #81948B is the off switch. Shape and position reinforce state. Test faint edges on real hardware.|aim tidy retina targets
+## Dark theme
+Dark canvas and panels|#17241F behind #202F29 retains the page-to-card relationship. The user explicitly chooses this theme. It does not infer sensory needs from the time of day.|sensory unpack retina dark
+Dark-theme text|#F1F7ED and #B4CABB reverse the direction of luminance contrast while preserving the distinction between a name and its supporting text.|contrast farm retina wcag
+Dark-theme actions|#A0E6C5 with #123326 lettering makes primary actions brighter than the page. The location, wording and shape stay unchanged between themes.|colour hike petals dark
+Dark-theme layers|#244236 is the featured surface and #31483B the secondary surface. Keeping the same grouping in both themes avoids asking the user to relearn the visual order.|group tidy bees dark
+Dark-theme edges|#374A40 draws the faint dividers. #466855 edges fields. Explicit labels, familiar placement and a focus outline matter most where border contrast is weak.|contrast unpack retina wcag
+Night progress and header|#8ED3A9 fills #42584D tracks. A gradient of #192B29AD to #192B2980 darkens the scene behind white text. Image contrast varies by crop and should be checked separately.|contrast hike retina dark
+## Overlays, feedback and system chrome
+Header colours|#BEF9F6 sits behind the image and #153E36 carries the date. The gear uses #214235 on translucent #FFFFF0DC so the leaves do not obscure the control.|contrast hike retina wcag
+Selected day dot|#FFCD5D stands out against the selected green date. An unselected day uses the border or green token for planned or completed. On the selected day both dots are yellow. Consult the counter for status.|colour farm petals calendar
+Confirmation and Undo|#193D30 and white make the brief message distinct. #FFDA7D identifies the Undo label. #12251B26 adds a shallow shadow so it stays visible over different cards.|contrast rewind petals wcag
+Dialog backdrop|#0A201B66 dims the page behind a sheet. The background is also made inert while a decision is open. The overlay restores attention to the pending action.|group unpack visual tick
+Shadows as depth cues|#293A3010 supports panels. #10312225 and #10312228 sit under buttons. #1439280D edges Up next, #233C3006 the tabs and #162B2433 the resume bar. Stronger shadows mark layers floating over content.|group tidy visual tick
+System boundaries|#DCE6E2 frames wide previews. The web theme hint is #BDF8F3. Android uses #BAF5EA at startup, then #C1F8F4 or #F9F9F2 above light screens. The system edge blends with the page to preserve orientation.|colour hike bees dark
+# Controls and spatial layout
+## Scale and spacing
+A single column|The live viewport uses 100dvh with a 100vh fallback and caps content at 600 px. A single scan path keeps related controls together on wide phones and preview windows.|spacing unpack visual tick
+Content gutters|The standard 20 px side margin falls to 14 px below 380 px and rises to 26 px from 600 px. Retain space for the hand and preserve readable labels on small devices.|spacing tidy visual targets
+Panel geometry|A 21 px radius, 1 px outline and 12 px vertical margins mark group boundaries. Rounded panels echo the type, while common alignment does the work of grouping.|curve unpack petals nunito
+List rows|A 75 px minimum height, 14 px padding, 13 px content gap and 1 px separators put each symbol next to its own title. Rows can grow to fit a longer label.|group tidy bees tasks
+Featured controls|Start gets 1.4 shares of space for each one given to Done. Their minimum height is 43 px. A 10 px gap separates them. This makes the unfamiliar guided action prominent.|aim micro petals targets
+Regular buttons|Most text buttons use a 46 px minimum height, 15 px radius and weight 850. Filled, outlined and plain actions denote different degrees of emphasis in the same position.|aim tidy visual targets
+## Navigation and overlays
+Five permanent positions|A 76 px minimum navigation strip has five equal slots. Today, Plan, Areas and Progress use labelled symbols. The centre plus always creates something in the current context.|offload hike bees tick
+The central plus|The circular 55 px button has a 29 px glyph and an accessible name. An isolated silhouette speeds finding it. The name states the action for screen readers.|aim micro petals tasks
+Selected tab|The current icon and label change weight and colour and the button declares the current page. The other labels stay visible so the locations do not have to be recalled.|pictures farm bees tick
+Sheets and headers|Ordinary sheets occupy at most 95% height with 25 px top corners. Their sticky title and close action keep the exit findable. Setup and focus use the full height.|switch unpack cache tasks
+Form fields|Visible labels stay above 48 px minimum controls. A 13 px corner and 12 px vertical padding distinguish fields from headings. Native date and time pickers provide familiar editing.|examples tidy bees calendar
+Small and short screens|Below 380 px the header and tabs tighten. At 540 px height or less the tab bar shrinks and sheet headers stop sticking. Android system and keyboard insets protect editable space.|aim hike visual targets
+## Touch and recognition
+Completion control|A 26 px visible circle sits inside a 51 by 50 px button. The visual mark can stay small without requiring the user to hit its outline precisely.|aim tidy petals targets
+Switches|A 45 by 26 px track contains a moving 20 px knob. The label row is clickable. Position, label and colour all contribute to identifying the setting.|aim micro visual well
+Segmented choices|The calendar and routine views share a switch. The seven-day and 28-day views do too. A 4 px inset and raised selected surface group alternatives in one place.|group tidy bees tick
+Week and history targets|Week buttons are at least 44 px high. Month and history cells are at least 43 px high. Familiar seven-column alignment preserves weekday relationships.|aim grove clock calendar
+Bar chart targets|Tap a weekday in the seven-day plot. In the 28-day plot the bars are visual. Expand Daily totals for rows at least 48 px tall with the date and count read together.|aim skills rings targets
+Press and feedback|A pressed button fades to 72% opacity without moving. The short message uses a polite live region. No app-requested vibration, flash or celebration competes with the next choice.|sensory unpack hab well

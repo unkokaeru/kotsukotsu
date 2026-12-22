@@ -1,0 +1,155 @@
+const assert=require("node:assert/strict");
+const path=require("node:path");
+const {pathToFileURL}=require("node:url");
+const {chromium}=require("../.tools/playwright/package");
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.COMET_PATH||"C:/Program Files/Perplexity/Comet/Application/comet.exe",headless:true});
+ const p=await browser.newPage({viewport:{width:412,height:850},hasTouch:true,isMobile:true});
+ const errors=[];
+ p.setDefaultTimeout(3000);
+ p.on("pageerror",e=>{errors.push(e);console.error(e)});
+ const el=s=>p.locator(s).first();
+ const act=(a,v="")=>el(':not([inert] *)[data-act="'+a+'"]'+(v?'[data-v="'+v+'"]':'')).click();
+ const field=n=>el('[name="'+n+'"]');
+ const save=()=>el('button[type="submit"]').click();
+ const value=s=>p.evaluate(s);
+ const state=()=>value("JSON.parse(localStorage.getItem(storeKey))");
+ const fit=async()=>{
+   let overflow=await value("Array.from(document.querySelectorAll('#device,#page,.sheet,.inner,#tabs')).filter(x=>x.scrollWidth>x.clientWidth+2).map(x=>[x.id,x.className,x.scrollWidth,x.clientWidth])");
+   assert.deepEqual(overflow,[]);
+ };
+ try{
+  await p.goto(pathToFileURL(path.resolve("app/assets/index.html")).href);
+  assert.equal((await state()).tasks.length,5);
+  await act("guideSkip");
+  await p.reload();
+  assert.equal(await value("modal"),"");
+  await act("samples");await act("removeAsk");await act("remove");
+  assert.equal((await state()).tasks.length,0);
+  await act("nav","areas");await act("areaedit");
+  await field("name").fill("Café & evening shifts");
+  await field("goal").fill("4");
+  await field("why").fill("A steadier start");
+  await save();await act("add");
+  await field("title").fill("Set up <counter>");
+  await field("repeat").selectOption("weekly");
+  await field("mini").fill("Pick up the keys");
+  await field("cue").fill("Once inside");
+  await field("steps").fill("Turn lights on\nCheck milk");
+  await field("time").fill("09:15");
+  await save();
+  await act("nav","today");await fit();
+  assert.ok((await p.locator("body").innerText()).includes("Set up <counter>"));
+  await act("start");await act("pause");await act("focusStep");await act("extend");
+  let s=await state();assert.ok(s.focus.left>800000);
+  await p.reload();await act("resume");
+  assert.ok((await p.locator(".focusCue").innerText()).includes("Check milk"));
+  await act("park");await field("text").fill("Reorder supplies");await save();
+  assert.equal(await value("S.journal[today()].text"),"Reorder supplies");
+  await act("toggle");await act("undo");
+  await act("resume");await act("stop");
+  await act("detail");await act("pattern");await fit();await act("close");
+  await act("detail");await act("reschedule");await act("later","30");
+  await field("date").fill(await value("today()"));
+  await save();
+  await act("detail");await act("tiny");
+  await act("nav","progress");await act("story");await act("close");
+  await act("journal");await p.locator('[name="energy"][value="low"]').check();
+  await field("text").fill("Putting the keys by the door helped");
+  await save();
+  await act("span","28");await fit();
+  assert.equal(await value("results(S,'',today()).small"),1);
+  await act("nav","plan");await act("mode","routines");await act("edit");
+  await act("pauseTask");await act("edit");await act("pauseTask");await act("edit");await act("archive");
+  assert.equal((await state()).tasks[0].archived,true);
+  await p.locator("summary").click();await act("edit");await act("archive");
+  assert.equal((await state()).tasks[0].archived,false);
+  const prev=await state();
+  await p.evaluate(()=>window.readBackup('{"version":1}'));
+  assert.deepEqual(await state(),prev);
+  await p.evaluate(()=>window.readBackup(JSON.stringify(initial())));
+  await act("restore");assert.equal((await state()).tasks.length,5);
+  await act("settings");
+  for(let k of ["large","dark","plain","clock24","single","hideTimer"])await field(k).check();
+  await save();
+  await p.setViewportSize({width:330,height:675});
+  for(let t of ["today","plan","areas","progress"]){
+    await act("nav",t);await fit();
+    await act("add");await fit();await act("close");
+  }
+  await act("nav","today");await act("start");await fit();
+  assert.equal(await p.locator(".dial .timer").textContent(),"In focus");
+  await act("stop");await act("showall");await act("detail");await act("skip");
+  assert.equal(await value("Object.values(S.logs).filter(l=>l.status==='skip').length"),1);
+  await p.evaluate(()=>{localStorage.clear()});
+  await p.reload();await fit();
+  await act("guidePick","2");await fit();await field("title").fill("Review <notes>");
+  await save();await act("guideBack");assert.equal(await field("title").inputValue(),"Review <notes>");
+  await save();await field("daily").check();await field("card").check();
+  await field("dailyAt").fill("23:01");await save();assert.ok(await el(".error").isVisible());
+  await field("dailyAt").fill("09:15");await save();
+  assert.equal((await state()).tasks.length,1);
+  assert.equal((await state()).settings.card,true);assert.equal((await state()).settings.dailyAt,"09:15");
+  await act("dismissCoach");await p.reload();assert.equal(await value("modal"),"");
+  await act("settings");await act("guide");await act("guideKeep");await save();
+  assert.equal((await state()).tasks.length,1);
+  assert.equal(await value("validBackup(S)"),true);
+  await p.evaluate(()=>{let s=initial();s.logs[s.tasks[1].id+"@"+today()]={status:"done",area:"home",title:"Kitchen"};localStorage.setItem(storeKey,JSON.stringify(s))});
+  await p.reload();await act("guidePick","own");await field("title").fill("Pack bag");await save();await save();
+  assert.equal((await state()).tasks.length,6);assert.equal(Object.keys((await state()).logs).length,1);
+  await act("dismissCoach");await act("add");await field("title").fill("Keep this draft");
+  await value("window.kotsuBack()");await act("continueEdit");
+  assert.equal(await field("title").inputValue(),"Keep this draft");
+  await field("time").fill("07:00");await field("remind").check();
+  await save();assert.match(await el(".error").innerText(),/quiet hours/);
+  await field("time").fill("08:00");await field("lead").selectOption("5");
+  assert.match(await el("#muted").innerText(),/advance warning/);
+  await act("close");await act("discard");await act("settings");
+  assert.match(await el(".policy").textContent(),/unencrypted/);
+  await act("close");await act("nav","progress");await act("span","28");
+  assert.equal(await p.locator(".dayTotal").count(),28);
+  await act("nav","today");
+  const good=await state();
+  await value("window.oldSave=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('Full')}");
+  await act("toggle");
+  assert.deepEqual(await state(),good);
+  assert.match(await el(".warn").innerText(),/Couldn’t save/);
+  await value("Storage.prototype.setItem=window.oldSave");
+  await act("toggle");assert.equal(await value("failed"),false);
+  await p.evaluate(()=>localStorage.setItem("kotsukotsu-v1","{broken"));
+  await p.reload();assert.equal(await value("unreadable"),true);
+  assert.equal(await value("localStorage.getItem(storeKey)"),"{broken");
+  await p.evaluate(raw=>window.readBackup(raw),JSON.stringify(good));await act("restore");
+  assert.equal(await value("unreadable"),false);await fit();
+  await act("add");await field("title").fill("Check tyres");
+  await value("window.oldSave=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('Full')}");await save();
+  assert.equal(await field("title").inputValue(),"Check tyres");
+  assert.match(await el(".error").innerText(),/edits are still here/);
+  await value("Storage.prototype.setItem=window.oldSave");await save();
+  assert.equal((await state()).tasks.at(-1).title,"Check tyres");
+  await p.addInitScript(()=>{
+    window.requestCount=0;
+    window.Kotsu={
+      theme(){},allowed:()=>false,cardAllowed:()=>false,cardHidden:()=>false,
+      load:()=>localStorage.getItem("kotsukotsu-v1"),request(){window.requestCount++},
+      save(raw){localStorage.setItem("kotsukotsu-v1",raw);return true},
+      restore(raw){window.didRestore=true;return this.save(raw)}
+    };
+  });
+  await p.reload();
+  await value("S.settings.card=true;S.coach=false;readBackup(JSON.stringify(S))");
+  await act("restore");
+  assert.equal(await value("window.didRestore"),true);
+  assert.equal(await value("window.requestCount"),1);
+  assert.ok(await el(".coach [data-act=permission]").isVisible());
+  await value("S.coach=S.tasks[0].id;S.tasks[0].repeat='once';S.tasks[0].start=add(today(),-2);render()");
+  assert.doesNotMatch(await el(".coach").textContent(),/Monday|Next on/);
+  assert.deepEqual(errors,[]);
+  console.log("Passed Comet UI workflows with isolated data and mobile viewports.");
+ }catch(e){
+   console.log((await p.locator('body').innerText()).slice(-800));
+   await p.screenshot({path:".tools/test-failure.png"});
+   throw e;
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
+

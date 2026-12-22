@@ -1,0 +1,79 @@
+# Getting started
+## The first minute
+Name and lower-case wordmark|“kotsukotsu” suggests doing a little at a time. The conversational name sets an expectation of returning, even when yesterday was uneven.|habit grove rings finch
+An editable starting point|A blank planner asks someone to invent a structure before they see what the tool does. Start with a recognisable task and let them change it.|examples tidy bees finch
+A three-part route|Choose a task, make it yours, decide how to come back. Separating the questions keeps the notification decision out of the first interaction.|memory hike ants tick
+One routine by default in guided creation|A first success only needs one meaningful target. Choosing a routine replaces the untouched example set on confirmation. A used plan is protected.|inertia unpack seed myday
+Five examples behind Explore first|A person can try Today before deciding what to keep. Five examples span different parts of the day. The app leaves all completions to the person using it.|examples farm niche myday
+Exit, back and replay|Close or Explore first records that the introduction has been seen. Back reviews a step. Settings offers Guided setup & tour again without requiring a reset.|sdt rewind cache well
+## Learning through the first routine
+Four tiles and More routines|Four examples are visible first. More routines offers another four and the five-example plan. Write my own stays visible so a person can start without searching.|examples tidy bees tasks
+First physical step|Replace a vague commitment with an observable movement. “Pick one topic” appears again when focus starts. A person can recognise the instruction they just entered.|inertia micro ants tasks
+Cue and small version|“After breakfast” identifies an opportunity. “Put one dish in the sink” identifies a feasible alternative. A trigger and a smaller action solve different problems.|ifthen farm seed repeat
+Simple timing choices|Every day, weekdays or today only cover common starts. Time may stay empty. The full editor exposes finer rules once the user knows where to find them.|cue grove niche calendar
+Notification preview|A sample shows what could appear outside the app. It gives the permission request a concrete object and an opportunity to decline before Android opens a dialog.|sdt hike visual permission
+A dismissible guide on Today|One sentence explains the title, Start and Done on the actual plan. Got it removes the extra reading once the controls are familiar.|examples micro bees tick
+## Eight examples, eight different starts
+Morning reset · 08:00 · 8 min|An alarm is the cue. Opening curtains gives a concrete beginning before several hygiene steps. Splashing water is a smaller option. All times here are examples.|cue farm clock myday
+Reset the kitchen · 09:00 · 10 min|Breakfast supplies the context. Moving one dish changes the scene before washing or wiping needs to be considered.|inertia unpack ants tasks
+Study session · 14:00 · 25 min|Sitting at the desk cues selecting a topic, recalling and checking. Opening notes is enough for a light day. The duration is editable.|ifthen micro flower tick
+Take a walk · 17:30 · 15 min|Closing the laptop marks a transition. Putting on shoes precedes deciding the distance. Stepping outside is a viable stopping point.|switch hike niche calendar
+Check in with someone · 19:30 · 5 min|After dinner is a possible time to reconnect. A hello is available without scripting what a relationship should involve.|sdt grove clock areas
+Plan the shift · 08:30 · 5 min|Clocking in cues a handover review, choosing a priority and laying out materials. A named job can have a separate life area.|adhd farm ants tasks
+## Daily structure and orientation
+Certification practice · 18:00 · 20 min|While the kettle boils, opening a practice set is concrete. The five-question example includes saving a question to revisit. One question still counts.|plans micro cache tasks
+Wind down · 21:30 · 15 min|Plugging in a phone becomes a cue for preparing clothes, brushing teeth and choosing a quiet activity. A dimmer light is the short version. No sleep outcome is assumed.|cue grove clock well
+Today, Tomorrow, Yesterday|Relative day labels support quick orientation. The full weekday and date sit below, so a person can check the exact selection before logging.|adhdpm grove clock calendar
+Week strip and Monday boundary|A Monday-to-Sunday row matches the weekly goal period. Selection moves within that row. Monday is a convention and can fit shift work poorly.|offload tidy niche calendar
+Tap the date for Plan|Opening the calendar from the displayed date keeps the same point in time. The Today shortcut offers a predictable route back from distant dates.|offload hike bees calendar
+The day counter|A number and a bar provide exact and approximate readings. A skipped item leaves the denominator so taking one thing off today’s plate is visible.|monitor skills rings myday
+# Routines and the day
+## Choosing the next action
+Active focus comes first|An unfinished focus session remains prominent. The algorithm defers to an explicit commitment before consulting the clock.|interrupt hike cache tick
+Current time window|A timed item stays current through its estimated duration and 15 additional minutes. A soft margin allows a late start. The margin is provisional.|timing farm clock calendar
+Most recent current start|When windows overlap, the latest start wins. This gives a newly arriving commitment a chance to appear. An overlapping shift may still need a manual choice.|switch grove niche calendar
+Upcoming before stale|Once no item is current, the earliest future start comes next. Earlier items remain available below so a missed morning need not dominate the afternoon.|adhdpm hike clock myday
+Anytime, then older items|If there is no upcoming start, an untimed item gets a turn. Otherwise the latest older item can be recovered. This is a deterministic fallback, not urgency estimation.|revision unpack niche tasks
+One thing at a time|Hide the remaining list on Today while a suggested item is open. Show the whole day restores the list and turns the preference off. Calendar access remains available.|memory micro flower well
+## Reading and acting on Today
+Star and Up next|A small star identifies the current suggestion. The text carries the meaning when the symbol is hidden. A star here does not assign moral importance.|colour hike petals myday
+First unchecked step|The card shows the next unfinished instruction, or the cue when no step remains. The user can act before opening details.|inertia micro ants tasks
+Time and duration|Clock time answers when. Minutes estimate how long. Keeping both in the same row reduces the need to remember one value while looking for the other.|timing farm clock calendar
+Start and Done|Start opens a guided session. Done records work already completed. Separating them avoids requiring a timer when a task was performed away from the app.|sdt hike niche tick
+Title, overflow and completion circle|The title and three dots lead to details. The circle records or reopens an occurrence. Keeping the check separate from the title reduces accidental logging.|aim tidy visual tasks
+Checked in and open lists|Open actions keep visual priority. Completed and skipped entries move into a separate group with a line through the title and a state symbol.|group unpack rings myday
+## Life areas
+The six starting categories|Self-care, Home, Learning, Relationships, Work and Movement give a usable initial vocabulary. The six names are editable examples, never a required balance score.|sdt skills niche areas
+Multiple jobs and qualifications|Create as many named areas as needed. Giving a second job a separate name keeps its weekly totals and routines apart from the first.|adhd skills niche areas
+Names and symbols|Area names can contain up to 48 characters. Duplicate names are rejected ignoring case. An editable symbol lets similar jobs look different at a glance.|pictures farm bees areas
+Why it matters|An optional 160-character reason appears in the area header. A personal reason can be a better cue for returning than a number alone.|sdt hike seed finch
+Weekly target|Leave it empty or at zero for no target. Positive values up to 999 count full and small check-ins. The upper bound is a form limit, not advice.|revision skills rings areas
+Area detail|Active count, week so far, any weekly goal, routines and recent check-ins answer different questions in one place. Add inherits this area.|monitor skills cache tick
+## Finding a date
+Plan and Routines|Calendar answers “what belongs on Thursday?” Routines answers “what rule made it appear?” The switch lets the user edit a rule without finding a specific occurrence.|offload tidy bees tick
+Month grid|Seven aligned columns and a month heading reveal boundaries. Dates outside the main month are quieter but usable. Dots hint at planned and completed activity.|group grove clock calendar
+Arrows and direct date jump|Adjacent months are one tap away. The month heading opens a date picker for larger jumps. This prevents repeated tapping from being the sole route.|aim hike bees calendar
+Agenda beneath the calendar|Selecting a cell refreshes a dated list. Sorting by local start time presents timed commitments before flexible items, with the chosen date still visible above.|adhd farm clock calendar
+All areas filter|Filter both the calendar and library by one area. Hiding unrelated work can help someone plan one job at a time. All areas restores the full picture.|colour unpack flower areas
+Planning versus recording|Create future entries without awarding a future check-in. Past scheduled items can be corrected. Day-specific records remain distinct from the recurring rule.|monitor rewind rings dayone
+## Building a routine
+Add from the centre|A single plus works across tabs. On Today and Plan it takes the selected date. Inside an area it uses that area. This preserves context while capturing an intention.|offload micro ants tasks
+Named task and area|A title of up to 80 characters and an area give the activity a readable label and an accounting destination. Empty or whitespace-only names get a correction prompt.|plans tidy bees tasks
+Minutes and optional time|Ten minutes is an editable placeholder. Accept 1 to 1,440 minutes. A blank clock means Anytime. A local time is required for a scheduled alert.|timing farm clock tick
+Templates and Just once|Use an example when the sequence is hard to generate. Just once changes the repeat rule directly, making a one-day commitment easy to capture.|examples micro seed tasks
+Start cue|The 160-character field accepts an ordinary event such as finishing coffee. Pair the cue with the title so the user can rehearse when to begin.|ifthen farm clock repeat
+Small version|Describe a lower-effort action in up to 160 characters. The user decides what counts. Small check-ins have their own label in history and still count once.|compassion hike seed finch
+## Steps and schedules
+One line per step|Line breaks become ordered actions. Up to 30 steps, 160 characters each and 3,000 characters in all limit an unwieldy checklist. Blank lines vanish.|memory unpack ants tasks
+Daily and single dates|Daily is the initial repeat setting. Just once matches the starting date only. The model holds one occurrence per rule per date. Use two rules for morning and evening.|habit grove clock repeat
+Selected weekdays|Choose any nonempty set of weekdays. Letters and checked states let someone verify recurring shift or class days without entering multiple tasks.|adhdpm tidy niche repeat
+Every N days|A 1-365 day interval uses distance from the starting date. Local calendar days keep the sequence stable through ordinary daylight-saving boundaries.|cue grove clock repeat
+Monthly on a particular day|A rule for the 31st uses the last day of shorter months, then returns to the 31st when possible. The original date remains the anchor.|offload farm clock calendar
+Start and end|The date inputs allow 1900-2199. Start and optional end are inclusive. These broad picker limits accommodate history and future plans without open-ended navigation.|plans grove niche calendar
+## Changing a commitment
+Overlap hint|When saving a timed routine, the editor checks the start date for a conflicting open time range. The hint allows overlap and does not forecast every future clash.|adhd farm niche calendar
+Move today|A different time changes this occurrence only. The +10, +30 and +60 minute shortcuts use the current clock. Review the resulting date and time before saving.|revision rewind clock calendar
+Move to another day|Create a one-off, carry checked steps and skip the source date. Keeping the weekly rule intact prevents one difficult day from permanently changing the schedule.|revision rewind seed repeat
+Skip once and reopen|Skip explicitly releases today’s expectation. Reopen brings it back. Unrecorded, skipped and completed days remain distinguishable in history.|compassion rewind seed myday
+Pause and archive|Pause leaves the rule in the routine list without scheduling it. Archive moves it into a separate section. Both are reversible and keep earlier check-ins.|sdt rewind seed repeat
+Edit from today forward|A previous rule is kept for earlier days. Completed logs retain the title and area at check-in. Editing a sequence clears obsolete step positions on applicable open dates.|monitor rewind rings dayone

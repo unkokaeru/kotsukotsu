@@ -1,0 +1,12 @@
+<resources>
+    <color name="mint">#BAF5EA</color>
+    <style name="Theme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/mint</item>
+        <item name="android:statusBarColor">@color/mint</item>
+        <item name="android:navigationBarColor">#FFFEF9</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#21604B</item>
+    </style>
+</resources>
