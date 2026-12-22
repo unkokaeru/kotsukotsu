@@ -128,7 +128,7 @@ function exportDate(){
 }
 function settings(){
     let p=S.settings;
-    let body=`${btn("guide",icon("steps",20)+"Guided setup & tour","soft wide")}<h3 class="section">Comfort</h3>${check("single","One thing at a time",p.single,"Hide the rest of today’s list while you focus.")}
+    let body=`${btn("guide",icon("steps",20)+"Guided setup & tour","soft wide")}${btn("bring",icon("plus",18)+"Import a plan","outline wide")}${sub("Choose a file, paste a plan or copy a prompt for a chat app.")}<h3 class="section">Comfort</h3>${check("single","One thing at a time",p.single,"Hide the rest of today’s list while you focus.")}
     ${check("plain","Simpler visuals",p.plain,"Remove scenery and simplify icons.")}
     ${check("story","Sumi’s trail",p.story,"Read another page as you finish routines.")}
     ${check("large","Larger text",p.large)}
@@ -203,6 +203,7 @@ function showStory(){
     modalView("story","Sumi’s trail",`<div class="scene"></div>${pages.map(([n,h,x])=>`<article class="chapter">${sub(n?`${n} done`:"Prologue")}${title(h,3)}<p>${esc(x)}</p></article>`).join("")}`);
 }
 function saveForm(e){
+    if(e.target.id==="planTextForm")return;
     e.preventDefault();
     let data=new FormData(e.target),v=Object.fromEntries(data);
     switch(e.target.id){

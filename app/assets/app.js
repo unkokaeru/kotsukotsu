@@ -73,6 +73,7 @@ const tag=(text,ico)=>`<span class="tag">${ico?icon(ico,15):""}${esc(text)}</spa
 const heading=(h,s,action=ib("settings","gear","Settings","","disc"))=>`<header class="heading">${line(title(h,1),action)}${s?sub(esc(s)):""}</header>`;
 function modalView(id,h,body,css=""){
     if(!modal)lastFocus=document.activeElement;
+    if(!["bring","reviewPlan"].includes(id)&&typeof planDraft!=="undefined")planDraft=null;
     modal=id;
     native?.theme(S.settings.dark,false);
     overlay.innerHTML=`<div id="veil" data-act="outside"><section role="dialog" aria-modal="true" aria-labelledby="sheet-heading" class="sheet ${css}"><header>${line(`<h2 tabindex="-1" id="sheet-heading">${esc(h)}</h2>`,ib("close","close","Close"))}</header><div class="inner">${body}</div></section></div>`;
@@ -80,6 +81,7 @@ function modalView(id,h,body,css=""){
     $("#sheet-heading").focus({preventScroll:true});
 }
 function closeView(){
+    planDraft=null;
     modal="";native?.theme(S.settings.dark,tab==="today"&&!S.settings.plain);overlay.innerHTML="";page.inert=false;tabs.inert=false;
     lastFocus?.focus?.({preventScroll:true});
 }
@@ -179,6 +181,7 @@ function planner(){
     const selector=`<select id="filter" aria-label="Filter by area"><option value="">All areas</option>${areaOptions(filter)}</select>`;
     let html=calendar?month()+line(title(fmt(day,{weekday:"short",day:"numeric",month:"short"})),btn("date","Today","text",today()),"section")+
         (items.length?`<div class="list">${items.map(itemRow).join("")}</div>`:empty("No plans here yet.",btn("add","Add to this day","soft"))):
+        btn("bring",icon("plus",17)+"Import a plan","soft wide importShortcut")+
         line(title("All routines"),btn("templates","Templates","text"),"section")+
         (live.length?`<div class="list">${live.map(taskRow).join("")}</div>`:empty("No routines in this view.",btn("add","Add routine","soft")))+
         (arch.length?`<details><summary>Archived (${arch.length})</summary>${arch.map(taskRow).join("")}</details>`:"");

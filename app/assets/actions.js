@@ -71,6 +71,7 @@ function readBackup(raw){
     staged=null;
     try{
         const o=JSON.parse(raw);
+        if(o?.format===PlanIO.format&&!unreadable){importPlan();return readPlan(raw)}
         if(new TextEncoder().encode(raw).length>8000000||!validBackup(o))throw Error();
         o.focus=null;
         staged=o;
@@ -129,12 +130,22 @@ document.addEventListener("input",markEdited);
 document.addEventListener("change",markEdited);
 function dispatch(act,v,confirmed=false){
     if(deferred)return resolveDraft(act==="discard");
-    const exits=["close","outside","guide","guideBack","templates","archive","pauseTask","samples","pattern","clearJournal","journal","import"];
+    const exits=["close","outside","guide","guideBack","templates","archive","pauseTask","samples","pattern","clearJournal","journal","import","bring","planFile"];
     if(!confirmed&&exits.includes(act)&&!(act==="outside"&&modal==="guide")&&protectDraft(()=>dispatch(act,v,true),act==="guideBack"&&wizard?.stage===3))return;
     switch(act){
         case "outside":case "close":
+            if(modal==="bring")return leavePlan();
+            if(modal==="reviewPlan")return importPlan(true);
             if(modal==="guide")return act==="outside"?null:skipGuide();
             return modal==="parking"?showFocus():closeView();
+        case "bring":return importPlan();
+        case "copyPrompt":return copyPlanPrompt();
+        case "planFile":return pickPlan();
+        case "planBack":return importPlan(true);
+        case "planAll":case "planNone":
+            document.querySelectorAll('#planRows input:not(:disabled)').forEach(el=>el.checked=act==="planAll");
+            return updateReview();
+        case "planAdd":return addPlan();
         case "guide":return guide();
         case "guideBack":return guideBack();
         case "guidePick":return pickGuide(v);
@@ -244,7 +255,9 @@ document.addEventListener("change",e=>{
 window.kotsuBack=function(confirmed=false){
     if(deferred){resolveDraft(false);return true}
     if(!confirmed&&protectDraft(()=>window.kotsuBack(true),modal==="guide"&&wizard?.stage===3))return true;
-    if(modal==="guide")guideBack();
+    if(modal==="reviewPlan")importPlan(true);
+    else if(modal==="bring")leavePlan();
+    else if(modal==="guide")guideBack();
     else if(modal==="parking")showFocus();
     else if(modal)closeView();
     else if(tab==="areas"&&areaId)go("areas");

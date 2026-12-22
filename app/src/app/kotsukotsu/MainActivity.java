@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private boolean ready, dark;
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
-    private final int LOAD=21, SAVE=22;
+    private final int LOAD=21, SAVE=22, PLAN=23;
     private String pending="";
     private boolean begin;
     private SharedPreferences prefs;
@@ -142,21 +142,21 @@ public class MainActivity extends Activity {
             prefs.edit().putString("lastExport",LocalDate.now().toString()).apply();
             message("Backup saved");
             runOnUiThread(()->{if(ready&&web!=null)web.evaluateJavascript("window.resumeApp()",null);});
-        }else if(request==LOAD){
+        }else if(request==LOAD||request==PLAN){
             try(InputStream in=getContentResolver().openInputStream(uri);ByteArrayOutputStream buf=new ByteArrayOutputStream()){
                 byte[] block=new byte[8192];
                 for(int n;(n=in.read(block))>=0;){
-                    if(buf.size()+n>8000000)throw new IOException();
+                    if(buf.size()+n>(request==PLAN?262144:8000000))throw new IOException();
                     buf.write(block,0,n);
                 }
                 String copy=buf.toString("UTF-8");
                 runOnUiThread(()->{
                     if(!isDestroyed()&&web!=null){
                         synchronized(MainActivity.this){incoming=copy;}
-                        web.evaluateJavascript("window.readBackup(Kotsu.takeBackup())",null);
+                        web.evaluateJavascript((request==PLAN?"window.readPlan":"window.readBackup")+"(Kotsu.takeBackup())",null);
                     }
                 });
-            }catch(Exception e){message("Could not read backup. Choose a kotsukotsu JSON file under 8 MB.");}
+            }catch(Exception e){message(request==PLAN?"Choose a JSON plan under 256 KB.":"Could not read backup. Choose a kotsukotsu JSON file under 8 MB.");}
         }
     }
 
@@ -242,12 +242,20 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public void backup(boolean write){
+        @JavascriptInterface public void copyInstructions(String text){
+            if(text==null||text.length()>6000)return;
+            runOnUiThread(()->getSystemService(ClipboardManager.class)
+                .setPrimaryClip(ClipData.newPlainText("kotsukotsu plan instructions",text)));
+        }
+        @JavascriptInterface public void pickPlan(){chooseDocument(PLAN);}
+        @JavascriptInterface public void backup(boolean write){chooseDocument(write?SAVE:LOAD);}
+        private void chooseDocument(int request){
+            boolean write=request==SAVE;
             runOnUiThread(()->{
                 Intent i=new Intent(write?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(write?"application/json":"*/*");
                 if(!write)i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/json","application/octet-stream","text/plain","text/json"});
                 if(write)i.putExtra(Intent.EXTRA_TITLE,"kotsukotsu-"+LocalDate.now()+".json");
-                try{startActivityForResult(i,write?SAVE:LOAD);}
+                try{startActivityForResult(i,request);}
                 catch(ActivityNotFoundException e){message("No document picker available");}
             });
         }

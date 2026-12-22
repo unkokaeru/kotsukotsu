@@ -18,6 +18,7 @@ function guide(){
         <details><summary>More routines</summary><div class="picks">${options.slice(4).join("")}</div>
         ${first?btn("guideKeep","Use the five examples","soft wide"):""}</details>
         ${btn("guidePick",icon("plus",18)+"Write my own",first?"primary wide":"soft wide","own")}
+        ${btn("bring","Import a plan","soft wide")}
         ${btn("guideSkip",first?"Explore first":"Maybe later","text wide")}`,"setup");
 }
 function pickGuide(v){
@@ -114,7 +115,7 @@ function coach(){
     if(!S.coach)return blocked?`<aside class="coach panel">${channelStatus()}</aside>`:"";
     const t=original(S.coach);
     const next=t&&!occurs(t,today())&&!t.archived&&!t.paused?range(t.start>today()?t.start:add(today(),1),367).find(d=>occurs(t,d)):null;
-    const head=t?"You’ve added "+t.title:"A quick tour";
+    const head=t?"“"+t.title+"” is in your plan":"A quick tour";
     return `<aside class="coach panel">${line(title(head,3),ib("dismissCoach","close","Dismiss quick tour"))}
     ${next?sub("Next on "+longDate(next)+"."):""}
     <p>Tap a title to edit it, <b>Start</b> to see the steps or <b>Done</b> to tick it off.</p>
