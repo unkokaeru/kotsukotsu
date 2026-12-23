@@ -9,7 +9,7 @@ function guide(){
     const first=S.newInstall&&!S.guided;
     const options=templates.map(([a,h],i)=>btn("guidePick",sprite(area(a).icon,24)+esc(h),"pick",i));
     const intro=first?"What would you like to try?":"Want to add a routine?";
-    const explain=wizard.replace?first?"Choose one routine to try today. You can change anything about it.":"Choose a routine to replace the five untouched examples, or keep them all.":"Keep everything you’ve logged. You can add one routine or go straight to reminders.";
+    const explain=wizard.replace?first?"Choose a routine to edit, bring in a plan or start with an empty day.":"Choose a routine to replace the five untouched examples, or keep them all.":"Keep everything you’ve logged. You can add one routine or go straight to reminders.";
     modalView("guide","Getting started",`<div class="scene"></div>
         <div class="eyebrow">Step 1 of 3 · Your plan</div>
         <h2>${intro}</h2><p>${explain}</p>
@@ -19,7 +19,15 @@ function guide(){
         ${first?btn("guideKeep","Use the five examples","soft wide"):""}</details>
         ${btn("guidePick",icon("plus",18)+"Write my own",first?"primary wide":"soft wide","own")}
         ${btn("bring","Import a plan","soft wide")}
-        ${btn("guideSkip",first?"Explore first":"Maybe later","text wide")}`,"setup");
+        ${first&&wizard.replace?`<div class="actions">${btn("guideBlank","Start empty","text")}${btn("guideSkip","Try examples","text")}</div>`:btn("guideSkip","Maybe later","text wide")}`,"setup");
+}
+function startEmpty(){
+    if(!S.newInstall||S.guided||!untouched())return guide();
+    S.tasks=[];
+    S.guided=true;
+    delete S.newInstall;
+    if(!persist()){render();return notice("Couldn’t save. Your plan is unchanged.")}
+    go("today");
 }
 function pickGuide(v){
     wizard.t=v==="own"?task(S.areas[0].id):fromTemplate(+v);
@@ -40,17 +48,19 @@ function guideTask(){
         ${selectField("Life area","area",areaOptions(t.area))}
         ${field("Minutes","minutes",t.minutes,"number",'min="1" max="1440" required inputmode="numeric"')}
         </details>
-        ${selectField("Repeat","repeat",opts([["daily","Every day"],["weekly","Weekdays"],["once","Today only"]],t.repeat))}
+        ${selectField("Repeat","repeat",opts([["daily","Every day"],["weekly","Choose days"],["once","Today only"]],t.repeat))}
+        ${weekdayPicker(t)}
         ${t.steps.length>1?sub("Then · "+t.steps.slice(1).map(esc).join(" → ")):""}
         ${sub("To change the steps or repeat days later, tap the title and choose Edit routine.")}`;
     modalView("guide","Your routine",form("guideTask",body,"Choose reminders")+btn("guideBack","Back","text wide"),"setup");
 }
-function saveGuideTask(v){
+function saveGuideTask(v,days){
+    if(v.repeat==="weekly"&&!days.length)return formError("Pick at least one day.");
     if(!v.title.trim())return formError("Give your routine a name.");
     let t=wizard.t;
     if(!v.step.trim()&&t.steps.length>1)return formError("Enter the step you want to start with.");
     const steps=[v.step.trim(),...t.steps.slice(1)].filter(Boolean);
-    Object.assign(t,{title:v.title.trim(),area:v.area,time:v.time,cue:v.cue.trim(),mini:v.mini.trim(),minutes:+v.minutes,steps,repeat:v.repeat,days:[1,2,3,4,5]});
+    Object.assign(t,{title:v.title.trim(),area:v.area,time:v.time,cue:v.cue.trim(),mini:v.mini.trim(),minutes:+v.minutes,steps,repeat:v.repeat,days});
     guidePrompts();
 }
 function inQuiet(p,time){return p.quiet&&(p.from<p.to?time>=p.from&&time<p.to:time>=p.from||time<p.to)}

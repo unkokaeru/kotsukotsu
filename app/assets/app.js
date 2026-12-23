@@ -10,7 +10,10 @@ try{
     S=raw?JSON.parse(raw):{...initial(),newInstall:true};
     if(raw&&!validBackup(S))throw Error("Unknown data format");
     migrateGuide(S);
-    if(!raw)persist();
+    if(!raw){
+        S.settings.clock24=native?.uses24HourClock?.()??(Intl.DateTimeFormat(undefined,{hour:"numeric"}).resolvedOptions().hour12===false);
+        persist();
+    }
 }catch(e){failed=unreadable=true; S=initial(true);migrateGuide(S)}
 let tab="today", day=today(), lastDay=day, mode="calendar", filter="", areaId="", span=7, modal="", lastFocus, undo=null, timeout, staged=null, draft=null;
 const page=$("#page"),tabs=$("#tabs"),overlay=$("#overlay"),snack=$("#snack");

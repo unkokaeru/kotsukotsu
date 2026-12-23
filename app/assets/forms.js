@@ -14,13 +14,16 @@ const formError=text=>{let el=$(".error");el.hidden=false;el.textContent=text;el
 function showTemplates(){
     modalView("templates","Pick a starting point",sub("Change any part before saving.")+`<div class="list">${templates.map(([a,title,time,min],i)=>btn("template",badge(area(a).icon)+`<div class="grow"><b>${esc(title)}</b>${sub(min+" min · "+esc(area(a).name))}</div>`+icon("right",20),"itemMain wide",i)).join("")}</div>`);
 }
+function weekdayPicker(t){
+    return `<div id="weekdays" role="group" aria-label="Days of the week" ${t.repeat==="weekly"?"":"hidden"}><div class="field">Days of the week</div><div class="days">${[1,2,3,4,5,6,0].map(n=>`<label><input type="checkbox" aria-label="${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][n]}" name="days" value="${n}" ${t.days.includes(n)?"checked":""}><span>${week[n].slice(0,2)}</span></label>`).join("")}</div></div>`;
+}
 function newDay(){return tab==="today"||tab==="plan"?day:today()}
 function taskEditor(t=null){
     let edit=t&&original(t.id);
     draft=t||task(areaId||filter||S.areas[0].id,newDay());
     t=draft;
     let repeat=selectField("Repeat","repeat",opts([["daily","Daily"],["weekly","Choose weekdays"],["interval","Every few days"],["monthly","Monthly"],["once","Just once"]],t.repeat));
-    let dow=`<div id="weekdays"><label class="field">Days of the week</label><div class="days">${[1,2,3,4,5,6,0].map(n=>`<label><input type="checkbox" aria-label="${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][n]}" name="days" value="${n}" ${t.days.includes(n)?"checked":""}><span>${week[n].slice(0,2)}</span></label>`).join("")}</div></div>`;
+    let dow=weekdayPicker(t);
     const backupHint=editingHint(t);
     let body=(edit?backupHint+btn("pattern",icon("chart",16)+"Routine history","text",t.id):line(btn("templates",sprite("star",17)+"Use a template","text"),btn("once","Just once","text")))+
         field("What will you do?","title",t.title,"text",'required maxlength="80" placeholder="e.g. Study for my exam"')+
@@ -208,7 +211,7 @@ function saveForm(e){
     e.preventDefault();
     let data=new FormData(e.target),v=Object.fromEntries(data);
     switch(e.target.id){
-        case "guideTask":return saveGuideTask(v);
+        case "guideTask":return saveGuideTask(v,data.getAll("days").map(Number));
         case "guidePrompt":return finishGuide(v);
         case "taskForm": return saveTask(data);
         case "areaForm":{

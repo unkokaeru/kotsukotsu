@@ -153,6 +153,7 @@ function dispatch(act,v,confirmed=false){
         case "guideBack":return guideBack();
         case "guidePick":return pickGuide(v);
         case "guideKeep":return guidePrompts();
+        case "guideBlank":return startEmpty();
         case "guideSkip":return skipGuide();
         case "dismissCoach":S.coach=false;return commit();
         case "hintEdit":S.coach=false;commit();return taskEditor(original(v));
@@ -249,6 +250,7 @@ document.addEventListener("submit",saveForm);
 document.addEventListener("change",e=>{
     if(e.target.id==="filter"){filter=e.target.value;render()}
     if(modal==="edit")updateEditor();
+    if(modal==="guide"&&e.target.name==="repeat")$("#weekdays").hidden=e.target.value!=="weekly";
     if(modal==="settings")quietList();
     if(e.target.name==="daily"){
         $("#dailyTime").hidden=!e.target.checked;

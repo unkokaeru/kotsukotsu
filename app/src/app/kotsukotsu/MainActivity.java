@@ -169,6 +169,9 @@ public class MainActivity extends Activity {
     }
 
     public class Bridge {
+        @JavascriptInterface public boolean uses24HourClock(){
+            return android.text.format.DateFormat.is24HourFormat(MainActivity.this);
+        }
         @JavascriptInterface public String packageId(){return getPackageName();}
         @JavascriptInterface public String version(){
             try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
