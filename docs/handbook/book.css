@@ -29,8 +29,8 @@ footer b{font-weight:900;color:#1b503e}
 .sourceGrid{gap:13px;margin-bottom:28px}
 .sourceGrid p{margin:7px 0 0}
 .toc{margin-top:6px}
-.toc a,.tocend a{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14.5px;text-decoration:none;border-bottom:1px solid #dfe6dd;color:#214b3c}
-.toc h3{font-size:16px;margin:16px 0 4px}
+.toc a,.tocend a{display:flex;justify-content:space-between;gap:8px;padding:1.85px 0;font-size:14px;text-decoration:none;border-bottom:1px solid #dfe6dd;color:#214b3c}
+.toc h3{font-size:16px;margin:10px 0 4px}
 .tocend{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;background:#e6f1e8;border-radius:12px;margin-top:20px}
 .tocend a{font-weight:800;border:0}
 article{padding:13px 0 14px;border-top:1px solid #cbdcd2;scroll-margin-top:110px;break-inside:avoid}

@@ -31,6 +31,22 @@ For a weekly practice session, try **Play the chorus** on Tuesday and Saturday. 
 - **Areas** can separate two jobs, study, home and relationships. Each has its own optional weekly goal.
 - **Progress** shows the past seven or 28 days. Skipped routines leave the daily count. A blank day carries no penalty.
 
+In Focus, use **Pause & set aside** if you need to switch tasks. Resume from Today. **Finish session** asks what you did. When the clock reaches zero you can keep going, count a small version or leave the task open. For a lighter day, open the sliders on Today and choose **Shape today**.
+
+## Your journey
+
+Open **Progress → Your journey**. Pick one of eight paths or write your own. Each branch suggests what to try next. Start anywhere, including a milestone you reached years ago.
+
+| Your profile | A skill tree | Life story | Ending a session |
+| --- | --- | --- | --- |
+| ![Profile with roles and paths](docs/screens/journey.png) | ![Numbered branches and suggested steps](docs/screens/tree.png) | ![A chapter drawn from saved events](docs/screens/life-story.png) | ![Choose how the session went](docs/screens/session.png) |
+
+- **Paths** can count practice from an existing routine. At the target, review what you can do and record the result in your own words. Check-ins measure practice. You decide when a milestone is complete.
+- **Titles** offers [140 starting ideas and milestones](docs/TITLES.md). Add your own, record evidence and choose one for your profile. For quieter wording, choose simple language in **Profile**. You can also hide Journey in Settings.
+- **Life story** writes short chapters on your phone from check-ins and records. Add a memory or copy a chapter after previewing it. Journal entries stay separate.
+
+To make a learning path for a friend, open the path and preview the text to share. To bring one in, use **Import a plan**. See [the format and a complete example](docs/JOURNEY.md).
+
 ## Remembering to come back
 
 **Up next** is a silent notification that changes with your day. Start a routine directly from it or hide it until tomorrow. If it becomes easy to overlook, try **Daily nudge** for a single reminder on days when you still have plans and haven’t checked in. You can also set a reminder for a particular routine.
@@ -49,7 +65,7 @@ Open **Import a plan** from setup or Settings. Choose a [JSON file](docs/plan-ex
 
 ## About this project
 
-kotsukotsu has no network permission, analytics, ads or cloud sync. It was designed with attention, task switching and sensory preferences in mind. The app has not been clinically evaluated. The [field guide](output/pdf/kotsukotsu-field-guide.pdf) explains 252 decisions using 72 sources across psychology, games, biology and interface design. The [searchable edition](docs/Field-guide.html) opens locally after download.
+kotsukotsu has no network permission, analytics, ads or cloud sync. It was designed with attention, task switching and sensory preferences in mind. The app has not been clinically evaluated. The [field guide](output/pdf/kotsukotsu-field-guide.pdf) explains 300 decisions using 76 sources across psychology, games, biology and interface design. The [searchable edition](docs/Field-guide.html) opens locally after download.
 
 [Report a problem](https://github.com/unkokaeru/kotsukotsu/issues/new) with the app version, Android version and steps using fictional data. Issues are public. Please leave out personal schedules, notes and backup files.
 

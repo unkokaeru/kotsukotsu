@@ -1,0 +1,57 @@
+# Journey and everyday choices
+## A profile you can change
+A door in Progress|Journey sits beside the activity record. A person can explore an identity after a check-in while the next routine keeps its place on Today.|gamepsych hero bees pin
+A name and a companion|A local nickname and one of the familiar symbols let a person recognise their page. The valley places the character in the same world as Today.|pictures grove bees finch
+Several roles at once|Path roles and a comma-separated list appear together. Someone can be a student, carer and developer at once. A role is an editable description.|identity skills niche pin
+Equipment and party|A folded section holds useful tools and support. This can remind a person what helped last time. Nicknames reduce the need to record other people’s details.|offload unpack cache tasks
+Language and visibility|Simple language hides fantasy titles and levels. Settings can hide the whole entry in Progress. Both choices preserve the person’s work.|sdt hike seed well
+Practice levels|Each five check-ins advances one local practice level. Small versions count equally. Five is a design choice for readable progress. It cannot establish ability.|monitor skills rings tick
+## Reading a skill tree
+Paths, titles and life story|Three tabs separate future work, things already achieved and the story they tell. Fixed positions give the reader a route back after a break.|group tidy bees myday
+Eight starting paths|Seven examples per path let people see a branch before making their own. The library spans work, home, relationships, learning and rest. These are editorial choices.|examples unpack niche areas
+Map and list|Numbers connect the diagram to the names underneath. A solid fill and changed shape mark recorded nodes. The list also states their status in words.|pictures skills petals targets
+Crowded branches|Keep the list when a diagram would exceed five columns, four rows or twelve nodes. The diagram uses 44-pixel controls and disappears with simpler visuals.|spacing tidy visual targets
+Prerequisites as advice|A link points to one earlier milestone. This keeps routes free of loops. Prior experience may justify starting in the middle, so no branch is locked.|sdt hike ants tasks
+A next step on the path|The first unfinished milestone whose suggested parent is complete appears on the path card. It is a starting suggestion. Opening the path keeps alternatives visible.|inertia micro ants myday
+## From practice to evidence
+A name and a requirement|Every milestone has a real name, a test of completion and an optional title. A requirement gives someone a specific decision to make when reviewing progress.|plans skills ants tasks
+One resource or cue|A short hint can name a resource or a first action. Imported text stays plain. Opening a path never launches another site.|cue micro bees tasks
+Link one routine|A milestone can count the full history of a routine. One clear link makes it possible to check where the count came from. The routine keeps its own schedule.|monitor skills rings tick
+Review target|At the chosen count the tree invites review. A learner can practise for longer or record a past achievement immediately. Only a person can judge the evidence.|revision skills seed targets
+A dated result|Record the result or a reference, choose the date and confirm the requirement. Evidence is a personal account. The app cannot certify a professional credential.|identity hero chronology pin
+Reopening a record|Confirmation explains when evidence and a title will be removed. Later branches, linked routines and their check-ins survive removal of a milestone.|revision rewind rings backup
+## What a title means
+A curated library|The 56 path milestones and 72 standalone examples each pair an original title with a specific action. A person can inspect the requirement before using it.|examples hero petals pin
+Remembering past work|Search real achievements and fantasy titles together, or browse a category. A familiar example can cue a memory when an empty form is difficult to answer.|offload unpack cache pin
+Write your own|A custom title can celebrate a quiet personal achievement. Leaving the fantasy name blank uses the real milestone. Existing titles can be edited.|sdt hero niche finch
+One worn title|Wear a single earned title under the profile name. Taking it off keeps the record. People can choose what feels relevant as their interests change.|gamepsych hero petals pin
+Twelve automatic titles|These follow visible rules tied to check-ins, returns, areas and recorded milestones. No automatic title names a real qualification. Correcting a log recalculates them.|monitor hero rings tick
+A return counts|Coming back after at least seven empty dates can earn The Returner. No running streak or missed-day penalty appears. The exact threshold is a design choice.|compassion grove seed dayone
+## Taking a path elsewhere
+Copy a curriculum|A path preview shows names, roles, requirements, tips, practice targets and branches. The reader can inspect the entire message before copying it.|sdt unpack ants files
+Keep evidence apart|Shared paths omit personal proofs, dates, IDs, links to routines and private context. Names and free text can still identify a person, so the preview matters.|offload rewind cache backup
+Portfolio notes|A separate preview contains a single real milestone, its date and its evidence. The person chooses whether to copy it. The app cannot post to a public profile.|identity hero petals pin
+Review existing records|A file can propose past work. A separate confirmation starts off. Changing a path or proposed achievement clears it. An unchecked proposal remains an open goal.|revision rewind seed files
+A match must be unique|Matching practice uses one unambiguous routine name. Missing, archived or duplicate matches stay unlinked. The review lets the reader turn off matching.|group tidy bees tasks
+No duplicate paths|Previously added names are marked and skipped. An immediate undo can reverse an unchanged import. Later removal asks about the selected path explicitly.|interrupt rewind cache backup
+## Chapters of a life
+A story written locally|A fixed set of sentences uses dated activities and milestones. A chapter can put several events into perspective without guessing feelings or writing a diagnosis.|identity grove chronology dayone
+Year and month|A year gives a broad view. A month narrows it to something recognisable. Only months with records or the present month appear in that year’s list.|memory grove rings calendar
+Incomplete dates|People may know a year or month without recalling the day. Records stay at that precision. An undated chapter stops an unknown date becoming a fictional anniversary.|identity unpack chronology dayone
+An editable memory|Add a personal paragraph beneath each chapter. The writer can explain why a detail mattered. Journal text is kept separate from chapter copying.|label grove cache dayone
+Trace an observation|Open a day or milestone behind the chapter. Editing a record changes the next reading. Gaps are described as gaps in the record, without explaining their cause.|monitor rewind chronology dayone
+A small pattern|Three low-energy reports enable a count of those dates with a smaller version. Show the denominator and offer lighter choices. This threshold carries no clinical meaning.|monitor skills rings well
+## Pausing and finishing
+Pause here or set aside|Pause keeps a single timer in front. Set aside saves its remaining time with that day’s task. The distinction lets someone take a break or switch activities.|interrupt rewind seed tick
+Keep a visible return point|Set aside lists saved sessions on Today, including earlier dates. The task name and remaining time support finding the right place to resume.|offload unpack cache myday
+Switch without starting over|Switching asks first and pauses the old session. Only the new timer can run. The previous checklist and timer remain associated with their original date.|switch rewind flower tick
+Quiet paused tasks|The Up next card and individual reminders pass over tasks set aside. Resuming puts the task back in focus. The next scheduled occurrence remains independent.|cost grove hab channels
+Did you finish?|A focus session ends with a question. Full completion, the smaller version when defined and leaving the task open are separate choices. Elapsed time never earns a completion.|sdt hike seed tick
+A little more time|If the timer elapsed, offer five more minutes. An early finish pauses the timer during review, with a way to keep going or set it aside.|timing rewind clock alarm
+## Shape today
+A choice until midnight|Day options holds four manual paces and a default based on a voluntary energy entry. The choice ends on the next local date and survives a restart on the same date.|revision grove clock myday
+Recovery|One flexible task comes forward with its smaller option. Items imported as fixed remain visible. A lighter presentation leaves times and reminders intact.|compassion hike niche myday
+Light|The full list remains available with small versions beside flexible tasks. A familiar list helps preserve orientation while the scope of a task can shrink.|inertia unpack seed tasks
+Usual and focus|Usual restores normal cues even after a low-energy entry. Focus shows one routine with its full first step. Neither option writes a new energy label.|sdt micro flower well
+Preview before applying|Show the number of open items, fixed items and smaller options along with the proposed next action. The user can inspect the change before accepting it.|memory tidy bees tasks
+No hidden rescheduling|A pace changes presentation. It cannot cancel a booking or silently move a reminder. The person can still move an occurrence deliberately from its detail view.|adhdpm rewind clock calendar

@@ -1,5 +1,11 @@
 # Release checks
 
+## 1.3.0 · version code 6
+
+The Android 16 emulator accepted a signed update over 1.2.0. The existing empty plan stayed empty. The native file picker opened [the example](journey-example.json) from Downloads. Review showed one path and seven milestones. After import, Progress showed a single path and zero recorded results.
+
+The model suite covers branching, invalid dates, sharing, practice counts, derived titles, chapter boundaries, pause state and backup validation. Browser checks cover pausing, switching, reopening, timer expiry, completion choices, the day preview, evidence, path sharing, chapter copy, undo and restore. The small-screen check uses large text and a dark theme at 320 CSS pixels. Optional local files exercise both JSON and compact paste imports, including re-import after saving. Never commit personal test data or capture it in screenshots.
+
 ## 1.2.0 · version code 5
 
 The public build retains the Android package and signing identity from 1.1.0. Fresh setup offers a blank plan and specific repeat days. The Android clock setting supplies the initial display format. The browser suite checks empty setup, an empty weekday selection, Tuesday and Saturday, back navigation and preservation of a saved clock preference. The Android 16 emulator also checks a blank start with zero example routines.

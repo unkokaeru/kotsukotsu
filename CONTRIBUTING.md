@@ -12,17 +12,18 @@ The shell is in [app/src/app/kotsukotsu](app/src/app/kotsukotsu). The interface,
 
 ## Test a change
 
-Run `node --test tests/model.test.js tests/plan.test.js` with Node 22 or newer. This needs no package install. To run the optional browser checks with a compatible local Chromium-based browser, install the development dependency and set the executable path.
+Run `node --test tests/model.test.js tests/plan.test.js tests/journey.test.js` with Node 22 or newer. This needs no package install. To run the optional browser checks with a compatible local Chromium-based browser, install the development dependency and set the executable path.
 
 ```powershell
 npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.55.0
 $env:BROWSER_PATH = 'C:\Program Files\Perplexity\Comet\Application\comet.exe'
 node tests/ui.js
 node tests/import-ui.js
+node tests/journey-ui.js
 node docs/handbook/build.js
 ```
 
-The browser tests use a temporary profile. Keep the instrumented device and real user data separate. See [release checks](docs/TESTING.md) for additional Android tests. To regenerate the download codes, install Segno, Pillow and zxing-cpp for Python, then run `python tests/qr.py --version 1.2.0` with the release version.
+The browser tests use a temporary profile. Keep the instrumented device and real user data separate. See [release checks](docs/TESTING.md) for additional Android tests. To regenerate the download codes, install Segno, Pillow and zxing-cpp for Python, then run `python tests/qr.py --version 1.3.0` with the release version.
 
 ## Release process
 

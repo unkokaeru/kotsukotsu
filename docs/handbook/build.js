@@ -21,7 +21,7 @@ for(const line of lines("sources.txt")){
     refs[id]=ref;category.items.push(ref);
 }
 let total=0;
-for(const file of ["01-entry.txt","02-return.txt","03-visual.txt","04-identity.txt"]){
+for(const file of ["01-entry.txt","02-return.txt","03-visual.txt","04-identity.txt","05-journey.txt"]){
     for(const line of lines(file)){
         if(line.startsWith("# ")){chapter=line.slice(2);continue}
         if(line.startsWith("## ")){pages.push({chapter,name:line.slice(3),items:[]});continue}
@@ -35,7 +35,7 @@ for(const file of ["01-entry.txt","02-return.txt","03-visual.txt","04-identity.t
 }
 assert(pages.every(p=>p.items.length===6));
 const inventory=pages.flatMap(p=>p.items).map(x=>x.body).join(" ").toLowerCase();
-for(const file of ["app/assets/style.css","app/assets/icons.js","app/res/drawable/cat.xml"]){
+for(const file of ["app/assets/style.css","app/assets/journey.css","app/assets/icons.js","app/res/drawable/cat.xml"]){
     for(const color of new Set(read(file).match(/#[a-fA-F0-9]{3,8}\b/g)))assert(inventory.includes(color.toLowerCase()),"Missing "+color);
 }
 for(const r of Object.values(refs))assert(r.used.length>0,"Unused "+r.id);
@@ -57,11 +57,11 @@ for(const [name,a,b] of sets){
 }
 const head=(ch,name)=>`<div class="kicker">${html(ch)}</div><h2>${html(name)}</h2>`;
 const wrap=(title,section,body,cls="")=>`<section class="page ${cls}" id="${section}" data-title="${html(title)}">${body}</section>`;
-const cover=wrap("Introduction","cover",`<img class="valley" src="${data("app/assets/valley.png")}" alt="Sumi looks across the valley"><div class="kicker">Kotsukotsu   /   Android 1.2.0</div>
+const cover=wrap("Introduction","cover",`<img class="valley" src="${data("app/assets/valley.png")}" alt="Sumi looks across the valley"><div class="kicker">Kotsukotsu   /   Android 1.3.0</div>
 <h1>Why it works<br>this way</h1><p class="deck">A field guide to ${total} decisions, from the first tap to the colour of a checkmark.</p>
 <div class="covergrid"><div><h3>When opening the app is itself a task</h3><p>Try one real routine and the silent Up next card. Give the first step a name you can act on without opening a list. If the card starts to blend in, try one daily prompt at a useful time instead.</p></div>
 <div><h3>What the references mean</h3><p>Each decision has four links. The paper motivates a question. The game and interface show precedents. The biological observation is an analogy. These links cannot establish that the app works for you.</p></div></div>
-<p class="limit">This is a design audit of version 1.2.0. It includes retrospective explanations. The app has been tested for functionality, without a clinical trial or a participant usability study.</p>`,"cover");
+<p class="limit">This is a design audit of version 1.3.0. It includes retrospective explanations. The app has been tested for functionality, without a clinical trial or a participant usability study.</p>`,"cover");
 const refsStart=5+pages.length;
 let sourcePages=[];
 for(const g of groups){
@@ -75,7 +75,7 @@ for(const g of groups){
     }
 }
 const contents=wrap("Contents","contents",head("Reading map","Find a decision")+
-    `<div class="toc">${[0,21].map(start=>`<div>${pages.slice(start,start+21).map((p,i,arr)=>
+    `<div class="toc">${[0,25].map(start=>`<div>${pages.slice(start,start+25).map((p,i,arr)=>
     (arr[i-1]?.chapter===p.chapter?"":`<h3>${html(p.chapter)}</h3>`)+
     `<a href="#topic${i+start}"><span>${html(p.name)}</span><b>${pad(i+start+5)}</b></a>`).join("")}</div>`).join("")}</div>
     <div class="tocend"><a href="#method">03   Reading a reference</a> <a href="#colour">04   Measured contrast</a> <a href="#sources0">${refsStart}   Sources</a></div>`);
@@ -98,7 +98,7 @@ const chapters=pages.map((p,i)=>wrap(p.name,"topic"+i,head(p.chapter,p.name)+
         <div class="links">${it.rs.map(r=>`<a class="g${r.cat}" href="${r.url}" target="_blank" rel="noopener" title="${html(r.title)} · Register p. ${r.page}"><b>${r.code}</b> ${html(r.name)}</a>`).join("")}</div></article>`).join(""),"decisions"));
 const register=sourcePages.map((p,i)=>wrap(p.name,"sources"+i,head("Source register",p.name)+p.items.map(r=>`<article id="r${r.code}"><h3><span class="num g${r.cat}">${r.code}</span><a href="${r.url}" target="_blank" rel="noopener">${html(r.title)}</a></h3><p>${html(r.body)}</p><small>${new URL(r.url).hostname} · ${r.used.length} ${r.used.length===1?"decision":"decisions"} · see ${r.used.slice(0,6).map(n=>`<a href="#d${n}">${n}</a>`).join(", ")}${r.used.length>6?" and others":""}</small></article>`).join(""),"register"));
 const all=[cover,contents,method,contrast,...chapters,...register];
-const content=all.map((s,i)=>s.replace("</section>",`<footer><b>kotsukotsu</b><span>${i>=4&&i<refsStart-1?"P   Psychology      G   Game      B   Biology      I   Interface":"Design field guide     /     1.2.0"}</span><b>${pad(i+1)} / ${all.length}</b></footer></section>`)).join("");
+const content=all.map((s,i)=>s.replace("</section>",`<footer><b>kotsukotsu</b><span>${i>=4&&i<refsStart-1?"P   Psychology      G   Game      B   Biology      I   Interface":"Design field guide     /     1.3.0"}</span><b>${pad(i+1)} / ${all.length}</b></footer></section>`)).join("");
 const report=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kotsukotsu · Why it works this way</title><style>@font-face{font-family:Nunito;src:url(${font});font-weight:200 1000}${read("docs/handbook/book.css")}</style></head>
 <body><nav><a href="#contents">Contents</a><input type="search" aria-label="Search decisions or references" placeholder="Find a rule, colour or source…"><select aria-label="Jump to page"></select><span id="results" role="status"></span></nav>

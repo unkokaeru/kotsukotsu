@@ -2,7 +2,7 @@
 ## Getting into focus
 A separate workspace|A full-height sheet gives one routine the screen. The day list stays underneath. Close returns to the previous place while the timer can keep running.|switch unpack flower well
 Two-minute trial|When the planned session exceeds two minutes, details offer a shorter entry point. Trying it never automatically logs completion. Two minutes is a reversible experiment.|inertia micro seed tick
-One timer at a time|Switching from an active timer requires confirmation. Checked steps stay saved. A new timer replaces the previous one, avoiding competing clocks.|switch rewind flower tick
+One timer at a time|Switching from an active timer requires confirmation. The old timer and steps wait under Set aside. Only the new timer runs.|switch rewind flower tick
 First step and next step|The first unchecked instruction appears with a count. Marking it advances to the next one. When there are no steps, the cue or title supplies a starting point.|inertia micro ants tasks
 Full sequence on demand|All steps expands the list, including completed ones. Someone who needs a preview can inspect the whole sequence before acting or undo an individual check.|offload unpack cache tasks
 The next transition|If another timed routine is still ahead today, the focus screen names the next one. The preview helps the user judge whether to extend the current session.|switch hike clock calendar
@@ -16,7 +16,7 @@ Resume after leaving|A sticky bar carries the title and remaining time. The loca
 ## Protecting attention
 Save a thought for later|Capture up to 300 characters from focus. The text joins the day’s reflection so it has a known retrieval location. It is not scheduled as a new task.|plans grove cache tasks
 Preserve the timer while writing|Opening the thought form neither pauses nor restarts the clock. The person can pause first if writing deserves its own time. Back returns to focus.|interrupt hike flower tick
-Finish and count small|The primary action records a full completion. The smaller action shows what was defined as sufficient. A person need not complete every checkbox to give an honest report.|sdt hike seed finch
+Finish and count small|The primary action opens a review. Choose a full completion, a small version if defined, or leave the task open. A person can finish without checking every step.|sdt hike seed finch
 Stop and leave open|End the timer without recording completion. Previously checked steps remain visible so a later attempt starts from a known point.|compassion rewind cache tasks
 Undo and reopen|Undo appears for ten seconds by default. Android can lengthen this. It can also recover a timer stopped by the action. Reopen stays available afterwards.|revision rewind seed myday
 No streak or loss message|A skipped day cannot hurt Sumi. The next date offers another opportunity. The habit research does not establish that missing any number of repetitions has no effect.|habit grove rings finch

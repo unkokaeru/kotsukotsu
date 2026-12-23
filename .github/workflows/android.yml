@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check planner and import rules
-        run: node --test tests/model.test.js tests/plan.test.js
+        run: node --test tests/model.test.js tests/plan.test.js tests/journey.test.js
       - name: Compile Android with a disposable key
         if: github.ref_type != 'tag'
         run: ./build.ps1 -Release -UseInstalledSdk -DisposableKey
@@ -67,6 +67,8 @@ jobs:
           [Download kotsukotsu.apk](https://github.com/unkokaeru/kotsukotsu/releases/download/VERSION/kotsukotsu.apk) for Android 9 or later with an up-to-date Android System WebView.
 
           Open the file to install, or choose **Update** to keep an existing plan. New users can start empty, try a routine or bring a plan of their own. No account or sign-in is required.
+
+          Open **Progress → Your journey** for skill trees, achievements and locally written chapters. In Focus, choose **Pause & set aside** to return later. Try **Shape today** in Day options.
 
           The second APK is an identical copy for older QR codes. You only need one file.
           '@
