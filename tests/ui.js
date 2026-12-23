@@ -1,9 +1,9 @@
 const assert=require("node:assert/strict");
 const path=require("node:path");
 const {pathToFileURL}=require("node:url");
-const {chromium}=require("../.tools/playwright/package");
+const {launch}=require("./browser");
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.COMET_PATH||"C:/Program Files/Perplexity/Comet/Application/comet.exe",headless:true});
+ const browser=await launch();
  const p=await browser.newPage({viewport:{width:412,height:850},hasTouch:true,isMobile:true});
  const errors=[];
  p.setDefaultTimeout(3000);
@@ -21,6 +21,14 @@ const {chromium}=require("../.tools/playwright/package");
  try{
   await p.goto(pathToFileURL(path.resolve("app/assets/index.html")).href);
   assert.equal((await state()).tasks.length,5);
+  await act("guideBlank");
+  assert.equal((await state()).tasks.length,0);
+  assert.equal((await state()).settings.card,false);
+  await p.reload();
+  assert.equal(await value("modal"),"");
+  await act("settings");await act("guide");
+  assert.equal(await p.locator('[data-act="guideBlank"]').count(),0);
+  await value("localStorage.clear()");await p.reload();
   await act("guideSkip");
   await p.reload();
   assert.equal(await value("modal"),"");
@@ -84,11 +92,17 @@ const {chromium}=require("../.tools/playwright/package");
   await p.evaluate(()=>{localStorage.clear()});
   await p.reload();await fit();
   await act("guidePick","2");await fit();await field("title").fill("Review <notes>");
+  await field("repeat").selectOption("weekly");await fit();
+  await p.locator('#weekdays input:checked').uncheck();
+  await save();assert.match(await el(".error").innerText(),/Pick at least one day/);
+  for(const d of [2,6])await p.locator('#weekdays input[value="'+d+'"]').check();
   await save();await act("guideBack");assert.equal(await field("title").inputValue(),"Review <notes>");
+  assert.equal(await p.locator("#weekdays input:checked").count(),2);
   await save();await field("daily").check();await field("card").check();
   await field("dailyAt").fill("23:01");await save();assert.ok(await el(".error").isVisible());
   await field("dailyAt").fill("09:15");await save();
   assert.equal((await state()).tasks.length,1);
+  assert.deepEqual((await state()).tasks[0].days,[2,6]);
   assert.equal((await state()).settings.card,true);assert.equal((await state()).settings.dailyAt,"09:15");
   await act("dismissCoach");await p.reload();assert.equal(await value("modal"),"");
   await act("settings");await act("guide");await act("guideKeep");await save();
@@ -130,7 +144,7 @@ const {chromium}=require("../.tools/playwright/package");
   await p.addInitScript(()=>{
     window.requestCount=0;
     window.Kotsu={
-      theme(){},allowed:()=>false,cardAllowed:()=>false,cardHidden:()=>false,
+      uses24HourClock:()=>true,theme(){},allowed:()=>false,cardAllowed:()=>false,cardHidden:()=>false,
       load:()=>localStorage.getItem("kotsukotsu-v1"),request(){window.requestCount++},
       save(raw){localStorage.setItem("kotsukotsu-v1",raw);return true},
       restore(raw){window.didRestore=true;return this.save(raw)}
@@ -144,10 +158,15 @@ const {chromium}=require("../.tools/playwright/package");
   assert.ok(await el(".coach [data-act=permission]").isVisible());
   await value("S.coach=S.tasks[0].id;S.tasks[0].repeat='once';S.tasks[0].start=add(today(),-2);render()");
   assert.doesNotMatch(await el(".coach").textContent(),/Monday|Next on/);
+  await value("localStorage.clear()");await p.reload();
+  assert.equal((await state()).settings.clock24,true);
+  await value("S.settings.clock24=false;persist()");await p.reload();
+  assert.equal((await state()).settings.clock24,false);
   assert.deepEqual(errors,[]);
   console.log("Passed Comet UI workflows with isolated data and mobile viewports.");
  }catch(e){
    console.log((await p.locator('body').innerText()).slice(-800));
+   require("node:fs").mkdirSync(".tools",{recursive:true});
    await p.screenshot({path:".tools/test-failure.png"});
    throw e;
  }finally{await browser.close()}

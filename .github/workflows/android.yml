@@ -18,11 +18,11 @@ jobs:
           persist-credentials: false
       - name: Check planner and import rules
         run: node --test tests/model.test.js tests/plan.test.js
-      - name: Compile the personal APK with a disposable key
+      - name: Compile Android with a disposable key
         if: github.ref_type != 'tag'
-        run: ./build.ps1 -Personal -UseInstalledSdk -DisposableKey
+        run: ./build.ps1 -Release -UseInstalledSdk -DisposableKey
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'unkokaeru/kotsukotsu' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: verify
     runs-on: windows-2025
     timeout-minutes: 12
@@ -39,7 +39,7 @@ jobs:
           if($env:GITHUB_REF_NAME -cne "v$version" -or $version -notmatch '^\d+\.\d+\.\d+$'){throw "Tag must match android:versionName"}
           git merge-base --is-ancestor HEAD origin/main
           if($LASTEXITCODE){throw 'Release commit must be on main'}
-      - name: Sign and verify personal update
+      - name: Sign and verify the Android update
         env:
           PERSONAL_KEYSTORE_B64: ${{ secrets.PERSONAL_KEYSTORE_B64 }}
         run: |
@@ -48,19 +48,28 @@ jobs:
           [IO.File]::WriteAllBytes((Join-Path $pwd '.signing/prototype.jks'), [Convert]::FromBase64String($env:PERSONAL_KEYSTORE_B64))
           Remove-Item Env:PERSONAL_KEYSTORE_B64
           try {
-            ./build.ps1 -Personal -UseInstalledSdk
+            ./build.ps1 -Release -UseInstalledSdk
             if($LASTEXITCODE){throw 'Build failed'}
           } finally {
             Remove-Item -LiteralPath '.signing/prototype.jks' -ErrorAction SilentlyContinue
           }
-          $cert = & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar "$env:ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" verify --print-certs dist/kotsukotsu-fresh.apk
+          $cert = & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar "$env:ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" verify --print-certs dist/release/kotsukotsu.apk
           if($LASTEXITCODE -or ($cert -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw 'Certificate mismatch'}
-          Copy-Item dist/kotsukotsu-fresh.apk dist/kotsukotsu-personal.apk
-          (Get-FileHash dist/kotsukotsu-personal.apk).Hash.ToLower() + '  kotsukotsu-personal.apk' | Set-Content -Encoding ascii dist/SHA256.txt
+          # Keep earlier latest/download QR codes working with an identical file.
+          Copy-Item dist/release/kotsukotsu.apk dist/kotsukotsu-personal.apk
+          $hash = (Get-FileHash dist/release/kotsukotsu.apk).Hash.ToLower()
+          @("$hash  kotsukotsu.apk", "$hash  kotsukotsu-personal.apk") | Set-Content -Encoding ascii dist/SHA256.txt
       - name: Publish APK and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $notes = "Personal edition for Android. Install over your existing personal copy to keep your plans. For a new plan, open Settings and choose Import a plan."
-          gh release create $env:GITHUB_REF_NAME --verify-tag --title "kotsukotsu $env:GITHUB_REF_NAME" --notes $notes dist/kotsukotsu-personal.apk dist/SHA256.txt docs/download.png
+          $notes = @'
+          [Download kotsukotsu.apk](https://github.com/unkokaeru/kotsukotsu/releases/download/VERSION/kotsukotsu.apk) for Android 9 or later with an up-to-date Android System WebView.
+
+          Open the file to install, or choose **Update** to keep an existing plan. New users can start empty, try a routine or bring a plan of their own. No account or sign-in is required.
+
+          The second APK is an identical copy for older QR codes. You only need one file.
+          '@
+          $notes = $notes.Replace('VERSION', $env:GITHUB_REF_NAME)
+          gh release create $env:GITHUB_REF_NAME --verify-tag --title "kotsukotsu $env:GITHUB_REF_NAME" --notes $notes dist/release/kotsukotsu.apk dist/kotsukotsu-personal.apk dist/SHA256.txt docs/download.png output/pdf/kotsukotsu-field-guide.pdf
 

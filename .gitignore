@@ -20,4 +20,15 @@ __pycache__/
 *.local.*
 *.backup.json
 *.plan.json
+*.keystore
+*.key
+*.pfx
+local.properties
+my-week.json
+my-plan.json
+plan-code.txt
+kotsukotsu-backup*.json
+kotsukotsu-????-??-??*.json
+.idea/
+.gradle/
 

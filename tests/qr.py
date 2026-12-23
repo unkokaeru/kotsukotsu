@@ -21,8 +21,8 @@ if __name__ == "__main__":
     cfg=args.parse_args()
     base="https://github.com/unkokaeru/kotsukotsu/releases/"
     Path("dist").mkdir(exist_ok=True)
-    save(base+"latest/download/kotsukotsu-personal.apk",Path("docs/download.png"))
-    save(base+"download/v"+cfg.version+"/kotsukotsu-personal.apk",Path("dist/download-"+cfg.version+".png"))
+    save(base+"latest/download/kotsukotsu.apk",Path("docs/download.png"))
+    save(base+"download/v"+cfg.version+"/kotsukotsu.apk",Path("dist/download-"+cfg.version+".png"))
     if cfg.private_code:
         txt=cfg.private_code.read_text(encoding="utf8").strip()
         if not txt.startswith("K1."):

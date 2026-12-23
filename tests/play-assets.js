@@ -1,8 +1,8 @@
 "use strict";
 // Reproduce the store graphics from packaged art and unaltered captures on KotsuQA2.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
-const {chromium}=require("../.tools/playwright/package");
-const {PNG}=require("../.tools/playwright/package/lib/utilsBundle.js");
+const {launch}=require("./browser");
+const {PNG}=require(require("./browser").core+"/lib/utilsBundle");
 const privacy=require("../app/assets/privacy");
 const out="play";
 fs.mkdirSync(out+"/phone",{recursive:true});
@@ -18,7 +18,7 @@ function exportPNG(bytes,file,w,h,alpha=false){
     fs.writeFileSync(out+"/"+file+".png",png);
 }
 (async()=>{
-    const browser=await chromium.launch({executablePath:process.env.COMET_PATH||"C:/Program Files/Perplexity/Comet/Application/comet.exe",headless:true});
+    const browser=await launch();
     try{
         const page=await browser.newPage({viewport:{width:1024,height:500}});
         await page.setContent(`<style>@font-face{font-family:Nunito;font-weight:200 1000;src:url(${data("Nunito.ttf","font/ttf")})}

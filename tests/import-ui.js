@@ -4,13 +4,13 @@ const path=require("node:path");
 const {pathToFileURL}=require("node:url");
 const fs=require("node:fs");
 const zlib=require("node:zlib");
-const {chromium}=require("../.tools/playwright/package");
+const {launch}=require("./browser");
 const io=require("../app/assets/plan");
 const one={area:"Music",title:"Tune <guitar>",minutes:10,time:"18:00",days:"daily",steps:["Check strings"],mini:"One note",source:"fixed"};
 const sample=JSON.stringify({format:io.format,name:"A small plan",notes:["Keep Friday <free>"],routines:[one,{...one,title:"Refresher",time:"18:05",source:"optional"}]});
 const packed="K1."+zlib.gzipSync(sample).toString("base64url");
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.COMET_PATH||"C:/Program Files/Perplexity/Comet/Application/comet.exe",headless:true});
+ const browser=await launch();
  try{
   const p=await browser.newPage({viewport:{width:360,height:710},hasTouch:true,isMobile:true});
   const errors=[];
