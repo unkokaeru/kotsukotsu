@@ -1,5 +1,11 @@
 # Release checks
 
+## 1.4.0 · version code 7
+
+The Android 16 emulator accepted the signed update from 1.3.0. The Today shortcut opened the saved seven-item legacy path. The model tests cover 2,000 nested items, blocked parent completion, leaf XP, shared skill names, repeated links, backdated check-ins, thresholds, legacy proof and selective title confirmation.
+
+The Comet suite builds a multi-level project, searches it, edits a target date, records the required steps, checks the evidence gate and verifies that sharing excludes dates, proof and profile details. It also starts with steps and wraps them under a goal, tests earlier records and checks the small-screen layout. The new and previous file formats were tested against an existing schedule in an isolated profile.
+
 ## 1.3.0 · version code 6
 
 The Android 16 emulator accepted a signed update over 1.2.0. The existing empty plan stayed empty. The native file picker opened [the example](journey-example.json) from Downloads. Review showed one path and seven milestones. After import, Progress showed a single path and zero recorded results.

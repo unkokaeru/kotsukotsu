@@ -1,236 +1,202 @@
-# Titles and their requirements
+# Distinctions and their requirements
 
-Pick a title for a result you can describe. A name can make a memory easier to find. The requirement underneath it tells you what to check. Keep the real name of any award or qualification in your record. You can edit the wording or add your own.
+Practice earns XP. A title marks a significant outcome with evidence. You choose what is meaningful in your own life. Only an issuing body can verify a real credential.
 
-The links for each set cover psychology, a game, biology and a familiar interface, in that order. They explain the design of the set. The wording and thresholds are editorial choices. See [the field guide](../output/pdf/kotsukotsu-field-guide.pdf) for each design decision.
+Each set has four design influences, in order of psychology, game, biology and interface. These inform the mechanism. The names and criteria are editorial choices. See [the field guide](../output/pdf/kotsukotsu-field-guide.pdf) for the specific decisions.
 
-## 56 milestones in eight paths
+## Eight projects
 
-Worked examples show how a longer pursuit can break into smaller steps. The suggested order leaves room to start midway. Each milestone needs your confirmation and evidence.
+Each project has one title. You can change the branches, add a level or paste a list of steps. Confirm every required step and then the final outcome. When recording a prior achievement you can use a standalone record without recreating the work.
 
-[Worked examples](https://pubmed.ncbi.nlm.nih.gov/25164806/) · [Stardew skills](https://stardewvalleywiki.com/Skills) · [Ant trails](https://pubmed.ncbi.nlm.nih.gov/25233585/) · [Todoist](https://www.todoist.com/help/todoist/features/introduction-to-tasks-080OAXric)
+[Near goals](https://doi.org/10.1037/0022-3514.41.3.586) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Watersheds](https://pubs.usgs.gov/fs/fs-077-02/) · [Sub-issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues)
 
-### Software development
+### A university degree
 
-| Title | Requirement | Suggested first |
+**Keeper of the Laurels** · Complete the programme and receive formal confirmation of the degree. Adapt the years to your course.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| Sparkmaker | Write a program that does one useful thing. Run it on two inputs. | Any starting point |
-| Keeper of Shapes | Choose a collection type for the program and explain one trade-off. | Sparkmaker |
-| Fault Finder | Reproduce an error with a test. Fix it and keep the test. | Sparkmaker |
-| Gatekeeper | Give a user or another program a documented way to use your work. | Keeper of Shapes |
-| Second Pair of Eyes | Read a diff and record a concrete improvement and why it matters. | Fault Finder |
-| Keeper of the Live Realm | Publish a version others can run and verify it from a clean install. | Gatekeeper |
-| Trail Guide | Help someone reproduce the build using only your notes, then fix a gap. | Keeper of the Live Realm |
+| First year | Receive the degree | Pass the first stage of the programme. |
+| First term | First year | Complete the required modules for this term. Add a step for each module. |
+| Second term | First year | Finish the remaining assessments and check the results. |
+| Intermediate study | Receive the degree | Meet the progression requirements for the final stage. |
+| Final year | Receive the degree | Finish the remaining credits and the final assessment. |
+| Final assessments | Final year | Pass the required exams or assessed work. |
+| Final project | Final year | Complete the project and receive the result. Remove this branch if it does not apply. |
+| Proposal | Final project | Agree the question and scope with your supervisor. |
+| Chapters | Final project | Complete and revise the manuscript. Add your own chapter names here. |
+| Submission | Final project | Submit the final work and keep the receipt. |
 
-### Mathematics
+### A book in print or digital
 
-| Title | Requirement | Suggested first |
+**Author of Record** · Write and publish a complete original book that readers can obtain through a publisher, library or public catalogue.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| Keeper of Symbols | Write a definition in your own words with one example and one non-example. | Any starting point |
-| Thread of Reason | Prove a claim and say where each assumption was used. | Keeper of Symbols |
-| Maker of Worlds | Translate a real question into variables and equations. | Keeper of Symbols |
-| Breaker of Conjectures | Disprove a plausible statement with a specific counterexample. | Thread of Reason |
-| Oracle of Numbers | Compare a model output with observations and explain a discrepancy. | Maker of Worlds |
-| Chalk and Lantern | Help someone follow a proof or record a clear walkthrough. | Thread of Reason |
-| Keeper of the Theorem | Record the exact mathematics award and its conferral date once confirmed. | Chalk and Lantern |
+| Full draft | Publish a full-length book | Finish the manuscript from beginning to end. |
+| Structure | Full draft | Give each section a purpose. |
+| Chapters | Full draft | Draft every chapter. Add one step per chapter. |
+| Revision | Publish a full-length book | Complete a substantive edit in response to outside readers. |
+| Production | Publish a full-length book | Proofread the finished edition and check accessibility. |
+| Publication | Publish a full-length book | Make the complete edition available and save its catalogue entry. |
 
-### Independent research
+### A service that lasts
 
-| Title | Requirement | Suggested first |
+**Steward of the Launch** · Lead a substantial service from discovery through launch, sustained real use and a successful handover or major improvement.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| Question Bearer | Write a question narrow enough to investigate and a test of success. | Any starting point |
-| Margin Scribe | Compare two sources and record a disagreement or limitation. | Question Bearer |
-| Compass Maker | Describe how you will test your question and check for error. | Question Bearer |
-| Field Investigator | Complete the planned analysis and retain a reproducible record. | Compass Maker |
-| Voice of the Archive | Relate a result to earlier work and explain a limitation. | Margin Scribe |
-| Bound in Ink | Submit a finished project and save a record of submission. | Field Investigator |
-| Keeper of the Lectern | Explain the work to an audience and record one question raised. | Bound in Ink |
+| Discovery | Deliver a service people rely on | Agree the problem, affected people and a measure of success. |
+| Build the service | Deliver a service people rely on | Deliver something people can try from end to end. |
+| Design | Build the service | Review the whole experience with intended users. |
+| Pilot | Build the service | Run a pilot and resolve the most significant barriers. |
+| Launch | Deliver a service people rely on | Open the service to its intended audience with support in place. |
+| Sustained use | Deliver a service people rely on | Review real use over at least one operating cycle. |
+| Long-term support | Deliver a service people rely on | Deliver a substantial improvement or hand over to a team that can run it. |
 
-### Career and certification
+### A professional licence
 
-| Title | Requirement | Suggested first |
+**Keeper of the Seal** · Earn a professional licence with assessed competence and supervised experience. Record the issuing body and official credential.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| Pathfinder | Identify a credential worth pursuing and document its requirements. | Any starting point |
-| Surveyor | Compare the syllabus with your current experience. | Pathfinder |
-| Timekeeper | Confirm a date or submission route and record what to bring. | Pathfinder |
-| Trial Runner | Try a practice assessment and note one error pattern. | Surveyor |
-| Proof of Craft | Make a small example using the skill outside a practice test. | Trial Runner |
-| Trial Walker | Complete the assessment or submit the required work. | Timekeeper |
-| Seal Bearer | Record the credential exactly as awarded by the issuer. | Trial Walker |
+| Required learning | Qualify to practise | Complete the required training. |
+| Supervised practice | Qualify to practise | Meet and document the experience requirement. |
+| Placement | Supervised practice | Complete the agreed period of practice. |
+| Sign-off | Supervised practice | Have the experience signed off by a supervisor. |
+| Assessment | Qualify to practise | Pass the required professional assessments. |
+| Registration | Qualify to practise | Receive formal approval from the licensing body. |
 
-### A home that works
+### A community programme
 
-| Title | Requirement | Suggested first |
+**Pillar of the Commons** · Build a community programme that serves people through a full year and can continue under shared leadership.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| Maker of Space | Return a surface to a state where you can use it. | Any starting point |
-| Quiet Engineer | Change where something lives and try the new arrangement. | Maker of Space |
-| Doorway Keeper | Prepare a place for keys, bags or tomorrow’s essentials. | Maker of Space |
-| Hearth Tender | Prepare a meal you could make again on a difficult day. | Quiet Engineer |
-| Steward of Rooms | Test a short checklist for resetting one room. | Doorway Keeper |
-| Kitchen Cartographer | Save three reliable meals and their ingredients. | Hearth Tender |
-| Keeper of Balance | Agree on or arrange a manageable way to share or simplify a household task. | Steward of Rooms |
+| Community mandate | Establish a lasting community programme | Agree a specific need with the people involved. |
+| A working team | Establish a lasting community programme | Organise resources, roles and safeguards. |
+| First year | Establish a lasting community programme | Run the programme for a full year. |
+| Opening season | First year | Deliver the first series and collect feedback. |
+| Second season | First year | Adapt the programme with participants and run it again. |
+| Succession | Establish a lasting community programme | Help another organiser take over a full cycle. |
 
-### Relationships and community
+### A public exhibition
 
-| Title | Requirement | Suggested first |
+**Keeper of the Gallery** · Create a coherent original body of work and present a full solo exhibition in a public venue or juried online gallery.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| First Signal | Reach out to someone you want to stay in touch with. | Any starting point |
-| Keeper of Hours | Arrange time together in a way that works for both of you. | First Signal |
-| Helping Hand | Ask what would help and follow through on an agreed action. | First Signal |
-| Quiet Harbour | Give a conversation your attention and check your understanding. | Keeper of Hours |
-| Open Gate | Ask for or accept support for a task you care about. | Helping Hand |
-| Keeper of Seasons | Repeat a shared activity that both of you want to keep. | Quiet Harbour |
-| Neighbour of Many | Contribute to a group in a way they requested. | Open Gate |
+| Collection | Stage a solo exhibition | Complete the works for the show. |
+| Concept | Collection | Choose a theme and develop a coherent series. |
+| Production | Collection | Finish the pieces and prepare them for display. |
+| Venue | Stage a solo exhibition | Agree a public venue and exhibition dates. |
+| Installation | Stage a solo exhibition | Install and check the visitor experience. |
+| Exhibition run | Stage a solo exhibition | Open the full show to visitors and preserve its catalogue. |
 
-### Reading and writing
+### Habitat restoration
 
-| Title | Requirement | Suggested first |
+**Restorer of the Wild** · Complete a restoration project with local permission and document ecological recovery through two growing seasons.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| Page Turner | Read or listen to the opening of a book you chose. | Any starting point |
-| Margin Keeper | Record an idea in your own words and why it mattered. | Page Turner |
-| Last Page | Read or listen to a whole book. | Page Turner |
-| Ink Starter | Write a full first draft of something you care about. | Margin Keeper |
-| Thread Weaver | Connect two works or an idea to an experience of your own. | Last Page |
-| Wordsmith | Revise a draft for a particular reader and say what changed. | Ink Starter |
-| Voice Beyond the Page | Show a finished piece to a reader you choose. | Wordsmith |
+| Baseline | Restore a local habitat | Agree scope and access with land stewards and document initial conditions. |
+| Restoration | Restore a local habitat | Carry out the agreed work with qualified local partners. |
+| Monitoring | Restore a local habitat | Compare the same indicators across two growing seasons. |
+| First season | Monitoring | Record changes at the agreed observation points. |
+| Second season | Monitoring | Repeat the observations and check evidence of recovery. |
+| Stewardship | Restore a local habitat | Agree ongoing care and share the findings with local partners. |
 
-### Movement and rest
+### An original stage production
 
-| Title | Requirement | Suggested first |
+**Keeper of the Stage** · Create and deliver a full-length original production through a public run with multiple performances.
+
+| Step | Part of | What counts |
 | --- | --- | --- |
-| First Footprint | Choose a movement that suits your body and try it at your own pace. | Any starting point |
-| Wayfinder | Find an accessible route or short sequence that you could repeat. | First Footprint |
-| Keeper of Rest | Notice when a break is useful and make room for it. | First Footprint |
-| Roaming Light | Explore a different place or variation at a comfortable pace. | Wayfinder |
-| Gentle Current | Try a lower-effort alternative and decide whether to keep it. | Keeper of Rest |
-| Familiar Trail | Go back to a route or activity you enjoyed. | Wayfinder |
-| Rhythm Keeper | Try a week with options for movement and rest and review what fit. | Gentle Current |
+| Original material | Take an original production to an audience | Complete the score, script or choreography. |
+| Production | Take an original production to an audience | Prepare the full show with the people involved. |
+| Rehearsals | Production | Rehearse every section. |
+| Technical run | Production | Run the whole production under performance conditions. |
+| Public run | Take an original production to an audience | Deliver the advertised performances. |
+| Archive | Take an original production to an audience | Preserve the programme, credits and performance dates. |
 
-## 72 standalone titles
+## Standalone distinctions
 
-Browse by a real event you remember. A short title helps distinguish one record from another. Choose which one to show on your profile.
+A real result can stand on its own. Enter a date if known, add a result or reference, and choose whether to display the title. Keep the official name of any award in your evidence.
 
-[Worked examples](https://pubmed.ncbi.nlm.nih.gov/25164806/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Flower signals](https://pubmed.ncbi.nlm.nih.gov/34040041/) · [GitHub pins](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
+### Scholarship and discovery
 
-### Study and qualifications
+[Life stories](https://pubmed.ncbi.nlm.nih.gov/26172971/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Tree records](https://www.nps.gov/articles/000/the-records-trees-keep-and-the-stories-they-tell.htm) · [GitHub pins](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
 
-| Title | Requirement |
-| --- | --- |
-| Master of the Abstract | Receive a Master of Mathematics degree. |
-| Keeper of First Principles | Receive a bachelor’s degree. |
-| Scholar of the Summit | Receive a master’s degree. |
-| Doctor of the Unknown | Receive a doctorate. |
-| Threshold Scholar | Complete a first university module. |
-| Examiner of Ideas | Pass an examination. |
-| Keeper of Distinction | Receive a distinction on an assessed piece of work. |
-| Prize Scholar | Receive an academic prize. |
-| Apprentice Ascendant | Complete an apprenticeship. |
-| Scholar in Practice | Finish a vocational training programme. |
-| Return to the Academy | Complete a course after a break from education. |
-| Tutor of the Lantern | Deliver a tutoring session. |
+| Title | Achievement | Requirement |
+| --- | --- | --- |
+| Doctor of the Discipline | Earn a doctorate | Meet the research, examination and award requirements and receive the degree. |
+| Fellow of the Field | Win a competitive research fellowship | Receive a formal fellowship following independent competitive review of your work. |
+| Voice of the Archive | Publish a major oral history archive | Lead a multi-year oral history project and deposit the collection with consent at a public institution. |
+| Author of Discovery | Lead a peer-reviewed study | Lead an original investigation through peer review and publication in a scholarly venue. |
 
-### Technology
+### Craft and creation
 
-| Title | Requirement |
-| --- | --- |
-| Architect of Clouds | Earn a cloud certification. |
-| Serpent Charmer | Build a useful project in Python. |
-| Mobile Artisan | Publish an Android app. |
-| Bridge of Systems | Connect two applications through an API. |
-| Night Watch | Automate a recurring workflow and test the result. |
-| Keeper of Releases | Set up a working automated release pipeline. |
-| Steel and Silicon | Build and run a C++ program. |
-| Keeper of the Commons | Make a public contribution to a shared project. |
-| Clockwork Gardener | Maintain a project through a second release. |
-| Keeper of Queries | Design and test a database query. |
-| Voice of the Interface | Improve an interface after a user test. |
-| Forge of Tools | Build a tool someone else uses. |
+[Life stories](https://pubmed.ncbi.nlm.nih.gov/26172971/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Tree records](https://www.nps.gov/articles/000/the-records-trees-keep-and-the-stories-they-tell.htm) · [GitHub pins](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
 
-### Work and service
+| Title | Achievement | Requirement |
+| --- | --- | --- |
+| Master of the Craft | Qualify as a master craftsperson | Earn formal master status from a recognised trade or craft body after assessed practice. |
+| Composer of Worlds | Release an original album | Write and produce a full album of original music and release the finished record publicly. |
+| Director’s Chair | Direct a feature film | Lead a feature-length film through production and a public screening or distribution. |
+| Guardian of the Collection | Restore a heritage collection | Lead the conservation of a significant collection through formal acceptance by its custodian. |
 
-| Title | Requirement |
-| --- | --- |
-| First Commission | Deliver a paid project. |
-| Mentor of the Forge | Support a colleague through a new task. |
-| Captain of a Small Ship | Lead a project to delivery. |
-| New Horizon | Start a new job. |
-| Keeper of the Charter | Found an organisation. |
-| Hand of the Guild | Complete a volunteer commitment. |
-| Council Seat | Accept a formal leadership appointment. |
-| Guide to the City | Write onboarding documentation. |
-| Architect of Order | Improve a process and document the change. |
-| Craft in Practice | Finish a placement or internship. |
-| Keeper of Trust | Renew a professional qualification. |
-| Torch Passer | Complete a handover. |
+### Work and enterprise
 
-### Making and expression
+[Life stories](https://pubmed.ncbi.nlm.nih.gov/26172971/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Tree records](https://www.nps.gov/articles/000/the-records-trees-keep-and-the-stories-they-tell.htm) · [GitHub pins](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
 
-| Title | Requirement |
-| --- | --- |
-| Harmonic Artisan | Learn a piece of music. |
-| Stage Light | Perform for an audience. |
-| Bearer of Colour | Finish an original artwork. |
-| Maker of Games | Create a playable game. |
-| Lens Wanderer | Complete a photography project. |
-| Story Binder | Publish a piece of writing. |
-| Tongue of Two Lands | Hold a conversation in a new language. |
-| Thread and Needle | Make or repair a garment. |
-| Sculptor of Sound | Record an original piece of audio. |
-| Mind of the Board | Finish a chess game and review a move. |
-| Map of Thoughts | Build a personal collection of linked notes. |
-| Clockwork Player | Build a working game engine. |
+| Title | Achievement | Requirement |
+| --- | --- | --- |
+| Builder of an Enterprise | Build a business that sustains itself | Found an enterprise and serve paying customers through a full year with operating costs covered. |
+| Keeper of the Standard | Shape an industry standard | Lead a substantial technical contribution adopted in a published standard by a recognised standards body. |
+| Bridge to Practice | Bring an invention into use | Design an original solution, validate it independently and put it into sustained use outside your team. |
+| Teacher of Teachers | Establish a training programme | Create an assessed curriculum, teach multiple cohorts and prepare other instructors to deliver it independently. |
 
-### Daily life
+### Service and care
 
-| Title | Requirement |
-| --- | --- |
-| Keeper of the Dawn | Build a morning routine that works for you. |
-| Evening Star | Find a wind-down routine you want to repeat. |
-| Small Repair | Mend something you use. |
-| Homeward Bound | Settle into a new home. |
-| Tender of Green | Care for a plant through a new leaf. |
-| Oven Alchemist | Bake something from scratch. |
-| Master of the Pantry | Prepare a meal from what you already have. |
-| Clear Waters | Find a workable personal care routine. |
-| Key Bearer | Pass a driving test. |
-| Trail of Many Miles | Complete a long-distance event of your choice. |
-| Safe Return | Resume a valued activity after a break. |
-| Keeper of Boundaries | Decline a commitment to make space for a priority. |
+[Life stories](https://pubmed.ncbi.nlm.nih.gov/26172971/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Tree records](https://www.nps.gov/articles/000/the-records-trees-keep-and-the-stories-they-tell.htm) · [GitHub pins](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
 
-### Community and curiosity
+| Title | Achievement | Requirement |
+| --- | --- | --- |
+| Guardian of a Legacy | Steward a year of complex care | Coordinate a full year of sustained care through a major life transition and establish reliable support. Keep other people’s details private. |
+| Architect of Access | Remove a systemic barrier | Lead an accessibility redesign across an entire service and verify sustained improvement with the people affected. |
+| Steward of a Home | Rehabilitate an uninhabitable home | Lead a full renovation from assessment through approval for occupancy and a household’s return. |
+| Keeper of the Lifeline | Build a volunteer response network | Establish and sustain a trained volunteer network through a full year of active service and independent review. |
 
-| Title | Requirement |
-| --- | --- |
-| Gatherer of Friends | Organise a get-together. |
-| Beacon in the Crowd | Help someone feel welcome in a group. |
-| Keeper of Memories | Preserve a meaningful memory. |
-| Quiet Advocate | Speak up for an access need. |
-| Mender of Bridges | Make a repair after a disagreement. |
-| Fellow Traveller | Help a friend reach a goal. |
-| Keeper of Letters | Send a thoughtful letter. |
-| First Crossing | Explore an unfamiliar place. |
-| Listener of Worlds | Finish an audiobook. |
-| Keeper of Traditions | Carry on a tradition you value. |
-| Seeker of Patterns | Investigate a question with your own data. |
-| Voice of Thanks | Express gratitude for something specific. |
+### Language and culture
 
-## 12 titles earned from activity
+[Life stories](https://pubmed.ncbi.nlm.nih.gov/26172971/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Tree records](https://www.nps.gov/articles/000/the-records-trees-keep-and-the-stories-they-tell.htm) · [GitHub pins](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
 
-These describe saved actions. They update if the underlying records change. Small versions count, and the days can be weeks apart.
+| Title | Achievement | Requirement |
+| --- | --- | --- |
+| Interpreter of Worlds | Qualify as a professional interpreter | Pass a recognised professional interpreting assessment and receive full accreditation. |
+| Keeper of Two Voices | Translate a complete book | Translate a full-length work and see the authorised translation published. |
+| Voice Across Borders | Earn advanced language certification | Receive an independently assessed C2 language qualification or an equivalent top-level proficiency award. |
+| Living Heritage | Sustain an endangered cultural practice | Work with a community across multiple years to transmit a tradition to a new group of independent practitioners. |
 
-[Self-monitoring](https://pubmed.ncbi.nlm.nih.gov/26479070/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Tree rings](https://www.nps.gov/articles/archeology-dendrochronology.htm) · [TickTick](https://help.ticktick.com/articles/7054286604315131904)
+### Competition and endurance
 
-| Title | Requirement |
-| --- | --- |
-| First Footfall | First check-in |
-| Keeper of Embers | Count a small version |
-| The Returner | Check in after a week away |
-| Bridge Builder | Check in across three life areas |
-| Seven Suns | Check in on seven different days |
-| A Chapter Written | Record a quest with evidence |
-| Many Hands | Complete quests on two different paths |
-| Hundredfold | Record 100 check-ins |
-| Moonwatcher | Check in on 28 different days |
-| Keeper of the Crossroads | Finish a quest and log small steps in two areas |
-| Deep Roots | Return to one routine 30 times |
-| The Cartographer | Complete quests on five paths |
+[Life stories](https://pubmed.ncbi.nlm.nih.gov/26172971/) · [Guild Wars 2](https://wiki.guildwars2.com/wiki/Title) · [Tree records](https://www.nps.gov/articles/000/the-records-trees-keep-and-the-stories-they-tell.htm) · [GitHub pins](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
+
+| Title | Achievement | Requirement |
+| --- | --- | --- |
+| National Champion | Win a national championship | Place first at a recognised national championship in your discipline or classification. |
+| Standard Bearer | Represent your country | Be selected and compete for a national team at an international event. |
+| The Long Road | Finish a marathon | Complete the full marathon distance at an organised event and record the verified finish. |
+| Keeper of the Summit | Reach the highest competitive division | Earn promotion through an established competitive league system and complete a full season in its highest division. |
+
+## Changes since 1.3
+
+The 12 automatic titles have retired. All 56 previous path awards and 72 standalone suggestions were reviewed. [See every decision](TITLE-REVIEW.md). Saved records keep their evidence. In Journey, choose **Titles → Review earlier records** to select any major accomplishments that deserve a title.
+
+## Practice history
+
+Full and small check-ins each give 10 XP. Completing an unlinked project step with no children also gives 10 XP. A branch summary carries no extra XP. Each routine contributes once per skill and once overall, even if several projects link to it. Areas track their own check-ins.
+
+[Self-monitoring](https://pubmed.ncbi.nlm.nih.gov/26479070/) · [Guild Wars 2 XP](https://wiki.guildwars2.com/wiki/Experience) · [Watersheds](https://pubs.usgs.gov/fs/fs-077-02/) · [Digital Wellbeing](https://support.google.com/android/answer/9346420?hl=en)
+
+Stone starts at 0 XP, Bronze at 50, Silver at 200, Gold at 500 and Mythril at 1,000. Totals can keep growing and never decay with inactivity. Tiers measure the history saved in this app. They cannot assess anyone’s ability.

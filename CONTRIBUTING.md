@@ -23,6 +23,8 @@ node tests/journey-ui.js
 node docs/handbook/build.js
 ```
 
+Run `node docs/handbook/titles.js` after changing the title library and `node docs/handbook/build.js` after updating design decisions. The handbook build verifies the four source categories, palette coverage, print bounds, mobile layout and search.
+
 The browser tests use a temporary profile. Keep the instrumented device and real user data separate. See [release checks](docs/TESTING.md) for additional Android tests. To regenerate the download codes, install Segno, Pillow and zxing-cpp for Python, then run `python tests/qr.py --version 1.3.0` with the release version.
 
 ## Release process

@@ -1,58 +1,75 @@
 {
-  "format": "kotsukotsu.journey/1",
+  "format": "kotsukotsu.journey/2",
   "paths": [
     {
-      "name": "Software development",
-      "role": "Developer",
+      "name": "A university degree",
+      "skill": "Study",
       "nodes": [
         {
-          "name": "Run a useful program",
-          "title": "Sparkmaker",
-          "challenge": "Write a program that does one useful thing. Run it on two inputs.",
-          "after": null,
-          "tip": "Start with a tiny command you wish you had."
+          "name": "Receive the degree",
+          "title": "Keeper of the Laurels",
+          "challenge": "Complete the programme and receive formal confirmation of the degree. Adapt the years to your course.",
+          "kind": "title"
         },
         {
-          "name": "Model the data",
-          "title": "Keeper of Shapes",
-          "challenge": "Choose a collection type for the program and explain one trade-off.",
-          "after": 0,
-          "tip": "Draw the inputs and outputs on paper."
+          "name": "First year",
+          "challenge": "Pass the first stage of the programme.",
+          "kind": "step",
+          "within": 0
         },
         {
-          "name": "Test a failure",
-          "title": "Fault Finder",
-          "challenge": "Reproduce an error with a test. Fix it and keep the test.",
-          "after": 0,
-          "tip": "Use a deliberately empty input."
+          "name": "First term",
+          "challenge": "Complete the required modules for this term. Add a step for each module.",
+          "kind": "step",
+          "within": 1
         },
         {
-          "name": "Build an interface",
-          "title": "Gatekeeper",
-          "challenge": "Give a user or another program a documented way to use your work.",
-          "after": 1,
-          "tip": "Write one working request and the expected reply."
+          "name": "Second term",
+          "challenge": "Finish the remaining assessments and check the results.",
+          "kind": "step",
+          "within": 1
         },
         {
-          "name": "Review a change",
-          "title": "Second Pair of Eyes",
-          "challenge": "Read a diff and record a concrete improvement and why it matters.",
-          "after": 2,
-          "tip": "A self-review of yesterday’s work counts."
+          "name": "Intermediate study",
+          "challenge": "Meet the progression requirements for the final stage.",
+          "kind": "step",
+          "within": 0
         },
         {
-          "name": "Ship a release",
-          "title": "Keeper of the Live Realm",
-          "challenge": "Publish a version others can run and verify it from a clean install.",
-          "after": 3,
-          "tip": "Record the release name or URL and a smoke test."
+          "name": "Final year",
+          "challenge": "Finish the remaining credits and the final assessment.",
+          "kind": "step",
+          "within": 0
         },
         {
-          "name": "Teach the route",
-          "title": "Trail Guide",
-          "challenge": "Help someone reproduce the build using only your notes, then fix a gap.",
-          "after": 5,
-          "tip": "Try the instructions from a new folder."
+          "name": "Final assessments",
+          "challenge": "Pass the required exams or assessed work.",
+          "kind": "step",
+          "within": 5
+        },
+        {
+          "name": "Final project",
+          "challenge": "Complete the project and receive the result. Remove this branch if it does not apply.",
+          "kind": "step",
+          "within": 5
+        },
+        {
+          "name": "Proposal",
+          "challenge": "Agree the question and scope with your supervisor.",
+          "kind": "step",
+          "within": 7
+        },
+        {
+          "name": "Chapters",
+          "challenge": "Complete and revise the manuscript. Add your own chapter names here.",
+          "kind": "step",
+          "within": 7
+        },
+        {
+          "name": "Submission",
+          "challenge": "Submit the final work and keep the receipt.",
+          "kind": "step",
+          "within": 7
         }
       ]
     }

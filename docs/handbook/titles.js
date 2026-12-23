@@ -1,7 +1,7 @@
 "use strict";
 // Regenerate the public catalogue directly from the same definitions bundled on Android.
 const fs=require("node:fs"),path=require("node:path");
-const J=require("../../app/assets/journey-model"),L=require("../../app/assets/library"),M=require("../../app/assets/model");
+const L=require("../../app/assets/library");
 const doc=file=>path.join(__dirname,"..",file);
 const lines=fs.readFileSync(doc("DESIGN.md"),"utf8");
 const sources=new Map(fs.readFileSync(doc("handbook/sources.txt"),"utf8").trim().split(/\r?\n/).map(line=>{
@@ -15,24 +15,24 @@ function links(keys){
         return "["+name+"]("+url+")";
     }).join(" · ");
 }
-const list=J.badges(J.facts(M.initial(true),M.today()));
 const row=(...cells)=>"| "+cells.map(s=>s.replaceAll("|","\\|")).join(" | ")+" |";
-const out=["# Titles and their requirements","",
-"Pick a title for a result you can describe. A name can make a memory easier to find. The requirement underneath it tells you what to check. Keep the real name of any award or qualification in your record. You can edit the wording or add your own.","",
-"The links for each set cover psychology, a game, biology and a familiar interface, in that order. They explain the design of the set. The wording and thresholds are editorial choices. See [the field guide](../output/pdf/kotsukotsu-field-guide.pdf) for each design decision.","",
-"## 56 milestones in eight paths","",
-"Worked examples show how a longer pursuit can break into smaller steps. The suggested order leaves room to start midway. Each milestone needs your confirmation and evidence.","",links("examples skills ants tasks"),""];
+const out=["# Distinctions and their requirements","",
+"Practice earns XP. A title marks a significant outcome with evidence. You choose what is meaningful in your own life. Only an issuing body can verify a real credential.","",
+"Each set has four design influences, in order of psychology, game, biology and interface. These inform the mechanism. The names and criteria are editorial choices. See [the field guide](../output/pdf/kotsukotsu-field-guide.pdf) for the specific decisions.","",
+"## Eight projects","","Each project has one title. You can change the branches, add a level or paste a list of steps. Confirm every required step and then the final outcome. When recording a prior achievement you can use a standalone record without recreating the work.","",links("proximal hero basin issues"),""];
 for(const p of L.paths){
-    out.push("### "+p.name,"",row("Title","Requirement","Suggested first"),"| --- | --- | --- |");
-    for(const n of p.nodes)out.push(row(n.title,n.challenge,n.after==null?"Any starting point":p.nodes[n.after].title));
+    const goal=p.nodes[0];
+    out.push("### "+p.name,"","**"+goal.title+"** · "+goal.challenge,"",row("Step","Part of","What counts"),"| --- | --- | --- |");
+    for(const n of p.nodes.slice(1))out.push(row(n.name,p.nodes[n.within].name,n.challenge));
     out.push("");
 }
-out.push("## 72 standalone titles","","Browse by a real event you remember. A short title helps distinguish one record from another. Choose which one to show on your profile.","",links("examples hero petals pin"),"");
+out.push("## Standalone distinctions","","A real result can stand on its own. Enter a date if known, add a result or reference, and choose whether to display the title. Keep the official name of any award in your evidence.","");
 for(const g of new Set(L.titles.map(t=>t.group))){
-    out.push("### "+g,"",row("Title","Requirement"),"| --- | --- |");
-    for(const n of L.titles.filter(t=>t.group===g))out.push(row(n.title,n.challenge));
+    out.push("### "+g,"",links("identity hero chronology pin"),"",row("Title","Achievement","Requirement"),"| --- | --- | --- |");
+    for(const n of L.titles.filter(t=>t.group===g))out.push(row(n.title,n.name,n.challenge));
     out.push("");
 }
-out.push("## 12 titles earned from activity","","These describe saved actions. They update if the underlying records change. Small versions count, and the days can be weeks apart.","",links("monitor hero rings tick"),"",row("Title","Requirement"),"| --- | --- |");
-for(const n of list)out.push(row(n.title,n.name));
+out.push("## Changes since 1.3","","The 12 automatic titles have retired. All 56 previous path awards and 72 standalone suggestions were reviewed. [See every decision](TITLE-REVIEW.md). Saved records keep their evidence. In Journey, choose **Titles → Review earlier records** to select any major accomplishments that deserve a title.","",
+"## Practice history","","Full and small check-ins each give 10 XP. Completing an unlinked project step with no children also gives 10 XP. A branch summary carries no extra XP. Each routine contributes once per skill and once overall, even if several projects link to it. Areas track their own check-ins.","",
+links("monitor xp basin well"),"","Stone starts at 0 XP, Bronze at 50, Silver at 200, Gold at 500 and Mythril at 1,000. Totals can keep growing and never decay with inactivity. Tiers measure the history saved in this app. They cannot assess anyone’s ability.");
 fs.writeFileSync(doc("TITLES.md"),out.join("\n")+"\n");

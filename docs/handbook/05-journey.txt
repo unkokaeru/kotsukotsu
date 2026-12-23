@@ -1,34 +1,34 @@
 # Journey and everyday choices
 ## A profile you can change
-A door in Progress|Journey sits beside the activity record. A person can explore an identity after a check-in while the next routine keeps its place on Today.|gamepsych hero bees pin
+Two ways into Journey|Tap Journey on Today or open the profile in Progress. People can check a project without losing the date they were looking at.|gamepsych hero bees pin
 A name and a companion|A local nickname and one of the familiar symbols let a person recognise their page. The valley places the character in the same world as Today.|pictures grove bees finch
 Several roles at once|Path roles and a comma-separated list appear together. Someone can be a student, carer and developer at once. A role is an editable description.|identity skills niche pin
 Equipment and party|A folded section holds useful tools and support. This can remind a person what helped last time. Nicknames reduce the need to record other people’s details.|offload unpack cache tasks
 Language and visibility|Simple language hides fantasy titles and levels. Settings can hide the whole entry in Progress. Both choices preserve the person’s work.|sdt hike seed well
-Practice levels|Each five check-ins advances one local practice level. Small versions count equally. Five is a design choice for readable progress. It cannot establish ability.|monitor skills rings tick
+Practice history|A single XP card shows total recorded practice and opens a breakdown by skill and life area. Small versions count equally. XP cannot establish ability.|monitor skills rings tick
 ## Reading a skill tree
 Paths, titles and life story|Three tabs separate future work, things already achieved and the story they tell. Fixed positions give the reader a route back after a break.|group tidy bees myday
-Eight starting paths|Seven examples per path let people see a branch before making their own. The library spans work, home, relationships, learning and rest. These are editorial choices.|examples unpack niche areas
-Map and list|Numbers connect the diagram to the names underneath. A solid fill and changed shape mark recorded nodes. The list also states their status in words.|pictures skills petals targets
-Crowded branches|Keep the list when a diagram would exceed five columns, four rows or twelve nodes. The diagram uses 44-pixel controls and disappears with simpler visuals.|spacing tidy visual targets
-Prerequisites as advice|A link points to one earlier milestone. This keeps routes free of loops. Prior experience may justify starting in the middle, so no branch is locked.|sdt hike ants tasks
-A next step on the path|The first unfinished milestone whose suggested parent is complete appears on the path card. It is a starting suggestion. Opening the path keeps alternatives visible.|inertia micro ants myday
+Eight starting paths|Each example has a different scope, from a university degree to a community programme. People can adapt them or build a path from scratch.|examples unpack niche areas
+Map and list|Numbers connect the map to the names beneath it. A rounded square marks a major goal. Filled pins show completion. Text labels repeat the information.|pictures skills petals targets
+Crowded branches|Keep the list when a diagram would exceed five columns, five rows or fourteen nodes. The diagram uses 44-pixel controls and disappears with simpler visuals.|spacing tidy visual targets
+Suggested order|A suggestion points to one earlier item. The suggestion can be ignored. Only steps grouped inside a larger goal have to be finished before it.|sdt hike ants tasks
+A next step on the path|A ready step with an earlier target date comes first. Where there are no dates, list order breaks ties. A shortcut opens the step deep inside the tree.|inertia micro ants myday
 ## From practice to evidence
-A name and a requirement|Every milestone has a real name, a test of completion and an optional title. A requirement gives someone a specific decision to make when reviewing progress.|plans skills ants tasks
+A name and a requirement|An everyday step can use a brief label alone. A major outcome needs an explicit requirement, a name for the achievement and a title.|plans skills ants tasks
 One resource or cue|A short hint can name a resource or a first action. Imported text stays plain. Opening a path never launches another site.|cue micro bees tasks
 Link one routine|A milestone can count the full history of a routine. One clear link makes it possible to check where the count came from. The routine keeps its own schedule.|monitor skills rings tick
-Review target|At the chosen count the tree invites review. A learner can practise for longer or record a past achievement immediately. Only a person can judge the evidence.|revision skills seed targets
+Review target|Reaching a routine count signals time to review. The person can keep practising or record the outcome when all required steps are complete.|revision skills seed targets
 A dated result|Record the result or a reference, choose the date and confirm the requirement. Evidence is a personal account. The app cannot certify a professional credential.|identity hero chronology pin
 Reopening a record|Confirmation explains when evidence and a title will be removed. Later branches, linked routines and their check-ins survive removal of a milestone.|revision rewind rings backup
 ## What a title means
-A curated library|The 56 path milestones and 72 standalone examples each pair an original title with a specific action. A person can inspect the requirement before using it.|examples hero petals pin
+A curated library|Each of 32 distinctions pairs an original title with an inspectable requirement. The title catalogue links each set to the four influences behind it.|examples hero petals pin
 Remembering past work|Search real achievements and fantasy titles together, or browse a category. A familiar example can cue a memory when an empty form is difficult to answer.|offload unpack cache pin
-Write your own|A custom title can celebrate a quiet personal achievement. Leaving the fantasy name blank uses the real milestone. Existing titles can be edited.|sdt hero niche finch
+Write your own|Reserve major titles for accomplishments that will still matter years later. A regular step cannot become a title by leaving a field blank.|sdt hero niche finch
 One worn title|Wear a single earned title under the profile name. Taking it off keeps the record. People can choose what feels relevant as their interests change.|gamepsych hero petals pin
-Twelve automatic titles|These follow visible rules tied to check-ins, returns, areas and recorded milestones. No automatic title names a real qualification. Correcting a log recalculates them.|monitor hero rings tick
-A return counts|Coming back after at least seven empty dates can earn The Returner. No running streak or missed-day penalty appears. The exact threshold is a design choice.|compassion grove seed dayone
+Activity earns experience|Check-ins affect XP. Wearing a title always requires a major accomplishment with confirmed evidence.|monitor hero rings tick
+A return counts|Coming back earns the same XP as any other day. A gap can appear in a chapter without resetting a level or penalising the person.|compassion grove seed dayone
 ## Taking a path elsewhere
-Copy a curriculum|A path preview shows names, roles, requirements, tips, practice targets and branches. The reader can inspect the entire message before copying it.|sdt unpack ants files
+Copy a curriculum|The preview includes public names, skill, role, instructions and the tree. The reader can inspect the entire message before copying it.|sdt unpack ants files
 Keep evidence apart|Shared paths omit personal proofs, dates, IDs, links to routines and private context. Names and free text can still identify a person, so the preview matters.|offload rewind cache backup
 Portfolio notes|A separate preview contains a single real milestone, its date and its evidence. The person chooses whether to copy it. The app cannot post to a public profile.|identity hero petals pin
 Review existing records|A file can propose past work. A separate confirmation starts off. Changing a path or proposed achievement clears it. An unchecked proposal remains an open goal.|revision rewind seed files
@@ -55,3 +55,45 @@ Light|The full list remains available with small versions beside flexible tasks.
 Usual and focus|Usual restores normal cues even after a low-energy entry. Focus shows one routine with its full first step. Neither option writes a new energy label.|sdt micro flower well
 Preview before applying|Show the number of open items, fixed items and smaller options along with the proposed next action. The user can inspect the change before accepting it.|memory tidy bees tasks
 No hidden rescheduling|A pace changes presentation. It cannot cancel a booking or silently move a reminder. The person can still move an occurrence deliberately from its detail view.|adhdpm rewind clock calendar
+## The experience ledger
+Ten XP per check-in|One full check-in adds ten XP to a lifetime total. The round number makes the next threshold easy to count. It is an editorial unit of activity with no monetary value.|monitor xp rings well
+Equal small versions|A small version earns the same ten XP. Lowering the scope can keep a routine accessible while a record still distinguishes the two kinds of effort.|compassion hike seed finch
+One event at a time|A saved task and date can hold one check-in. Repeating the tap, switching to a small version and opening a timer add no extra credit. Skips carry no penalty.|rewards xp rings tick
+XP at the leaves|A finished step with no children earns ten XP. Larger groups summarise the work beneath them. A title has its own evidence, so it adds no XP.|proximal skills basin issues
+Linked practice|A linked step uses the routine’s check-ins for XP. Its completion can advance a project without awarding the same practice twice. Repeated links within a skill count once.|monitor skills basin tasks
+Editing history|XP is calculated from the records present today. Reopening or correcting one changes the total. No points counter needs separate repair. There is no inactivity decay.|revision rewind rings backup
+## Tiers for practice
+A five-tier scale|Stone, Bronze, Silver, Gold and Mythril start at 0, 50, 200, 500 and 1,000 XP. These labels describe how much was logged. Their spacing is a design choice.|rewards xp rings well
+First five entries|The first change comes after five credited actions. The wider intervals leave room for a longer history. Any five dates or combinations of steps can count.|proximal xp seed tick
+Room after Mythril|Beyond 1,000 XP the total keeps growing. A final tier avoids an endless succession of longer targets. No feature requires a particular tier.|sdt xp rings well
+Skill names|People can name a skill on a routine and on a project. Matching names pool practice. The path name fills the gap when a separate skill label is unnecessary.|group skills niche areas
+Overlapping skills|One activity can matter to more than one pursuit. Each skill can show the full practice history. The overall total counts the underlying check-in just once.|monitor skills basin issues
+Life areas|A life area appears after its first real check-in. The original logged area stays with that event. Hygiene and other daily activities carry no judgement about ability.|compassion farm niche areas
+## Showing progress quietly
+A direct route|A labelled Journey button beside Settings opens the profile from Today. The companion helps recognition. A second entry in Progress gives returning readers a familiar route.|cue grove bees myday
+Fewer competing signals|A small screen drops decorative header symbols to keep the words visible. The Journey button keeps a 44 pixel target. Hiding Journey removes the shortcut and XP messages.|spacing tidy visual targets
+A single XP card|The practice meter follows the profile. Tap once for the calculation, skills and areas. A heading and remaining amount accompany the progress bar.|offload xp rings well
+Material and shape|A faceted stone uses existing grey, amber and mint colours. The star stays familiar. Every tier has a written name and number. Simple visuals remove the ornament.|contrast skills petals wcag
+Immediate feedback|The existing check-in message reports the gain and keeps Undo available. A brief text change avoids adding a new alert, sound or interruption.|sensory hike hab channels
+Personal control|Simple language hides XP, tiers and fantasy names while retaining the records. Someone who dislikes the system can also hide Journey entirely in Settings.|sdt hike niche well
+## Planning at several scales
+One outcome|Each starter project ends in one significant outcome. A genuine achievement might involve sustained work, independent assessment or a finished public contribution.|identity hero chronology pin
+Roots and branches|A title can hold years, chapters or work packages. Each group can hold smaller steps. Opening a group shows only its immediate children and a route back.|proximal unpack basin issues
+Completion order|Finish all the work inside a branch before closing it. A parent still needs confirmation. Completing a manuscript may leave the actual publication undecided.|plans hero basin issues
+Pasting a list|One line per step allows a syllabus or chapter list to become a branch in one edit. Each line can use 100 characters. Labels can be refined later.|offload tidy cache tasks
+A goal added later|A new title can gather top-level steps that already exist. Their subtrees and records follow them, so a person can start small before deciding the final shape.|revision unpack basin issues
+Search a large outline|A search field appears above four items. Search the entire path by name, requirement or title. A list replaces an unreadable diagram on larger projects.|memory tidy visual issues
+## Keeping a complex project usable
+Private dates|Optional target dates bring earlier ready items forward. Dates do not create alarms or alter Today. Only the person’s own backup carries them to another device.|adhdpm farm clock calendar
+Parent and suggestion|An earlier parent defines where an item belongs. A separate earlier suggestion helps sequence work without locking it. Earlier indices rule out loops.|group tidy basin issues
+Progress within a branch|The count includes each child and each group confirmation. A branch with all its work done can still need a final check. The date and bar convey separate information.|monitor xp basin issues
+Reopening a group|Reopen a completed parent before changing the completion state below it. Removing an open group lifts its children up one level. A confirmation explains the effect.|revision rewind basin backup
+Project limits|Up to 2,000 items fit in a path. Iterative counting handles deep outlines. The 256 KiB exchange limit and 8 MB backup limit still apply to protect phone storage.|offload unpack cache files
+A portable outline|A shared template retains the grouping, step types and skill names. The preview is an opportunity to remove names or descriptions that identify people.|sdt tidy niche files
+## Distinctions and earlier work
+The library review|All 140 earlier entries were reconsidered. The public collection has eight broad projects and 24 standalone distinctions. A repository, introductory lesson or single reading session has no built-in award.|examples hero chronology pin
+No automatic title|A long practice history can change a tier. It cannot prove a qualification. The twelve automatic activity titles have been retired, including the first check-in award.|rewards hero rings well
+A past accomplishment|A prior result needs no reconstructed checklist. Record what happened, a date if known and a useful piece of evidence. A proposed result cannot bypass unfinished branches.|identity hero chronology pin
+Keep earlier records|Old names, dates and proof stay in the saved record. Earlier completions have a separate review with nothing selected. Only personally confirmed distinctions join the title collection.|revision rewind cache backup
+A quiet life story|Project steps feed the progress view. The narrative keeps its focus on check-ins and significant results. Earlier records remain part of the story.|identity grove chronology dayone
+A prompt with boundaries|The optional chat prompt asks for meaningful outcomes and smaller steps, with a single title at the root. The user decides what to disclose and reviews the resulting outline.|sdt unpack ants files

@@ -6,7 +6,7 @@ An offline Android planner for routines, schedules and small steps. Pick a first
 
 | Getting started | Today | Focus | Progress |
 | --- | --- | --- | --- |
-| ![Start empty, try examples or import a plan](docs/screens/getting-started.png) | ![A day's plan with one routine in front](play/phone/01-today.png) | ![The next step and a focus timer](play/phone/02-focus-step.png) | ![Check-ins over a week](play/phone/05-progress.png) |
+| ![Start empty, try examples or import a plan](docs/screens/getting-started.png) | ![A day's plan with one routine in front](docs/screens/today.png) | ![The next step and a focus timer](play/phone/02-focus-step.png) | ![Check-ins over a week](play/phone/05-progress.png) |
 
 ## Install on Android
 
@@ -35,17 +35,19 @@ In Focus, use **Pause & set aside** if you need to switch tasks. Resume from Tod
 
 ## Your journey
 
-Open **Progress → Your journey**. Pick one of eight paths or write your own. Each branch suggests what to try next. Start anywhere, including a milestone you reached years ago.
+Tap **Journey** on Today or open your profile in Progress. Choose one of eight starter projects or make your own.
 
-| Your profile | A skill tree | Life story | Ending a session |
+| Profile | Degree project | Practice | Life story |
 | --- | --- | --- | --- |
-| ![Profile with roles and paths](docs/screens/journey.png) | ![Numbered branches and suggested steps](docs/screens/tree.png) | ![A chapter drawn from saved events](docs/screens/life-story.png) | ![Choose how the session went](docs/screens/session.png) |
+| ![Profile, current title and XP](docs/screens/journey.png) | ![A degree broken into years and assessments](docs/screens/tree.png) | ![The practice meter and skill breakdown](docs/screens/practice.png) | ![A chapter drawn from saved events](docs/screens/life-story.png) |
 
-- **Paths** can count practice from an existing routine. At the target, review what you can do and record the result in your own words. Check-ins measure practice. You decide when a milestone is complete.
-- **Titles** offers [140 starting ideas and milestones](docs/TITLES.md). Add your own, record evidence and choose one for your profile. For quieter wording, choose simple language in **Profile**. You can also hide Journey in Settings.
-- **Life story** writes short chapters on your phone from check-ins and records. Add a memory or copy a chapter after previewing it. Journal entries stay separate.
+- **Practice** earns 10 XP per full or small check-in. Completing an unlinked step with no children also earns 10 XP. Tap the meter for details. Stone through Mythril show how much practice you’ve logged here. Time away never reduces XP.
+- **Skills** group practice across routines and paths with the same skill name. A single check-in can support multiple projects and counts once in your overall XP.
+- **Projects** can have up to 2,000 items each. Open any unfinished item and choose **Break into steps**. Paste a list, open a step, then subdivide it again. Search the entire outline or follow the next step. Target dates stay private.
+- **Titles** celebrate [32 substantial outcomes](docs/TITLES.md). Finish the branches and record evidence to wear a title. You can add your own or record a past achievement directly. After a 1.3 update, use **Titles → Review earlier records** to choose which previous results you want to keep as titles.
+- **Life story** writes short chapters on your phone from check-ins and significant records. Add a memory or copy a chapter after previewing it. Journal entries stay separate.
 
-To make a learning path for a friend, open the path and preview the text to share. To bring one in, use **Import a plan**. See [the format and a complete example](docs/JOURNEY.md).
+Choose **Profile → Simple language** for quieter wording. Hide Journey in Settings to remove the shortcut and XP notices. To bring in a path, use **Import a plan**. See [the format and a complete example](docs/JOURNEY.md).
 
 ## Remembering to come back
 
@@ -65,7 +67,7 @@ Open **Import a plan** from setup or Settings. Choose a [JSON file](docs/plan-ex
 
 ## About this project
 
-kotsukotsu has no network permission, analytics, ads or cloud sync. It was designed with attention, task switching and sensory preferences in mind. The app has not been clinically evaluated. The [field guide](output/pdf/kotsukotsu-field-guide.pdf) explains 300 decisions using 76 sources across psychology, games, biology and interface design. The [searchable edition](docs/Field-guide.html) opens locally after download.
+kotsukotsu has no network permission, analytics, ads or cloud sync. It was designed with attention, task switching and sensory preferences in mind. The app has not been clinically evaluated. The [field guide](output/pdf/kotsukotsu-field-guide.pdf) explains 336 decisions using 81 sources across psychology, games, biology and interface design. The [searchable edition](docs/Field-guide.html) opens locally after download.
 
 [Report a problem](https://github.com/unkokaeru/kotsukotsu/issues/new) with the app version, Android version and steps using fictional data. Issues are public. Please leave out personal schedules, notes and backup files.
 
