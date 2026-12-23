@@ -119,7 +119,7 @@ function weekBar(){
 function todayPage(){
     const p=S.settings,now=day===today(),label=now?"Today":day===add(today(),1)?"Tomorrow":day===add(today(),-1)?"Yesterday":week[date(day).getDay()]+" "+date(day).getDate();
     const head=`<header class="sky">
-        ${line(`<strong class="brand">${sprite("leaf",23)} kotsukotsu</strong>`,ib("settings","gear","Settings","","glass"))}
+        ${line(`<strong class="brand">${sprite("leaf",23)} kotsukotsu</strong>`,`<div class="row jTools">${p.hideJourney?"":btn("jrPaths",sprite(S.journey?.avatar||"cat",22)+"Journey","glass jJump","","Your journey")}${ib("settings","gear","Settings","","glass")}</div>`)}
         ${btn("calendar",`<h1>${label}${icon("down",22)}</h1><span>${longDate(day)}</span>`,"dateTitle","","Choose date")}
     </header>`;
     let items=schedule(S,day), count=items.filter(i=>finished(i.log)).length, total=items.filter(i=>i.log.status!=="skip").length;

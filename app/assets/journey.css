@@ -58,3 +58,30 @@
 .journey .wide{white-space:normal}
 .large .jTabs button{font-size:.82em}
 @media(max-width:360px){.jQuest{gap:6px}.jQuest.branch .grow{margin-left:3px}.jQuest .grow,.jRow,.jPath,.jBox{padding:12px}.jQuest:after{max-width:22px}.jHero{padding:13px}.jPeriods{grid-template-columns:1fr}.jPeriods .field{margin-top:4px}}
+.jTools{gap:7px;flex-shrink:0}
+.jJump{padding:0 12px;border-radius:22px;font-size:.91em;height:44px;gap:6px}
+.jXP{width:100%;text-align:left;gap:12px;border:1px solid var(--border);background:var(--card);border-radius:20px;padding:14px;margin-top:10px}
+.jMeter .bar,.jQuest .bar{margin:7px 0}
+.jMeter strong{font-weight:900;color:var(--green)}
+.jStone{width:45px;height:45px;display:grid;place-items:center;flex:none;clip-path:polygon(25% 0,75% 0,100% 40%,50% 100%,0 40%);background:linear-gradient(145deg,#dce6e2,#556a61);padding-bottom:6px}
+.gem1{background:linear-gradient(145deg,#ffe4a1,#c97f1c)}
+.gem2{background:linear-gradient(145deg,#fff,#b4cabb)}
+.gem3{background:linear-gradient(135deg,#ffe4a1 50%,#c97f1c 51%)}
+.gem4{background:linear-gradient(135deg,#bef9f6 50%,#20654e 51%)}
+.plain .jStone{display:none}
+.jTrail{display:flex;gap:5px;align-items:center;color:var(--green);font-weight:850;margin:6px 0}
+.jPin.goal{border-radius:12px;border-width:3px;box-shadow:0 0 0 3px var(--card)}
+.jPin.goal.achieved{outline:2px solid var(--green);outline-offset:2px}
+.jNode{width:40px;height:40px;font-size:.8em}
+.jQuest:before,.jQuest:after{left:19px}
+.jTree{margin:10px 0}
+.jQuest .grow b,.jPath .grow b,.jTools,.jBack{overflow-wrap:anywhere}
+.jQuest .grow b{display:block}
+.jQuest .grow .jTrail{margin-top:0}
+.jQuest .grow .sub{margin-top:5px}
+.jRow .jMeter{margin-top:5px}
+.journey .jMap{margin-top:12px}
+.journey .jBox .sub,.journey .jQuest .sub{overflow-wrap:anywhere}
+.journey .jNode{flex-shrink:0}
+.journey .inner>.jRow{padding:12px 2px;color:var(--green)}
+@media(max-width:370px){.jJump{padding:0 10px}.jJump .pixel,.sky .brand .pixel{display:none}.jPin{font-size:.87em}.sky .brand{font-size:1em}.large .sky{padding-inline:12px}.large .jNode{font-size:.72em}}

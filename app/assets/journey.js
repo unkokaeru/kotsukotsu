@@ -35,101 +35,150 @@ const JourneyUI=(()=>{
             ${line(`<div class="jAvatar">${sprite(data.avatar,42)}</div>`,b("Profile",icon("edit",16)+" Profile","soft"))}
             <h2>${esc(data.name||"Your journey")}</h2>
             ${ep&&!data.plain?`<b class="jEquipped">${sprite("star",18)} ${esc(ep)}</b>`:""}
-            ${roles.length?sub(esc(roles.join(" · "))):sub("Pick a path or start with something you’ve already done.")}
+            ${roles.length?sub(esc(roles.join(" · "))):sub("Choose a project or record a past achievement.")}
             ${data.gear||data.party?`<details><summary>${label("Equipment & party","Tools & support")}</summary>${sub(esc([data.gear,data.party].filter(Boolean).join("\n")))}</details>`:""}
         </section>`;
     }
+    function meter(xp){
+        const t=Journey.rank(xp);
+        return `<div class="jMeter">${line(`<strong>${t.name}</strong>`,`<b>${xp.toLocaleString()} XP</b>`)}
+          ${t.end?bar(xp-t.start,t.end-t.start)+sub((t.end-xp)+" XP to "+t.next):sub("Highest tier · practice continues")}</div>`;
+    }
+    function xpCard(x){
+        const t=Journey.rank(x.total);
+        return b("XP",`<span class="jStone gem${t.i}" aria-hidden="true">${sprite("star",23)}</span><div class="grow">${meter(x.total)}</div>${icon("right",16)}`,"jXP");
+    }
+    function experience(){
+        const f=facts(),x=Journey.experience(S,f,today());
+        const rows=arr=>group(arr.map(([name,xp,im])=>`<div class="jRow">${sprite(im,26)}<div class="grow"><b>${esc(name)}</b>${meter(xp)}</div></div>`).join(""));
+        display("Practice history",`<section class="panel jBox">${meter(x.total)}
+            <p>${count(f.logs.length,"check-in")} · ${count(x.steps,"project step")}</p>
+            ${sub("Your tier shows how much you’ve logged here. It says nothing about your ability. There’s no streak to lose.")}
+            <details><summary>How XP works</summary>
+            <p>Every full or small check-in earns 10 XP. A finished project step earns 10 XP if it has no smaller steps or linked routine. A linked routine counts through its check-ins. Titles and past awards carry no points.</p>
+            <p>${Journey.tiers.map(([name,min])=>name+" "+min).join(" · ")} XP</p>
+            <p>Skill and area totals are different views of your history. Linking one routine twice to the same skill counts it once. The overall total counts each check-in once across all skills. Edits and undo recalculate these totals.</p></details></section>
+            <h3 class="section">Skills</h3>${sub("Name a skill on a routine or path. Matching names combine past practice. An unnamed path uses its own name.")}
+            ${x.skills.length?rows(x.skills.map(s=>[s.name,s.xp,"leaf"])):""}
+            <h3 class="section">Life areas</h3>${sub("Areas appear after the first check-in.")}
+            ${rows(S.areas.filter(a=>x.areas.has(a.id)).map(a=>[a.name,x.areas.get(a.id),a.icon]))}`,["Paths"]);
+    }
+    const targetDate=n=>n?.due&&!n.when?" · "+fmt(n.due,{day:"numeric",month:"short",year:"numeric"}):"";
     function paths(){
-        const data=j(),f=facts();
-        let items=data.paths.map(p=>{
+        const data=j(),f=facts(),xp=Journey.experience(S,f,today());
+        const items=data.paths.map(p=>{
             const done=p.nodes.filter(n=>n.when).length;
-            const next=p.nodes.find(n=>!n.when&&(n.after==null||p.nodes[n.after].when));
+            const outline=Journey.outline(p),next=outline.next?.n;
+            const goal=p.nodes.find(n=>n.kind==="title"&&!n.when);
             return b("Tree",`<div class="grow">${line(`<b>${esc(p.name)}</b>`,`<small>${done} / ${p.nodes.length}</small>`)}
-                ${bar(done,p.nodes.length)}${sub(esc(next?"Next · "+next.name:p.nodes.length?"All milestones recorded":"Add your first milestone"))}</div>`+icon("right",18),"panel jPath",p.id);
+                ${bar(done,p.nodes.length)}${sub(esc(next?"Next · "+next.name+targetDate(next):p.nodes.length?"All recorded":"Add your first step"))}
+                ${!data.plain&&(goal||xp.paths.get(p.id))?`<small class="jTrail">${esc([goal?.title,xp.paths.get(p.id)?xp.paths.get(p.id)+" XP":""].filter(Boolean).join(" · "))}</small>`:""}</div>${icon("right",18)}`,"panel jPath",p.id);
         }).join("");
-        const practice=S.areas.filter(a=>f.areas.has(a.id)).map(a=>{
-            const n=f.areas.get(a.id);
-            return `<div class="jRow">${sprite(a.icon,25)}<div class="grow">${line(`<b>${esc(a.name)}</b>`,`<small>${label("Lv "+(1+Math.floor(n/5)),count(n,"check-in"))}</small>`)}
-                ${!data.plain?bar(n%5,5)+sub(count(n,"check-in")+" · "+(5-n%5)+" to the next level"):""}</div></div>`;
-        }).join("");
-        display("Journey",profile(f)+
+        display("Journey",profile(f)+(data.plain?"":xpCard(xp))+
             line(title(label("Skill trees","Paths")),b("NewPath",icon("plus",15)+" New","text"),"section")+
-            (items||sub("A path is a set of milestones you can adapt. Start one without changing your schedule."))+
-            b("Presets","Browse 8 starter paths",items?"soft wide":"primary wide")+
+            (items||sub("Start with a big goal. Break it into steps as you go."))+
+            b("Presets","Browse "+Library.paths.length+" starter paths",items?"soft wide":"primary wide")+
             b("Import","Import a journey","outline wide")+b("Prompt","Get a prompt for a chat app","text wide")+
-            (practice?`<h3 class="section">${label("Practice levels","Practice by area")}</h3>${sub(label("Five check-ins per level. Small versions count. Skills and qualifications need their own evidence.","Every check-in counts, including small versions."))}${group(practice)}`:""));
+            (data.plain&&xp.areas.size?group(S.areas.filter(a=>xp.areas.has(a.id)).map(a=>`<div class="jRow">${esc(a.name)} · ${count(f.areas.get(a.id),"check-in")}</div>`).join("")):""));
     }
     function branchMap(p){
-        if(S.settings.plain||p.nodes.length<3||p.nodes.length>12||!p.nodes.some(n=>n.after!=null))return "";
+        if(S.settings.plain||p.nodes.length<3||p.nodes.length>14||!p.nodes.some(n=>n.within!=null||n.after!=null))return "";
         const depth=[],columns=[];
         p.nodes.forEach((n,i)=>{
-            const d=n.after==null?0:depth[n.after]+1;
+            const a=n.within??n.after,d=a==null?0:depth[a]+1;
             depth.push(d);(columns[d]??=[]).push(i);
         });
         const max=Math.max(...columns.map(c=>c.length));
-        if(max>4||columns.length>5)return "";
+        if(max>5||columns.length>5)return "";
         const pos=p.nodes.map((n,i)=>{
             const col=columns[depth[i]];
             return [(depth[i]+.5)*100/columns.length,(col.indexOf(i)+.5)*100/col.length];
         });
         const edges=p.nodes.map((n,i)=>{
-            if(n.after==null)return "";
-            const [x,y]=pos[n.after],[a,b]=pos[i],mid=(a+x)/2;
+            const par=n.within??n.after;
+            if(par==null)return "";
+            const [x,y]=pos[par],[a,b]=pos[i],mid=(a+x)/2;
             return `<path vector-effect="non-scaling-stroke" d="M${x} ${y} C${mid} ${y} ${mid} ${b} ${a} ${b}"/>`;
         }).join("");
-        const pins=p.nodes.map((n,i)=>btn("jrQuest",String(i+1),"jPin"+(n.when?" achieved":""),n.id,(i+1)+". "+n.name+(n.when?", recorded":""),`style="left:${pos[i][0]}%;top:${pos[i][1]}%"`)).join("");
-        return `<div class="panel jMap" style="height:${max*56+14}px"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${edges}</svg>${pins}</div>`;
+        const pins=p.nodes.map((n,i)=>btn("jrQuest",String(i+1),"jPin"+(n.when?" achieved":"")+(n.kind==="title"?" goal":""),n.id,(i+1)+". "+n.name+(n.when?", recorded":""),`style="left:${pos[i][0]}%;top:${pos[i][1]}%"`)).join("");
+        return `<div class="panel jMap" style="height:${max*54+12}px"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${edges}</svg>${pins}</div>`;
+    }
+    const legacy=n=>!n.kind||n.kind==="legacy";
+    function nodesView(p,rows,f){
+        return rows.map(({n,i,total,done})=>{
+            const num=f.counts.get(n.link)||0;
+            const info=n.when?"Recorded · "+displayWhen(n.when):total?done+" / "+count(total,"step")+" complete":n.link&&original(n.link)?num+" / "+(n.target||1)+" check-ins"+(num>=(n.target||1)?" · Review":""):n.kind==="title"?"Ready for evidence":legacy(n)?"Earlier milestone":"Ready to work on";
+            return b("Quest",`<span class="jNode">${n.when?icon("check",18):i+1}</span><div class="grow">${!j().plain&&n.kind==="title"?`<small class="jTrail">${sprite("star",16)} ${esc(n.title)}</small>`:""}<b>${esc(n.name)}</b>${total?bar(done,total):""}${sub(esc(info+targetDate(n)))}</div>${icon("right",15)}`,"jQuest"+(n.when?" won":""),n.id);
+        }).join("");
     }
     function tree(p){
-        const f=facts();
-        const done=p.nodes.filter(n=>n.when).length;
-        const body=p.nodes.map((n,i)=>{
-            const parent=n.after==null?null:p.nodes[n.after];
-            const num=f.counts.get(n.link)||0;
-            const info=n.when?"Recorded · "+displayWhen(n.when):parent&&!parent.when?"Suggested first · "+parent.name:n.link&&original(n.link)?num+" / "+(n.target||1)+" check-ins"+(num>=(n.target||1)?" · Review":""):"Ready to try";
-            const branch=parent?`<small class="jBranch">${icon("arrow",13)} From ${n.after+1}</small>`:"";
-            return b("Quest",`<span class="jNode">${n.when?icon("check",19):i+1}</span><div class="grow">${branch}<b>${esc(n.name)}</b>${sub(esc(info))}${n.when&&!j().plain?`<small>${esc(n.title)}</small>`:""}</div>`+icon("right",15),"jQuest"+(n.when?" won":"")+(parent?" branch":""),n.id);
-        }).join("");
+        const f=facts(),outline=Journey.outline(p);
+        const done=p.nodes.filter(n=>n.when).length,goal=outline.roots.find(r=>!r.n.when&&r.n.kind==="title");
+        const next=outline.next;
+        const roots=outline.roots;
         display(p.name,`${line(`<b>${done} of ${p.nodes.length} recorded</b>`,b("EditPath","Edit path","text",p.id))}${bar(done,p.nodes.length)}
-            ${sub(esc([p.role,"Follow a branch or record prior experience."].filter(Boolean).join(" · ")))}
-            ${branchMap(p)}<div class="jTree">${body}</div>${b("NewQuest",label("Add quest","Add milestone"),"primary wide",p.id)}
+            ${sub(esc([p.role,p.skill].filter(Boolean).join(" · ")))}
+            ${next&&next.depth?row("Quest",next.n.id,next.n.name,"Next step · "+p.nodes[next.n.within].name+targetDate(next.n),"leaf"):""}
+            ${branchMap(p)}
+            ${p.nodes.length>4?'<label class="field">Find a step<input type="search" id="jFind" placeholder="Search all branches"></label>':""}
+            <div id="jResults" class="jTree">${nodesView(p,roots,f)}</div>
+            ${!p.nodes.length?sub("Choose a final outcome or start with the work. Open any unfinished item to break it down."):""}
+            ${goal?b("Bulk","Add steps to the goal","primary wide",goal.n.id):b("Goal",label("Plan a title","Plan a major outcome"),"primary wide",p.id)}
+            ${b("NewQuest","Add a top-level step","soft wide",p.id)}
             ${p.nodes.length?b("Share","Share this path","outline wide",p.id):""}`,["Paths","","All paths"]);
+        if($("#jFind"))$("#jFind").oninput=e=>{
+            const q=Journey.key(e.target.value);
+            const found=q?outline.rows.filter(r=>Journey.key([r.n.name,r.n.title,r.n.challenge].join(" ")).includes(q)):roots;
+            $("#jResults").innerHTML=nodesView(p,found,f)||sub("No match in this path.");
+        };
     }
     function quest(n){
         const p=parent(n.id),pre=p.nodes[n.after],data=j(),f=facts(),t=original(n.link),total=f.counts.get(n.link)||0;
-        display(label("Quest","Milestone"),`<div class="panel jBox">${!data.plain?`<div class="eyebrow">${n.when?"Earned":"Title"} · ${esc(n.title)}</div>`:""}${title(n.name)}
-            <p>${esc(n.challenge)}</p>${n.tip?sub(esc(n.tip)):""}
-            ${n.context?`<p class="inset">${esc(n.context)}</p>`:""}</div>
+        const {rows}=Journey.outline(p),r=rows[p.nodes.indexOf(n)],up=p.nodes[n.within],step=Journey.step(n),ready=r.total===r.done;
+        const route=up?["Quest",up.id,up.name]:["Tree",p.id,p.name];
+        display(step?"Project step":n.kind==="title"?label("Title","Major outcome"):"Earlier milestone",`
+            ${up?b("Tree",icon("steps",16)+esc(p.name)+" · All branches","text wide",p.id):""}
+            <div class="panel jBox">
+            ${!data.plain&&!step?`<div class="eyebrow">${legacy(n)?"Earlier name":n.when?"Earned":"Title"} · ${esc(n.title)}</div>`:""}
+            ${title(n.name)}${targetDate(n)?sub(esc("Target"+targetDate(n))):""}${n.challenge!==n.name?`<p>${esc(n.challenge)}</p>`:""}${n.tip?sub(esc(n.tip)):""}
+            ${n.context?`<p class="inset">${esc(n.context)}</p>`:""}
+            ${r.total?bar(r.done,r.total)+sub(r.done+" of "+count(r.total,"step")+" complete"):""}</div>
             ${pre?row("Quest",pre.id,pre.name,"Suggested first · "+(pre.when?"Recorded":"Optional"),"leaf"):""}
-            ${t?`<div class="panel jBox"><b>${esc(t.title)}</b>${bar(total,n.target||1)}${sub("All-time practice · "+total+" of "+(n.target||1)+" check-ins. You decide when you’ve met the milestone.")}${t.paused||t.archived?sub("Routine paused or archived."):schedule(S,today()).some(i=>i.id===t.id)?b("Practice","Open today’s routine","soft wide",t.id):""}</div>`:n.link?sub("This routine is gone. You can link another in Edit."):""}
-            ${n.when?`<h3>Recorded · ${esc(displayWhen(n.when))}</h3>${sub(esc(n.proof))}${data.plain?"":equipButton(n.id)}${b("Record","Edit record","soft wide",n.id)}${b("Portfolio","Preview a portfolio note","outline wide",n.id)}`:
-                b("Record","Record what I did","primary wide",n.id)}
-            ${b("EditQuest",label("Edit quest & link routine","Edit milestone & link routine"),"soft wide",n.id)}
-            ${n.when?b("Reopen","Reopen milestone","text wide",n.id):""}
-            ${b("Remove","Remove from path","text wide",n.id)}`,["Tree",p.id,p.name]);
+            ${t?`<div class="panel jBox"><b>${esc(t.title)}</b>${bar(total,n.target||1)}${sub("All-time practice · "+total+" of "+(n.target||1)+" check-ins. You decide when the work is complete.")}${t.paused||t.archived?sub("Routine paused or archived."):schedule(S,today()).some(i=>i.id===t.id)?b("Practice","Open today’s routine","soft wide",t.id):""}</div>`:n.link?sub("This routine is gone. You can link another in Edit."):""}
+            ${n.when?`<h3>Recorded · ${esc(displayWhen(n.when))}</h3>${sub(esc(n.proof))}${!data.plain&&n.kind==="title"?equipButton(n.id):""}${b("Record","Edit record","soft wide",n.id)}${b("Portfolio","Preview a portfolio note","outline wide",n.id)}`:
+                ready?(step?b("Done","Complete step"+(!data.plain&&!n.link&&!r.total?" · +10 XP":""),"primary wide",n.id):b("Record",n.kind==="title"?label("Confirm title with evidence","Record evidence"):"Record what I did","primary wide",n.id)):sub("Finish the remaining steps first.")}
+            ${!n.when?b("Bulk",icon("plus",16)+"Break into steps","soft wide",n.id):""}
+            ${r.children.length?`<div class="jTree">${nodesView(p,r.children,f)}</div>`:""}
+            ${b("EditQuest","Edit & link routine","outline wide",n.id)}
+            ${n.when&&!r.locked?b("Reopen","Reopen milestone","text wide",n.id):""}
+            ${r.locked?sub("Reopen the completed parent first to remove or reopen this step."):b("Remove","Remove from path","text wide",n.id)}`,route);
     }
     function equipButton(id){return b("Equip",j().equipped===id?"Take off title":"Wear this title","primary wide",id)}
     function titles(){
-        const f=facts(),wins=Journey.earned(f),data=j(),badges=Journey.badges(f);
-        const rewards=data.plain?f.wins:wins;
-        const list=rewards.slice().reverse().map(n=>row(n.id.startsWith("badge-")?"Badge":"Quest",n.id,label(n.title,n.name),(!data.plain&&data.equipped===n.id?"Wearing · ":"")+label(n.name,n.when||"Recorded"))).join("");
-        display(label("Titles","Records"),`${line(title(count(rewards.length,label("title","record"))),b("NewQuest","Add your own","text"),"section")}
-            ${sub(label("Titles are yours to name. Log the real achievement and choose one title for your profile.","Write what you did and when. A check-in alone never records a qualification."))}
-            ${b("Shelf",label("Browse title ideas","Browse milestones"),"primary wide")}
-            ${list?group(list):""}
-            ${data.plain?"":`<h3 class="section">From your check-ins</h3>${sub("These follow the saved record. An undo can change them.")}${group(badges.filter(n=>!n.earned).map(n=>row("Badge",n.id,n.title,n.name,"leaf")).join(""))}`}`);
+        const f=facts(),data=j(),rewards=data.plain?f.wins:Journey.earned(f);
+        const earlier=f.wins.filter(legacy);
+        const list=rewards.slice().reverse().map(n=>row("Quest",n.id,label(n.title,n.name),(!data.plain&&data.equipped===n.id?"Wearing · ":"")+label(n.name,displayWhen(n.when)))).join("");
+        display(label("Titles","Records"),`${line(title(count(rewards.length,label("title","record"))),b("Goal","Add your own","text"),"section")}
+            ${sub(label("Save a title for a major accomplishment. Finish its steps and record the evidence. No amount of XP awards a title.","Record major outcomes here. Use project steps for everyday work."))}
+            ${list?group(list):""}${b("Shelf",label("Browse distinctions","Browse outcomes"),"primary wide")}
+            ${!data.plain&&earlier.length?b("Earlier","Review "+count(earlier.length,"earlier record"),"soft wide"):""}`);
     }
-    const bank=[...Library.titles,...Library.paths.flatMap(p=>p.nodes.map(n=>({...n,group:p.name})))];
+    function earlier(){
+        const entries=facts().wins.filter(legacy);
+        display("Earlier records",form("journeyForm",`<p>Earlier versions named every milestone. Your dates and evidence are safe. Select only the major achievements you want to keep as titles.</p>
+          ${entries.map(n=>`<label class="jPick"><input type="checkbox" name="keep" value="${esc(n.id)}"><span>${esc(n.title)}${sub(esc(n.name+" · "+displayWhen(n.when)))}${sub(esc(n.proof))}</span></label>`).join("")}`,"Confirm selected titles"),["Titles"]);
+    }
+    const bank=[...Library.titles,...Library.paths.map(p=>({...p.nodes[0],group:"Project outcomes"}))];
     function shelf(){
-        display(label("Title ideas","Milestone ideas"),`<p>${bank.length} examples. Adapt any requirement before you save it. Adding an idea creates an open milestone.</p>
-            <label class="field">Search<input id="jSearch" type="search" placeholder="Try degree, cooking or Python"></label>
+        display(label("Title ideas","Milestone ideas"),`<p>${bank.length} examples. Choose a major outcome you can back up with evidence. You can add steps after saving.</p>
+            <label class="field">Search<input id="jSearch" type="search" placeholder="Try degree, book or service"></label>
             ${selectField("Category","jGroup",opts([["","All categories"],...[...new Set(bank.map(n=>n.group))].map(s=>[s,s])],""))}
             <div id="jMatches" aria-live="polite"></div>`,["Titles"]);
         const filter=()=>{
             const term=Journey.key($("#jSearch").value),g=$('[name="jGroup"]').value;
             const matches=bank.flatMap((n,i)=>(!g||g===n.group)&&Journey.key([j().plain?"":n.title,n.name,n.challenge,n.group].join(" ")).includes(term)?
                 [row("Idea",String(i),label(n.title,n.name),label(n.name,n.group))]:[]);
-            $("#jMatches").innerHTML=matches.length?group(matches.join("")):sub("No matching ideas.")+b("NewQuest","Write your own","soft wide");
+            $("#jMatches").innerHTML=matches.length?group(matches.join("")):sub("No matching ideas.")+b("Goal","Write your own","soft wide");
         };
         $("#jSearch").oninput=filter;$('[name="jGroup"]').onchange=filter;filter();
     }
@@ -172,7 +221,7 @@ const JourneyUI=(()=>{
         if(type==="Memory")return panel(periodName(period),note("What do you want to remember?","text",data.chapters[period],1600,8)+sub("These words appear in the chapter. Clear the field to remove them."),"Save memory",["Book"]);
         if(type==="NewPath"||type==="EditPath"){
             const p=path(id);
-            panel(p?"Edit path":"New path",input("Path name","name",p?.name,80,true)+input("Role · optional","role",p?.role,60)+sub("For example, a path called Piano with the role Musician."),"Save path",p?["Tree",p.id]:["Paths"]);
+            panel(p?"Edit path":"New path",input("Path name","name",p?.name,80,true)+input("Role · optional","role",p?.role,60)+input("Skill · optional","skill",p?.skill,60)+sub("Use a skill like Writing to combine practice across paths and routines. Leave blank to use the path name."),"Save path",p?["Tree",p.id]:["Paths"]);
             if(p)$(".journey .inner").insertAdjacentHTML("beforeend",b("DeletePath","Remove path","text wide",p.id));
             return;
         }
@@ -184,20 +233,31 @@ const JourneyUI=(()=>{
                 sub("Use the real award name for a qualification. Avoid certificate numbers. This record is self-reported.")+
                 check("confirm","I’ve met this requirement",false),"Save achievement",["Quest",id]);
         }
+        if(type==="Bulk"){
+            const owner=node(id);
+            return panel("Break into steps",title(owner.name,3)+sub("One step per line. You can open any step to add more levels. Each branch needs finishing before its parent.")+
+                note("Steps","lines","",30000,8)+sub("Up to 100 characters per step. You can also paste a list."),"Add steps",["Quest",id]);
+        }
         const editing=type==="EditQuest",n=editing?node(id):draftTitle||{};
-        const p=editing?parent(id):path(id),options=p?p.nodes.slice(0,editing?p.nodes.indexOf(n):p.nodes.length):[];
+        const p=editing?parent(id):path(id),goal=type==="Goal"||editing&&!Journey.step(n);
+        const options=p?p.nodes.slice(0,editing?p.nodes.indexOf(n):p.nodes.length):[];
         const routines=S.tasks.filter(t=>!t.archived||t.id===n.link);
-        panel(label(editing?"Edit quest":"New quest",editing?"Edit milestone":"New milestone"),
+        const choices=options.flatMap((x,i)=>!x.when||n.within===i?[[String(i),(i+1)+". "+x.name]]:[]);
+        panel(editing?"Edit milestone":goal?label("Major title","Major outcome"):"New step",
             (p?sub(esc(p.name)):selectField("Path","path",opts([["","Personal milestones"],...data.paths.filter(p=>Journey.key(p.name)!=="personal milestones").map(p=>[p.id,p.name])],"")))+
-            input("Real milestone","name",n.name,100,true)+
-            (data.plain?"":input("Title to unlock","title",n.title,80)+sub("Leave blank to use the milestone name."))+
-            note("What will count as complete?","challenge",n.challenge)+note("First step or resource · optional","tip",n.tip,240,2)+
-            (options.length?selectField("Suggested first","after",opts([["","No prerequisite"],...options.map((x,i)=>[String(i),x.name])],n.after==null?"":String(n.after))):"")+
+            input(goal?"Major accomplishment":"Step","name",n.name,100,true)+
+            (goal?input(label("Title to unlock","Record label"),"title",n.title,80,true)+sub("Use a title for something you would still be proud of years from now."):"")+
+            (legacy(n)&&editing?check("promote","Treat as a major accomplishment",false,"Select only for a significant outcome. Existing evidence will count."):"")+
+            (goal&&p&&!editing&&p.nodes.some(x=>x.within==null&&Journey.step(x))?check("wrap","Include existing top-level steps",true,"Finish these branches before you record this title."):"")+
+            (!goal&&choices.length?selectField("Part of","within",opts([["","Top level"],...choices],n.within==null?"":String(n.within))):"")+
+            note(goal?"What evidence will show you achieved it?":"What counts as done? · optional","challenge",n.challenge)+note("First step or resource · optional","tip",n.tip,240,2)+
+            field("Target date · optional","due",n.due||"","date",'min="1900-01-01" max="2199-12-31"',"Earlier dates bring ready steps forward. Dates stay private and don’t schedule alerts.")+
+            (options.length?selectField("Suggested first · optional","after",opts([["","No suggestion"],...options.map((x,i)=>[String(i),x.name])],n.after==null?"":String(n.after))):"")+
             selectField("Practice routine · optional","link",opts([["","None"],...routines.map(t=>[t.id,t.title+" · "+area(t.area).name+" · "+clock(t.time)])],n.link||""))+
-            field("Review after this many check-ins","target",n.target||1,"number",'required min="1" max="9999"',"All recorded dates count. Reaching this number never marks the milestone complete.")+
+            field("Review after this many check-ins","target",n.target||1,"number",'required min="1" max="9999"',"All recorded dates count. Linked steps use practice XP from the routine.")+
             (n.context?note("Private context","context",n.context,280):"")+
-            (n.when?sub("Edits change the existing achievement too. Reopen it first if the requirement is new."):""),
-            "Save milestone",editing?["Quest",id]:draftTitle?["Shelf"]:p?["Tree",p.id]:["Titles"]);
+            (n.when?sub("Edits change the existing record too. Reopen it first if the requirement is new."):""),
+            goal?"Save milestone":"Save step",editing?["Quest",id]:draftTitle?["Shelf"]:p?["Tree",p.id]:["Titles"]);
     }
     function preview(name,what,body,up){
         copy=body;
@@ -220,31 +280,29 @@ const JourneyUI=(()=>{
             case "Book":return book();
             case "Light":return light();
             case "Prompt":return preview("Journey prompt","Paste these instructions into a chat app. Only this text is copied. You decide what to tell it.",
-                'Help me build a kotsukotsu journey. Ask me what I want to learn, what I have already achieved, and what evidence I could use. Separate a qualification from studying for it. Ask about dates and uncertainty. Avoid inventing achievements, names, dates or personal details. Return only valid JSON in this shape, replacing the examples. {"format":"kotsukotsu.journey/1","paths":[{"name":"Bread baking","role":"Baker","nodes":[{"name":"Bake a loaf","title":"Oven Keeper","challenge":"Bake a loaf and record what worked.","tip":"Start with a recipe you trust."},{"name":"Adapt a recipe","title":"Keeper of the Crumb","challenge":"Change one ingredient and compare the result.","after":0}]}]}. Use 1 to 40 uniquely named paths. Each has a name up to 80 characters, optional role up to 60, and 1 to 100 nodes. Each node needs name (100), title (80) and challenge (320). Optional tip (240), context (280, private uncertainties only), target (1 to 9999 practice sessions) and after (zero-based index of an earlier node). No results, IDs or other fields. Keep under 256 KB. I will confirm achievements inside the app.',["Paths"]);
-            case "Badge":{
-                const n=Journey.badges(f).find(n=>n.id===id);
-                return display(label(n.title,n.name),`<div class="jBox panel">${sprite(n.earned?"star":"leaf",40)}${title(n.name)}<p>${n.earned?"Recorded in your history.":"This title follows your check-ins. You don’t need to claim it."}</p></div>${n.earned?equipButton(n.id):""}`,["Titles"]);
-            }
-            case "Presets":return display("Choose a path",sub("Each path has seven milestones. Preview it and change anything after adding.")+group(Library.paths.map((p,i)=>row("Preset",String(i),p.name,p.role,["case","star","book","leaf","house","heart","cup","sun"][i])).join(""))+b("NewPath","Make a custom path","outline wide"),["Paths"]);
+                'Help me design a kotsukotsu project. Ask about my outcome, evidence, and the phases, deliverables and smallest useful actions. Give everyday work kind "step". Reserve kind "title" for a rare, substantial achievement such as a degree or an entire published book. One title per major project, always at the root. Never invent achievements. Return only JSON like {"format":"kotsukotsu.journey/2","paths":[{"name":"A book","skill":"Writing","nodes":[{"kind":"title","name":"Publish a book","title":"Author of Record","challenge":"Publish a finished full-length book for readers."},{"kind":"step","name":"Manuscript","challenge":"Complete the full text.","within":0},{"kind":"step","name":"Opening chapter","challenge":"Revise chapter one.","within":1}]}]}. Up to 40 uniquely named paths (80 characters), optional skill or role (60), up to 2000 nodes each. Each needs name (100), challenge (320), kind and only for titles a title (80). Optional within is the zero-based index of an earlier parent. Nest freely. Optional tip (240), after (earlier suggestion), routine (200), target (1–9999). No IDs, evidence or results. Keep under 256 KiB.',["Paths"]);
+            case "Earlier":return earlier();
+            case "XP":return experience();
+            case "Presets":return display("Choose a path",sub("Each path leads to one major outcome. Change the outline to match your own project.")+group(Library.paths.map((p,i)=>row("Preset",String(i),p.name,p.nodes[0].title,["book","star","book","leaf","house","heart","cup","sun"][i])).join(""))+b("NewPath","Make a custom path","outline wide"),["Paths"]);
             case "Preset":{
                 const p=Library.paths[+id],existing=data.paths.find(x=>Journey.key(x.name)===Journey.key(p.name));
-                return display(p.name,sub("Start anywhere. The branches are suggestions.")+group(p.nodes.map((n,i)=>`<div class="jRow"><div class="grow"><b>${i+1}. ${esc(n.name)}</b>${sub(esc(n.challenge))}${n.after==null?"":sub("From "+(n.after+1))}</div></div>`).join(""))+
+                return display(p.name,sub(esc(label("Final title · "+p.nodes[0].title,"Finish the steps and confirm the result.")))+group(p.nodes.map((n,i)=>`<div class="jRow"><div class="grow"><b>${i+1}. ${esc(n.name)}</b>${sub(esc(n.challenge))}${n.within==null?"":sub("Part of "+(n.within+1))}</div></div>`).join(""))+
                 (existing?b("Tree","Open saved path","primary wide",existing.id):b("Take","Add this path","primary wide",id)),["Presets"]);
             }
             case "Share":{
                 const p=path(id);
-                return preview("Share a path","Check the wording for personal details. Copies names, role, instructions and practice targets. Leaves out results, private context and routine links. Paste into Import a plan.",Journey.share(p),["Tree",id]);
+                return preview("Share a path","Check for personal details in names, roles, skills and instructions. Results, dates, private context and routine links stay on your device. Paste into Import a plan.",Journey.share(p),["Tree",id]);
             }
             case "Portfolio":{
                 const n=node(id);
                 return preview("Portfolio note","Only the text below goes to your clipboard. Check names and details before sharing.",[n.name,displayWhen(n.when),n.proof].join("\n"),["Quest",id]);
             }
             case "CopyStory":return preview("Copy chapter","Check the text, including your personal memories. No separate journal entries are copied.",[periodName(period),...Journey.prose(S,period,today())].join("\n\n"),["Book"]);
-            case "NewPath":case "EditPath":case "Profile":case "Record":case "Memory":case "NewQuest":case "EditQuest":return editor(type,id);
+            case "Bulk":case "Goal":case "NewPath":case "EditPath":case "Profile":case "Record":case "Memory":case "NewQuest":case "EditQuest":return editor(type,id);
         }
     }
     function persistJourney(data,next,id="",message=""){
-        if(!Journey.valid(data))return notice("Check the fields. Each path holds up to 100 milestones.");
+        if(!Journey.valid(data))return notice("Check the fields, branch order and unfinished steps. Each path holds up to 2,000 items.");
         const old=S.journey;
         S.journey=data;
         if(!persist()){
@@ -273,7 +331,7 @@ const JourneyUI=(()=>{
                 if(data.paths.some(x=>x!==p&&Journey.key(x.name)===Journey.key(v.name)))return formError("You already have a path with this name.");
                 const item=p||{id:uid(),nodes:[]};
                 if(!p)data.paths.push(item);
-                Object.assign(item,{name:v.name,role:v.role});
+                Object.assign(item,{name:v.name,role:v.role,skill:v.skill});
                 return persistJourney(data,"Tree",item.id);
             }
             case "Record":
@@ -281,14 +339,40 @@ const JourneyUI=(()=>{
                 if(v.when&&(!Journey.recordDate(v.when)||v.when>today()))return formError("Use a real year, month or date through today.");
                 n.proof=v.proof;n.when=v.when||"undated";
                 return persistJourney(data,"Quest",key);
-            case "NewQuest":case "EditQuest":{
-                if(!v.name||!v.challenge)return formError("Enter a milestone and what will count as complete.");
+            case "Earlier":{
+                const chosen=new Set(fd.getAll("keep"));
+                if(!chosen.size)return formError("Select a major achievement to keep as a title.");
+                for(const p of data.paths)for(const n of p.nodes)if(chosen.has(n.id)&&n.when&&legacy(n))n.kind="title";
+                return persistJourney(data,"Titles");
+            }
+            case "Bulk":{
+                const owner=data.paths.find(x=>x.nodes.includes(n));
+                if(!owner||n.when)return formError("Reopen this item first.");
+                const lines=v.lines.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+                if(!lines.length||lines.some(x=>x.length>100))return formError("Add a step on each line, up to 100 characters each.");
+                if(lines.length+owner.nodes.length>Journey.limit)return formError("This path has room for "+(Journey.limit-owner.nodes.length)+" more steps.");
+                const within=owner.nodes.indexOf(n);
+                for(const name of lines)owner.nodes.push({kind:"step",name,challenge:name,id:uid(),within});
+                return persistJourney(data,"Quest",key);
+            }
+            case "Goal":case "NewQuest":case "EditQuest":{
+                const isGoal=view==="Goal"||n&&!Journey.step(n);
+                if(!v.name||isGoal&&(!v.title||!v.challenge))return formError("Enter the accomplishment, title and evidence needed.");
                 let owner=n?data.paths.find(x=>x.nodes.includes(n)):p||data.paths.find(x=>v.path?x.id===v.path:Journey.key(x.name)==="personal milestones");
                 if(!owner){owner={id:uid(),name:"Personal milestones",role:"",nodes:[]};data.paths.push(owner)}
                 const item=n||{id:uid()};
-                if(!n)owner.nodes.push(item);
-                if(owner.nodes.length>100)return formError("Make a new path for further milestones.");
-                Object.assign(item,{name:v.name,title:v.title||(data.plain&&n?.title)||v.name.slice(0,80),challenge:v.challenge,tip:v.tip,after:v.after?+v.after:null,link:v.link,target:+v.target,context:v.context||""});
+                if(!n&&owner.nodes.length>=Journey.limit)return formError("This path is full. Start another path.");
+                const kind=isGoal?(n&&legacy(n)&&!v.promote?"legacy":"title"):"step";
+                Object.assign(item,{name:v.name,kind,title:v.title||"",challenge:v.challenge||v.name,due:v.due,tip:v.tip,after:v.after?+v.after:null,within:v.within?+v.within:null,link:v.link,target:+v.target,context:v.context||""});
+                if(!n&&v.wrap){
+                    if(item.after!=null)return formError("Clear the suggested first step when grouping existing branches.");
+                    for(const r of owner.nodes){
+                        if(r.after!=null)r.after++;
+                        if(r.within!=null)r.within++;
+                        else if(Journey.step(r))r.within=0;
+                    }
+                    owner.nodes.unshift(item);
+                }else if(!n)owner.nodes.push(item);
                 draftTitle=null;
                 return persistJourney(data,"Quest",item.id);
             }
@@ -307,7 +391,7 @@ const JourneyUI=(()=>{
             const known=names.has(Journey.key(p.name));
             return `<section class="panel jBox">
                 <label class="jPick"><input name="pathChoice" type="checkbox" value="${i}" ${known?"disabled":p.optional?"":"checked"}><span>${esc(p.name)}${sub(known?"Already saved":(p.optional?"Optional · ":"")+count(p.nodes.length,"milestone"))}</span></label>
-                <details><summary>Review entries</summary>${p.nodes.map(n=>`<p><b>${esc(n.name)}</b>${j().plain?"":sub(esc(n.title))}${sub(esc(n.challenge))}${n.tip?sub(esc(n.tip)):""}${n.context?sub(esc(n.context)):""}${n.routine?sub(esc((Journey.matchRoutine(n,S.tasks)?"Link practice · ":"No unique match · ")+n.routine)):""}</p>`).join("")}</details>
+                <details><summary>Review entries</summary>${p.nodes.map(n=>`<p><b>${esc(n.name)}</b>${j().plain||!n.title?"":sub(esc(n.title))}${n.within==null?"":sub(esc("Part of "+p.nodes[n.within].name))}${sub(esc(n.challenge))}${n.tip?sub(esc(n.tip)):""}${n.context?sub(esc(n.context)):""}${n.routine?sub(esc((Journey.matchRoutine(n,S.tasks)?"Link practice · ":"No unique match · ")+n.routine)):""}</p>`).join("")}</details>
                 </section>`;
         }).join("");
         view="ImportReview";key="";review.link=paths.some(p=>p.nodes.some(n=>Journey.matchRoutine(n,S.tasks)));
@@ -372,8 +456,17 @@ const JourneyUI=(()=>{
             if(action==="Day")return go("today",id);
             if(action==="Note")return journal(id);
             if(action==="Practice"){go("today");return detail(id+"@"+today())}
-            if(action==="Idea"){draftTitle=bank[+id];return show("NewQuest")}
-            if(action==="NewQuest")draftTitle=null;
+            if(action==="Idea"){draftTitle=bank[+id];return show("Goal")}
+            if(action==="NewQuest"||action==="Goal")draftTitle=null;
+            if(action==="Done"){
+                const data=clone(),n=find(data,id),p=data.paths.find(o=>o.nodes.includes(n));
+                if(!n||n.when||!Journey.step(n))return;
+                const r=Journey.outline(p).rows[p.nodes.indexOf(n)];
+                if(r.done!==r.total)return notice("Finish the smaller steps first.");
+                n.when=today();n.proof=n.challenge;
+                const up=p.nodes[n.within];
+                return persistJourney(data,up?"Quest":"Tree",up?.id||p.id,!r.total&&!n.link&&!data.plain?"Step complete · +10 XP":"Step complete");
+            }
             if(action==="Take"){
                 const data=Journey.merge(j(),[Library.paths[+id]],uid);
                 return persistJourney(data,"Tree",data.paths.at(-1).id);
@@ -386,7 +479,7 @@ const JourneyUI=(()=>{
             }
             if(["DeletePath","Reopen","Remove"].includes(action)){
                 const deleting=action==="DeletePath",again=action==="Reopen";
-                const msg=deleting?"This removes this path and all its milestones, evidence and titles. Your routines stay.":again?"This removes the completion date and evidence from the record and updates your story.":"The milestone and its record will be removed. Later branches stay. Your routines stay.";
+                const msg=deleting?"This removes this path and all its milestones, evidence and titles. Your routines stay.":again?"This removes the completion date and evidence from the record and updates your story.":"This item and its record will be removed. Its steps move up one level. Your routines stay.";
                 return display(deleting?"Remove path?":again?"Reopen milestone?":"Remove milestone?",`<p>${msg}</p>${b("Do"+action,again?"Reopen":"Remove","outline wide",id)}`,[deleting?"Tree":"Quest",id,"Cancel"]);
             }
             if(["DoDeletePath","DoReopen","DoRemove"].includes(action)){
@@ -394,14 +487,14 @@ const JourneyUI=(()=>{
                 if(action==="DoDeletePath")data.paths=data.paths.filter(x=>x!==p);
                 else if(action==="DoReopen"){const n=find(data,id);delete n.when;delete n.proof}
                 else p.nodes=Journey.removeNode(p,p.nodes.findIndex(n=>n.id===id));
-                if(![...data.paths.flatMap(p=>p.nodes)].some(n=>n.when&&n.id===data.equipped)&&!data.equipped.startsWith("badge-"))data.equipped="";
+                if(!data.paths.some(p=>p.nodes.some(n=>n.when&&n.id===data.equipped)))data.equipped="";
                 return persistJourney(data,action==="DoDeletePath"?"Paths":"Tree",p.id);
             }
             return show(action,id);
         }catch(e){notice(e.message)}
     }
     function load(raw,d){
-        if(!/"format"\s*:\s*"kotsukotsu\.journey\/1"/.test(raw))return false;
+        if(!/"format"\s*:\s*"kotsukotsu\.journey\/[12]"/.test(raw))return false;
         const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
         const paths=Journey.parse(raw.slice(first,last+1));
         d.raw=raw;d.plan=null;d.day=today();d.existing=savedText;

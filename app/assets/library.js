@@ -1,163 +1,112 @@
 "use strict";
-// Each award has a visible real-world criterion. Numbers point to earlier quest rows.
+// A template has one outcome. Numbers in the outlines are one-based parent rows.
 const Library=(()=>{
-    const paths=[];
-    function tree(name,role,lines){
-        const nodes=lines.trim().split("\n").map(row=>{
-            const [parent,name,title,challenge,tip]=row.split("|");
-            return {name,title,challenge,tip,after:+parent?+parent-1:null};
-        });
-        paths.push({name,role,nodes});
+    const paths=[],titles=[];
+    function tree(name,skill,title,goal,challenge,lines){
+        const nodes=[{kind:"title",name:goal,title,challenge}];
+        for(const line of lines.trim().split("\n")){
+            const [group,name,challenge]=line.split("|");
+            nodes.push({kind:"step",name,challenge,within:Number(group)-1});
+        }
+        paths.push({name,skill,nodes});
     }
-    tree("Software development","Developer",`
-0|Run a useful program|Sparkmaker|Write a program that does one useful thing. Run it on two inputs.|Start with a tiny command you wish you had.
-1|Model the data|Keeper of Shapes|Choose a collection type for the program and explain one trade-off.|Draw the inputs and outputs on paper.
-1|Test a failure|Fault Finder|Reproduce an error with a test. Fix it and keep the test.|Use a deliberately empty input.
-2|Build an interface|Gatekeeper|Give a user or another program a documented way to use your work.|Write one working request and the expected reply.
-3|Review a change|Second Pair of Eyes|Read a diff and record a concrete improvement and why it matters.|A self-review of yesterday’s work counts.
-4|Ship a release|Keeper of the Live Realm|Publish a version others can run and verify it from a clean install.|Record the release name or URL and a smoke test.
-6|Teach the route|Trail Guide|Help someone reproduce the build using only your notes, then fix a gap.|Try the instructions from a new folder.`);
-    tree("Mathematics","Mathematician",`
-0|Meet a definition|Keeper of Symbols|Write a definition in your own words with one example and one non-example.|Begin with a single symbol you keep seeing.
-1|Construct a proof|Thread of Reason|Prove a claim and say where each assumption was used.|List the known facts before the conclusion.
-1|Build a model|Maker of Worlds|Translate a real question into variables and equations.|Name one assumption that may fail.
-2|Find a counterexample|Breaker of Conjectures|Disprove a plausible statement with a specific counterexample.|Test a boundary case.
-3|Test a prediction|Oracle of Numbers|Compare a model output with observations and explain a discrepancy.|Keep the original prediction.
-2|Explain a result|Chalk and Lantern|Help someone follow a proof or record a clear walkthrough.|Try one diagram and three sentences.
-6|Complete a mathematics degree|Keeper of the Theorem|Record the exact mathematics award and its conferral date once confirmed.|Leave this open while results are pending.`);
-    tree("Independent research","Researcher",`
-0|Frame a question|Question Bearer|Write a question narrow enough to investigate and a test of success.|Try a single sentence.
-1|Read critically|Margin Scribe|Compare two sources and record a disagreement or limitation.|Write a note in your own words.
-1|Design the method|Compass Maker|Describe how you will test your question and check for error.|Name the smallest useful trial.
-3|Run the study|Field Investigator|Complete the planned analysis and retain a reproducible record.|Include one unexpected outcome.
-2|Write a discussion|Voice of the Archive|Relate a result to earlier work and explain a limitation.|A rough paragraph is enough to start.
-4|Submit the project|Bound in Ink|Submit a finished project and save a record of submission.|Check the required format and deadline.
-6|Present the findings|Keeper of the Lectern|Explain the work to an audience and record one question raised.|A short presentation counts.`);
-    tree("Career and certification","Practitioner",`
-0|Choose a credential|Pathfinder|Identify a credential worth pursuing and document its requirements.|Use the awarding body’s current syllabus.
-1|Map the gaps|Surveyor|Compare the syllabus with your current experience.|Pick the least familiar topic.
-1|Arrange the assessment|Timekeeper|Confirm a date or submission route and record what to bring.|Leave a margin for travel or upload.
-2|Practise under constraints|Trial Runner|Try a practice assessment and note one error pattern.|Start with two questions.
-4|Demonstrate the skill|Proof of Craft|Make a small example using the skill outside a practice test.|Explain your choices.
-3|Sit the assessment|Trial Walker|Complete the assessment or submit the required work.|A result can come later.
-6|Earn the qualification|Seal Bearer|Record the credential exactly as awarded by the issuer.|Record only an award you actually hold.`);
-    tree("A home that works","Home keeper",`
-0|Make one surface usable|Maker of Space|Return a surface to a state where you can use it.|Start with one object.
-1|Fix a recurring snag|Quiet Engineer|Change where something lives and try the new arrangement.|Put it where you first look.
-1|Plan a return|Doorway Keeper|Prepare a place for keys, bags or tomorrow’s essentials.|Try it after coming home.
-2|Make a reliable meal|Hearth Tender|Prepare a meal you could make again on a difficult day.|Write the simplest usable version.
-3|Make a reset list|Steward of Rooms|Test a short checklist for resetting one room.|Stop when the space is usable.
-4|Build a small menu|Kitchen Cartographer|Save three reliable meals and their ingredients.|Include one that takes very little preparation.
-5|Share the load|Keeper of Balance|Agree on or arrange a manageable way to share or simplify a household task.|Removing an unnecessary chore counts.`);
-    tree("Relationships and community","Companion",`
-0|Make contact|First Signal|Reach out to someone you want to stay in touch with.|A short message is enough.
-1|Make time|Keeper of Hours|Arrange time together in a way that works for both of you.|Ask which kind of contact works.
-1|Offer practical help|Helping Hand|Ask what would help and follow through on an agreed action.|Leave room for a no.
-2|Listen closely|Quiet Harbour|Give a conversation your attention and check your understanding.|Keep other people’s words private.
-3|Accept help|Open Gate|Ask for or accept support for a task you care about.|Name one small request.
-4|Make a tradition|Keeper of Seasons|Repeat a shared activity that both of you want to keep.|Try a walk, game or meal.
-5|Support a community|Neighbour of Many|Contribute to a group in a way they requested.|Describe your contribution without naming others.`);
-    tree("Reading and writing","Storyteller",`
-0|Choose a work|Page Turner|Read or listen to the opening of a book you chose.|Audio and print both count.
-1|Keep a line|Margin Keeper|Record an idea in your own words and why it mattered.|A single line is enough.
-1|Finish a book|Last Page|Read or listen to a whole book.|Record the title.
-2|Draft a piece|Ink Starter|Write a full first draft of something you care about.|Ignore polish for this pass.
-3|Connect two ideas|Thread Weaver|Connect two works or an idea to an experience of your own.|Try a short comparison.
-4|Revise with purpose|Wordsmith|Revise a draft for a particular reader and say what changed.|Read a paragraph aloud.
-6|Share a finished piece|Voice Beyond the Page|Show a finished piece to a reader you choose.|Private sharing counts.`);
-    tree("Movement and rest","Explorer",`
-0|Find a comfortable movement|First Footprint|Choose a movement that suits your body and try it at your own pace.|Adapt it to your space and capacity.
-1|Create a short route|Wayfinder|Find an accessible route or short sequence that you could repeat.|An indoor route counts.
-1|Recognise a limit|Keeper of Rest|Notice when a break is useful and make room for it.|Record what made the break possible.
-2|Try a new setting|Roaming Light|Explore a different place or variation at a comfortable pace.|A change of room can count.
-3|Prepare an easier option|Gentle Current|Try a lower-effort alternative and decide whether to keep it.|Choose what feels manageable to you.
-2|Return to a favourite|Familiar Trail|Go back to a route or activity you enjoyed.|Keep the part you like.
-5|Design a flexible week|Rhythm Keeper|Try a week with options for movement and rest and review what fit.|You decide how much is enough.`);
-    const titles=[];
+    tree("A university degree","Study","Keeper of the Laurels","Receive the degree","Complete the programme and receive formal confirmation of the degree. Adapt the years to your course.",`
+1|First year|Pass the first stage of the programme.
+2|First term|Complete the required modules for this term. Add a step for each module.
+2|Second term|Finish the remaining assessments and check the results.
+1|Intermediate study|Meet the progression requirements for the final stage.
+1|Final year|Finish the remaining credits and the final assessment.
+6|Final assessments|Pass the required exams or assessed work.
+6|Final project|Complete the project and receive the result. Remove this branch if it does not apply.
+8|Proposal|Agree the question and scope with your supervisor.
+8|Chapters|Complete and revise the manuscript. Add your own chapter names here.
+8|Submission|Submit the final work and keep the receipt.`);
+    tree("A book in print or digital","Writing","Author of Record","Publish a full-length book","Write and publish a complete original book that readers can obtain through a publisher, library or public catalogue.",`
+1|Full draft|Finish the manuscript from beginning to end.
+2|Structure|Give each section a purpose.
+2|Chapters|Draft every chapter. Add one step per chapter.
+1|Revision|Complete a substantive edit in response to outside readers.
+1|Production|Proofread the finished edition and check accessibility.
+1|Publication|Make the complete edition available and save its catalogue entry.`);
+    tree("A service that lasts","Project delivery","Steward of the Launch","Deliver a service people rely on","Lead a substantial service from discovery through launch, sustained real use and a successful handover or major improvement.",`
+1|Discovery|Agree the problem, affected people and a measure of success.
+1|Build the service|Deliver something people can try from end to end.
+3|Design|Review the whole experience with intended users.
+3|Pilot|Run a pilot and resolve the most significant barriers.
+1|Launch|Open the service to its intended audience with support in place.
+1|Sustained use|Review real use over at least one operating cycle.
+1|Long-term support|Deliver a substantial improvement or hand over to a team that can run it.`);
+    tree("A professional licence","Professional practice","Keeper of the Seal","Qualify to practise","Earn a professional licence with assessed competence and supervised experience. Record the issuing body and official credential.",`
+1|Required learning|Complete the required training.
+1|Supervised practice|Meet and document the experience requirement.
+3|Placement|Complete the agreed period of practice.
+3|Sign-off|Have the experience signed off by a supervisor.
+1|Assessment|Pass the required professional assessments.
+1|Registration|Receive formal approval from the licensing body.`);
+    tree("A community programme","Community organising","Pillar of the Commons","Establish a lasting community programme","Build a community programme that serves people through a full year and can continue under shared leadership.",`
+1|Community mandate|Agree a specific need with the people involved.
+1|A working team|Organise resources, roles and safeguards.
+1|First year|Run the programme for a full year.
+4|Opening season|Deliver the first series and collect feedback.
+4|Second season|Adapt the programme with participants and run it again.
+1|Succession|Help another organiser take over a full cycle.`);
+    tree("A public exhibition","Visual arts","Keeper of the Gallery","Stage a solo exhibition","Create a coherent original body of work and present a full solo exhibition in a public venue or juried online gallery.",`
+1|Collection|Complete the works for the show.
+2|Concept|Choose a theme and develop a coherent series.
+2|Production|Finish the pieces and prepare them for display.
+1|Venue|Agree a public venue and exhibition dates.
+1|Installation|Install and check the visitor experience.
+1|Exhibition run|Open the full show to visitors and preserve its catalogue.`);
+    tree("Habitat restoration","Conservation","Restorer of the Wild","Restore a local habitat","Complete a restoration project with local permission and document ecological recovery through two growing seasons.",`
+1|Baseline|Agree scope and access with land stewards and document initial conditions.
+1|Restoration|Carry out the agreed work with qualified local partners.
+1|Monitoring|Compare the same indicators across two growing seasons.
+4|First season|Record changes at the agreed observation points.
+4|Second season|Repeat the observations and check evidence of recovery.
+1|Stewardship|Agree ongoing care and share the findings with local partners.`);
+    tree("An original stage production","Performing arts","Keeper of the Stage","Take an original production to an audience","Create and deliver a full-length original production through a public run with multiple performances.",`
+1|Original material|Complete the score, script or choreography.
+1|Production|Prepare the full show with the people involved.
+3|Rehearsals|Rehearse every section.
+3|Technical run|Run the whole production under performance conditions.
+1|Public run|Deliver the advertised performances.
+1|Archive|Preserve the programme, credits and performance dates.`);
     function shelf(group,lines){
-        for(const row of lines.trim().split("\n")){
-            const [title,name]=row.split("|");
-            titles.push({group,name,title,challenge:name+"."});
+        for(const line of lines.trim().split("\n")){
+            const [title,name,challenge]=line.split("|");
+            titles.push({kind:"title",group,title,name,challenge});
         }
     }
-    shelf("Study and qualifications",`
-Master of the Abstract|Receive a Master of Mathematics degree
-Keeper of First Principles|Receive a bachelor’s degree
-Scholar of the Summit|Receive a master’s degree
-Doctor of the Unknown|Receive a doctorate
-Threshold Scholar|Complete a first university module
-Examiner of Ideas|Pass an examination
-Keeper of Distinction|Receive a distinction on an assessed piece of work
-Prize Scholar|Receive an academic prize
-Apprentice Ascendant|Complete an apprenticeship
-Scholar in Practice|Finish a vocational training programme
-Return to the Academy|Complete a course after a break from education
-Tutor of the Lantern|Deliver a tutoring session`);
-    shelf("Technology",`
-Architect of Clouds|Earn a cloud certification
-Serpent Charmer|Build a useful project in Python
-Mobile Artisan|Publish an Android app
-Bridge of Systems|Connect two applications through an API
-Night Watch|Automate a recurring workflow and test the result
-Keeper of Releases|Set up a working automated release pipeline
-Steel and Silicon|Build and run a C++ program
-Keeper of the Commons|Make a public contribution to a shared project
-Clockwork Gardener|Maintain a project through a second release
-Keeper of Queries|Design and test a database query
-Voice of the Interface|Improve an interface after a user test
-Forge of Tools|Build a tool someone else uses`);
-    shelf("Work and service",`
-First Commission|Deliver a paid project
-Mentor of the Forge|Support a colleague through a new task
-Captain of a Small Ship|Lead a project to delivery
-New Horizon|Start a new job
-Keeper of the Charter|Found an organisation
-Hand of the Guild|Complete a volunteer commitment
-Council Seat|Accept a formal leadership appointment
-Guide to the City|Write onboarding documentation
-Architect of Order|Improve a process and document the change
-Craft in Practice|Finish a placement or internship
-Keeper of Trust|Renew a professional qualification
-Torch Passer|Complete a handover`);
-    shelf("Making and expression",`
-Harmonic Artisan|Learn a piece of music
-Stage Light|Perform for an audience
-Bearer of Colour|Finish an original artwork
-Maker of Games|Create a playable game
-Lens Wanderer|Complete a photography project
-Story Binder|Publish a piece of writing
-Tongue of Two Lands|Hold a conversation in a new language
-Thread and Needle|Make or repair a garment
-Sculptor of Sound|Record an original piece of audio
-Mind of the Board|Finish a chess game and review a move
-Map of Thoughts|Build a personal collection of linked notes
-Clockwork Player|Build a working game engine`);
-    shelf("Daily life",`
-Keeper of the Dawn|Build a morning routine that works for you
-Evening Star|Find a wind-down routine you want to repeat
-Small Repair|Mend something you use
-Homeward Bound|Settle into a new home
-Tender of Green|Care for a plant through a new leaf
-Oven Alchemist|Bake something from scratch
-Master of the Pantry|Prepare a meal from what you already have
-Clear Waters|Find a workable personal care routine
-Key Bearer|Pass a driving test
-Trail of Many Miles|Complete a long-distance event of your choice
-Safe Return|Resume a valued activity after a break
-Keeper of Boundaries|Decline a commitment to make space for a priority`);
-    shelf("Community and curiosity",`
-Gatherer of Friends|Organise a get-together
-Beacon in the Crowd|Help someone feel welcome in a group
-Keeper of Memories|Preserve a meaningful memory
-Quiet Advocate|Speak up for an access need
-Mender of Bridges|Make a repair after a disagreement
-Fellow Traveller|Help a friend reach a goal
-Keeper of Letters|Send a thoughtful letter
-First Crossing|Explore an unfamiliar place
-Listener of Worlds|Finish an audiobook
-Keeper of Traditions|Carry on a tradition you value
-Seeker of Patterns|Investigate a question with your own data
-Voice of Thanks|Express gratitude for something specific`);
+    shelf("Scholarship and discovery",`
+Doctor of the Discipline|Earn a doctorate|Meet the research, examination and award requirements and receive the degree.
+Fellow of the Field|Win a competitive research fellowship|Receive a formal fellowship following independent competitive review of your work.
+Voice of the Archive|Publish a major oral history archive|Lead a multi-year oral history project and deposit the collection with consent at a public institution.
+Author of Discovery|Lead a peer-reviewed study|Lead an original investigation through peer review and publication in a scholarly venue.`);
+    shelf("Craft and creation",`
+Master of the Craft|Qualify as a master craftsperson|Earn formal master status from a recognised trade or craft body after assessed practice.
+Composer of Worlds|Release an original album|Write and produce a full album of original music and release the finished record publicly.
+Director’s Chair|Direct a feature film|Lead a feature-length film through production and a public screening or distribution.
+Guardian of the Collection|Restore a heritage collection|Lead the conservation of a significant collection through formal acceptance by its custodian.`);
+    shelf("Work and enterprise",`
+Builder of an Enterprise|Build a business that sustains itself|Found an enterprise and serve paying customers through a full year with operating costs covered.
+Keeper of the Standard|Shape an industry standard|Lead a substantial technical contribution adopted in a published standard by a recognised standards body.
+Bridge to Practice|Bring an invention into use|Design an original solution, validate it independently and put it into sustained use outside your team.
+Teacher of Teachers|Establish a training programme|Create an assessed curriculum, teach multiple cohorts and prepare other instructors to deliver it independently.`);
+    shelf("Service and care",`
+Guardian of a Legacy|Steward a year of complex care|Coordinate a full year of sustained care through a major life transition and establish reliable support. Keep other people’s details private.
+Architect of Access|Remove a systemic barrier|Lead an accessibility redesign across an entire service and verify sustained improvement with the people affected.
+Steward of a Home|Rehabilitate an uninhabitable home|Lead a full renovation from assessment through approval for occupancy and a household’s return.
+Keeper of the Lifeline|Build a volunteer response network|Establish and sustain a trained volunteer network through a full year of active service and independent review.`);
+    shelf("Language and culture",`
+Interpreter of Worlds|Qualify as a professional interpreter|Pass a recognised professional interpreting assessment and receive full accreditation.
+Keeper of Two Voices|Translate a complete book|Translate a full-length work and see the authorised translation published.
+Voice Across Borders|Earn advanced language certification|Receive an independently assessed C2 language qualification or an equivalent top-level proficiency award.
+Living Heritage|Sustain an endangered cultural practice|Work with a community across multiple years to transmit a tradition to a new group of independent practitioners.`);
+    shelf("Competition and endurance",`
+National Champion|Win a national championship|Place first at a recognised national championship in your discipline or classification.
+Standard Bearer|Represent your country|Be selected and compete for a national team at an international event.
+The Long Road|Finish a marathon|Complete the full marathon distance at an organised event and record the verified finish.
+Keeper of the Summit|Reach the highest competitive division|Earn promotion through an established competitive league system and complete a full season in its highest division.`);
     return {paths,titles};
 })();
 if(typeof module!=="undefined")module.exports=Library;

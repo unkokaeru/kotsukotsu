@@ -10,7 +10,8 @@ function logAction(k,status){
     else {delete l.title;delete l.area;delete l.when;}
     S.logs[k]=l;
     if(S.focus?.key===k)S.focus=null;
-    closeView();commit(({open:"Reopened",done:"Checked off",mini:"Small step recorded",skip:"Skipped for this day"})[status],()=>{
+    const gain=finished(l)&&!finished(t.log)&&!S.settings.hideJourney&&!S.journey?.plain?" · +10 XP":"";
+    closeView();commit(({open:"Reopened",done:"Checked off",mini:"Small step recorded",skip:"Skipped for this day"})[status]+gain,()=>{
         if(prev)S.logs[k]=prev;else delete S.logs[k];
         if(focus?.key===k&&!S.focus)S.focus=focus;
         closeView();commit();

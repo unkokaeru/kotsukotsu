@@ -34,6 +34,7 @@ function taskEditor(t=null){
         <div id="monthly">${sub("Shorter months use their last day.")}</div>
         <h3 class="section">Make it easier to start</h3>
         ${field("Start cue","cue",t.cue,"text",'maxlength="160" placeholder="After I make my coffee…"')}
+        ${S.settings.hideJourney?"":field("Skill · optional","skill",t.skill||"","text",'maxlength="60" placeholder="e.g. Playing piano"',"Matching skill names combine practice across routines and paths.")}
         ${field("Small version","mini",t.mini,"text",'maxlength="160" placeholder="Read a single paragraph"',"You can count this on a light day.")}
         <label class="field">Steps · one per line<textarea name="steps" rows="3" maxlength="3000" placeholder="Open my notes&#10;Review one page&#10;Try a practice question">${esc(t.steps.join("\n"))}</textarea></label>
         ${check("remind","Remind me",t.remind,"At the scheduled time, outside quiet hours.")}
@@ -82,7 +83,7 @@ function saveTask(data){
     if(v.remind&&!v.time)return formError("Choose a time for this reminder.");
     if(v.remind&&inQuiet(S.settings,v.time))return formError("This time falls in quiet hours. Change the time, turn off the reminder or adjust quiet hours in Settings.");
     if(steps.length>30||steps.some(x=>x.length>160))return formError("Use up to 30 steps of 160 characters each.");
-    let item={...t,title:v.title.trim(),area:v.area,start:v.start,time:v.time,minutes:+v.minutes,
+    let item={...t,...(v.skill===undefined?{}:{skill:v.skill.trim()}),title:v.title.trim(),area:v.area,start:v.start,time:v.time,minutes:+v.minutes,
         until:v.repeat==="once"?"":v.until,repeat:v.repeat,days,every:+v.every||2,cue:v.cue.trim(),mini:v.mini.trim(),steps,
         remind:!!v.remind,lead:+v.lead,follow:!!v.follow,sample:false};
     if(old){
@@ -133,7 +134,7 @@ function settings(){
     let p=S.settings;
     let body=`${btn("guide",icon("steps",20)+"Guided setup & tour","soft wide")}${btn("bring",icon("plus",18)+"Import a plan","outline wide")}${sub("Choose a routine or journey file, paste a plan or copy a prompt.")}<h3 class="section">Comfort</h3>${check("single","One thing at a time",p.single,"Hide the rest of today’s list while you focus.")}
     ${check("plain","Simpler visuals",p.plain,"Remove scenery and simplify icons.")}
-    ${check("hideJourney","Hide Journey","Keep the Progress page focused on check-ins. Your paths and chapters stay saved.")}
+    ${check("hideJourney","Hide Journey","Hide Journey on Today and Progress, including XP messages. Your records stay saved.")}
     ${check("story","Sumi’s trail",p.story,"Read another page as you finish routines.")}
     ${check("large","Larger text",p.large)}
     ${check("dark","Dark theme",p.dark)}
