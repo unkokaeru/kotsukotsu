@@ -4,13 +4,13 @@ Name and lower-case wordmark|“kotsukotsu” suggests doing a little at a time.
 An editable starting point|A blank planner asks someone to invent a structure before they see what the tool does. Start with a recognisable task and let them change it.|examples tidy bees finch
 A three-part route|Choose a task, make it yours, decide how to come back. Separating the questions keeps the notification decision out of the first interaction.|memory hike ants tick
 One routine by default in guided creation|A first success only needs one meaningful target. Choosing a routine replaces the untouched example set on confirmation. A used plan is protected.|inertia unpack seed myday
-Five examples behind Explore first|A person can try Today before deciding what to keep. Five examples span different parts of the day. The app leaves all completions to the person using it.|examples farm niche myday
-Exit, back and replay|Close or Explore first records that the introduction has been seen. Back reviews a step. Settings offers Guided setup & tour again without requiring a reset.|sdt rewind cache well
+Examples or an empty day|Try examples fills Today with five routines to explore. Start empty clears untouched examples at first setup. Both routes leave all completions to the person using the app.|examples farm niche myday
+Exit, back and replay|Close or Try examples records that the introduction has been seen. Back reviews a step. Settings offers Guided setup & tour again without requiring a reset.|sdt rewind cache well
 ## Learning through the first routine
 Four tiles and More routines|Four examples are visible first. More routines offers another four and the five-example plan. Write my own stays visible so a person can start without searching.|examples tidy bees tasks
 First physical step|Replace a vague commitment with an observable movement. “Pick one topic” appears again when focus starts. A person can recognise the instruction they just entered.|inertia micro ants tasks
 Cue and small version|“After breakfast” identifies an opportunity. “Put one dish in the sink” identifies a feasible alternative. A trigger and a smaller action solve different problems.|ifthen farm seed repeat
-Simple timing choices|Every day, weekdays or today only cover common starts. Time may stay empty. The full editor exposes finer rules once the user knows where to find them.|cue grove niche calendar
+Simple timing choices|Every day, Choose days and Today only cover common starts. Picking the exact days makes space for weekend shifts and irregular classes. A time is optional.|cue grove niche calendar
 Notification preview|A sample shows what could appear outside the app. It gives the permission request a concrete object and an opportunity to decline before Android opens a dialog.|sdt hike visual permission
 A dismissible guide on Today|One sentence explains the title, Start and Done on the actual plan. Got it removes the extra reading once the controls are familiar.|examples micro bees tick
 ## Eight examples, eight different starts

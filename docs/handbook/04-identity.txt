@@ -45,7 +45,7 @@ All-time count and distance|The panel shows the cumulative count and how many mo
 ## Choosing what to see
 Simpler visuals|Hide scenery and decorative pixels without changing the routine schedule. Area symbols become written names in the picker so the setting cannot leave an empty control.|sensory unpack visual dark
 Independent preferences|Dark appearance, larger text, a hidden countdown, one item at a time and the story switch can be combined. A diagnosis is neither requested nor needed.|participation hike niche dark
-Clock convention|A 12-hour default and 24-hour option affect displayed routine times. The phone can supply its own conventions inside native picker dialogs.|adhdpm grove clock calendar
+Clock convention|A new plan follows the phone’s 12-hour or 24-hour clock. A familiar time is easier to recognise at a glance. Settings can override it, and updates keep that choice.|adhdpm grove clock calendar
 Empty days|An open day gets an invitation to add something. A day with all planned items closed offers reflection. Neither case invents an obligation to continue using the app.|compassion hike seed myday
 Quiet language|Buttons use direct verbs. A skipped action and a low-energy day are recorded neutrally. Preferences or timing errors are corrected with a specific instruction.|compassion micro seed finch
 No random interruptions|The app never picks a surprise time or increases alert frequency after a missed day. A user can test a silent reminder, a chosen daily cue, both or neither.|cost unpack hab well

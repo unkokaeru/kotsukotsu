@@ -1,5 +1,11 @@
 # Release checks
 
+## 1.2.0 · version code 5
+
+The public build retains the Android package and signing identity from 1.1.0. Fresh setup offers a blank plan and specific repeat days. The Android clock setting supplies the initial display format. The browser suite checks empty setup, an empty weekday selection, Tuesday and Saturday, back navigation and preservation of a saved clock preference. The Android 16 emulator also checks a blank start with zero example routines.
+
+The model and import tests run without dependencies. For optional UI checks and local builds, follow [the build instructions](../CONTRIBUTING.md).
+
 ## 1.1.0 · version code 4
 
 The personal update keeps the package ID and signing certificate from 1.0.0. Android 16 emulator checks included installing over 1.0.0, opening setup, copying the prompt, choosing a synthetic plan with Android's file picker, unchecking one routine, saving and reopening. No private data is in the fixture.
@@ -54,17 +60,18 @@ Both packages target Android 16, API 36. The original local checksums refer to t
 
 ## Repeatable checks
 
-In PowerShell at the project root, use the local Node.js runtime and the Playwright Core package prepared in .tools for the Comet check.
+In PowerShell at the project root, install the optional browser dependency as described in [the build instructions](../CONTRIBUTING.md) before running the UI checks.
 
 ```powershell
 $env:TZ = 'America/New_York'
-node --test tests/model.test.js
+node --test tests/model.test.js tests/plan.test.js
 node tests/ui.js
+node tests/import-ui.js
 ./build.ps1
 Get-FileHash dist/kotsukotsu.apk -Algorithm SHA256
 ```
 
-To run the app interactively, use [Try on Windows.cmd](../Try%20on%20Windows.cmd). The original launch script was exercised in headless mode with the same Android image and installation commands. The virtual device can also boot without a window via `./emulator.ps1 -Headless`. End a headless session with `./.tools/platform-tools/adb.exe -s emulator-5566 emu kill` before switching to the windowed launcher.
+On a computer with the optional local emulator tools and system image, use [Try on Windows.cmd](../Try%20on%20Windows.cmd). The original launch script was exercised in headless mode with the same Android image and installation commands. The virtual device can also boot without a window via `./emulator.ps1 -Headless`. End a headless session with `./.tools/platform-tools/adb.exe -s emulator-5566 emu kill` before switching to the windowed launcher.
 
 ## Still worth testing on a physical Pixel
 

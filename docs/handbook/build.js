@@ -2,7 +2,7 @@
 // Rebuild both editions from the same entries. Broken or miscategorised references fail the build.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
 const {pathToFileURL}=require("node:url");
-const {chromium}=require("../../.tools/playwright/package");
+const {launch}=require("../../tests/browser");
 process.chdir(path.resolve(__dirname,"../.."));
 const read=file=>fs.readFileSync(file,"utf8").trim().replace(/\r/g,"");
 const data=(file,type="image/png")=>"data:"+type+";base64,"+fs.readFileSync(file).toString("base64");
@@ -57,11 +57,11 @@ for(const [name,a,b] of sets){
 }
 const head=(ch,name)=>`<div class="kicker">${html(ch)}</div><h2>${html(name)}</h2>`;
 const wrap=(title,section,body,cls="")=>`<section class="page ${cls}" id="${section}" data-title="${html(title)}">${body}</section>`;
-const cover=wrap("Introduction","cover",`<img class="valley" src="${data("app/assets/valley.png")}" alt="Sumi looks across the valley"><div class="kicker">Kotsukotsu   /   Android 1.1.0</div>
+const cover=wrap("Introduction","cover",`<img class="valley" src="${data("app/assets/valley.png")}" alt="Sumi looks across the valley"><div class="kicker">Kotsukotsu   /   Android 1.2.0</div>
 <h1>Why it works<br>this way</h1><p class="deck">A field guide to ${total} decisions, from the first tap to the colour of a checkmark.</p>
 <div class="covergrid"><div><h3>When opening the app is itself a task</h3><p>Try one real routine and the silent Up next card. Give the first step a name you can act on without opening a list. If the card starts to blend in, try one daily prompt at a useful time instead.</p></div>
 <div><h3>What the references mean</h3><p>Each decision has four links. The paper motivates a question. The game and interface show precedents. The biological observation is an analogy. These links cannot establish that the app works for you.</p></div></div>
-<p class="limit">This is a design audit of version 1.1.0. It includes retrospective explanations. The app has been tested for functionality, without a clinical trial or a participant usability study.</p>`,"cover");
+<p class="limit">This is a design audit of version 1.2.0. It includes retrospective explanations. The app has been tested for functionality, without a clinical trial or a participant usability study.</p>`,"cover");
 const refsStart=5+pages.length;
 let sourcePages=[];
 for(const g of groups){
@@ -98,7 +98,7 @@ const chapters=pages.map((p,i)=>wrap(p.name,"topic"+i,head(p.chapter,p.name)+
         <div class="links">${it.rs.map(r=>`<a class="g${r.cat}" href="${r.url}" target="_blank" rel="noopener" title="${html(r.title)} · Register p. ${r.page}"><b>${r.code}</b> ${html(r.name)}</a>`).join("")}</div></article>`).join(""),"decisions"));
 const register=sourcePages.map((p,i)=>wrap(p.name,"sources"+i,head("Source register",p.name)+p.items.map(r=>`<article id="r${r.code}"><h3><span class="num g${r.cat}">${r.code}</span><a href="${r.url}" target="_blank" rel="noopener">${html(r.title)}</a></h3><p>${html(r.body)}</p><small>${new URL(r.url).hostname} · ${r.used.length} ${r.used.length===1?"decision":"decisions"} · see ${r.used.slice(0,6).map(n=>`<a href="#d${n}">${n}</a>`).join(", ")}${r.used.length>6?" and others":""}</small></article>`).join(""),"register"));
 const all=[cover,contents,method,contrast,...chapters,...register];
-const content=all.map((s,i)=>s.replace("</section>",`<footer><b>kotsukotsu</b><span>${i>=4&&i<refsStart-1?"P   Psychology      G   Game      B   Biology      I   Interface":"Design field guide     /     1.1.0"}</span><b>${pad(i+1)} / ${all.length}</b></footer></section>`)).join("");
+const content=all.map((s,i)=>s.replace("</section>",`<footer><b>kotsukotsu</b><span>${i>=4&&i<refsStart-1?"P   Psychology      G   Game      B   Biology      I   Interface":"Design field guide     /     1.2.0"}</span><b>${pad(i+1)} / ${all.length}</b></footer></section>`)).join("");
 const report=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kotsukotsu · Why it works this way</title><style>@font-face{font-family:Nunito;src:url(${font});font-weight:200 1000}${read("docs/handbook/book.css")}</style></head>
 <body><nav><a href="#contents">Contents</a><input type="search" aria-label="Search decisions or references" placeholder="Find a rule, colour or source…"><select aria-label="Jump to page"></select><span id="results" role="status"></span></nav>
@@ -107,7 +107,7 @@ const file=path.resolve("docs/Field-guide.html");
 fs.writeFileSync(file,report);
 console.log(total,"decisions",Object.keys(refs).length,"references",all.length,"pages");
 (async()=>{
-    let browser=await chromium.launch({executablePath:process.env.COMET_PATH||"C:/Program Files/Perplexity/Comet/Application/comet.exe",headless:true});
+    let browser=await launch();
     try{
         const p=await browser.newPage();
         p.on("pageerror",e=>{throw e});
