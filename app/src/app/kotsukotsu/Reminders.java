@@ -141,7 +141,7 @@ public class Reminders extends BroadcastReceiver {
                     if(!occurs(t,d))continue;
                     String key=t.getString("id")+"@"+d;
                     JSONObject l=logs.optJSONObject(key);
-                    if(key.equals(active)||(l!=null&&!l.optString("status","open").equals("open")))continue;
+                    if(key.equals(active)||(l!=null&&(l.has("held")||!l.optString("status","open").equals("open"))))continue;
                     String time=l==null?t.optString("time"):l.optString("time",t.optString("time"));
                     if(time.isEmpty())continue;
                     q.live.add(key);

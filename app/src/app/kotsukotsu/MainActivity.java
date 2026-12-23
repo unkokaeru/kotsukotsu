@@ -254,9 +254,9 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void copyInstructions(String text){
-            if(text==null||text.length()>6000)return;
+            if(text==null||text.length()>262144)return;
             runOnUiThread(()->getSystemService(ClipboardManager.class)
-                .setPrimaryClip(ClipData.newPlainText("kotsukotsu plan instructions",text)));
+                .setPrimaryClip(ClipData.newPlainText("kotsukotsu",text)));
         }
         @JavascriptInterface public void pickPlan(){chooseDocument(PLAN);}
         @JavascriptInterface public void backup(boolean write){chooseDocument(write?SAVE:LOAD);}

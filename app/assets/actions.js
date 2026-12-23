@@ -5,6 +5,7 @@ function logAction(k,status){
     const prev=S.logs[k],focus=S.focus;
     if(status==="toggle")status=closed(t.log)?"open":"done";
     const l={...t.log,status};
+    delete l.held;
     if(finished(l))Object.assign(l,{title:t.title,area:t.area,when:Date.now()});
     else {delete l.title;delete l.area;delete l.when;}
     S.logs[k]=l;
@@ -15,14 +16,7 @@ function logAction(k,status){
         closeView();commit();
     });
 }
-function start(k,force=false,short=false){
-    if(!force&&S.focus&&S.focus.key!==k)return ask("Switch focus?","This will stop the current timer. Your checked steps will stay saved.",short?"switchShort":"switch",k,"Switch");
-    const t=get(k);
-    if(!t||closed(t.log))return;
-    const duration=(short?2:t.minutes)*60000;
-    S.focus={key:k,duration,end:Date.now()+duration,left:0};
-    if(commit())showFocus();
-}
+function start(k,force=false,short=false){return switchToTask(k,force,short)}
 function remaining(f){return Math.max(0,f.end?f.end-Date.now():f.left)}
 function tick(){
     const f=S.focus;
@@ -38,8 +32,9 @@ function showFocus(){
     const f=S.focus,t=get(f?.key);
     if(!t){S.focus=null;closeView();return commit()}
     let s=remaining(f),i=t.steps.findIndex((_,j)=>!t.log.steps?.includes(j)),checked=t.log.steps?.length||0;
+    if(!s)return finishReview();
     let now=new Date(),later=atMin(now.getHours()*60+now.getMinutes());
-    let next=t.date===today()?schedule(S,t.date).find(x=>x.id!==t.id&&!closed(x.log)&&x.time&&x.time>later):null;
+    let next=t.date===today()?schedule(S,t.date).find(x=>x.id!==t.id&&!closed(x.log)&&!x.log.held&&x.time&&x.time>later):null;
     let one=i>=0?t.steps[i]:t.steps.length?"All steps checked":t.cue||t.title;
     const plain=S.settings.plain;
     const end=new Date(f.end);
@@ -52,7 +47,8 @@ function showFocus(){
         <div class="actions">${s?btn("pause",icon(f.end?"pause":"play",16)+(f.end?"Pause":"Continue"),"soft","","",'id="pauseTimer"'):""}${btn("extend","+5 min","soft")}</div>
         </div><div class="focusCue">${sub(t.steps.length?checked+" of "+t.steps.length+" steps":"Starting cue")}
         ${title(one,3)}${i>=0?btn("focusStep",icon("check",17)+"Step done","soft wide",t.key+"|"+i):""}</div>
-        ${btn("toggle",icon("check",20)+"Finish routine","primary wide",t.key)}
+        ${btn("finishSession","Finish session","primary wide",t.key)}
+        ${btn("holdTask","Pause & set aside","soft wide",t.key)}
         ${t.mini?btn("tiny","Count the small version","text wide",t.key)+sub(esc(t.mini)):""}
         ${next?`<p class="inset">Later · ${clock(next.time)} · ${esc(next.title)}</p>`:""}
         ${btn("park",icon("journal",17)+"Save a thought for later","text wide")}
@@ -130,7 +126,8 @@ document.addEventListener("input",markEdited);
 document.addEventListener("change",markEdited);
 function dispatch(act,v,confirmed=false){
     if(deferred)return resolveDraft(act==="discard");
-    const exits=["close","outside","guide","guideBack","templates","archive","pauseTask","samples","pattern","clearJournal","journal","import","bring","planFile","imports"];
+    if(act.startsWith("jr"))return JourneyUI.act(act.slice(2),v,confirmed);
+    const exits=["close","outside","guide","guideBack","pace","templates","archive","pauseTask","samples","pattern","clearJournal","journal","import","bring","planFile","imports"];
     if(!confirmed&&exits.includes(act)&&!(act==="outside"&&modal==="guide")&&protectDraft(()=>dispatch(act,v,true),act==="guideBack"&&wizard?.stage===3))return;
     switch(act){
         case "outside":case "close":
@@ -182,7 +179,11 @@ function dispatch(act,v,confirmed=false){
             return;
         }
         case "view":return showDayOptions();
-        case "showall":S.settings.single=false;return commit();
+        case "pace":return choosePace();
+        case "showall":
+            if(pace()==="rest")S.pace.mode="light";
+            else if(pace()==="focus")S.pace.mode="normal";
+            S.settings.single=false;return commit();
         case "samples":return modalView("samples","Starter routines",`<p>Try these examples, edit them in Plan, or start fresh. Saving your edits makes a routine your own.</p>${btn("keep","Keep this plan","primary wide")}${btn("library","Edit routines","soft wide")}${btn("removeAsk","Clear unedited examples","text wide")}`);
         case "library":go("plan");mode="routines";return render();
         case "removeAsk":return ask("Clear starter routines?","This removes the unedited examples and their check-ins. It keeps your own routines, areas and notes.","remove","","Clear");
@@ -194,7 +195,12 @@ function dispatch(act,v,confirmed=false){
         case "archive":return setSchedule(v,"archived");
         case "pauseTask":return setSchedule(v,"paused");
         case "detail":return detail(v);
-        case "toggle":return logAction(v,"toggle");
+        case "toggle":return S.focus?.key===v?finishReview():logAction(v,"toggle");
+        case "finishSession":return finishReview();
+        case "completeSession":return logAction(v,"done");
+        case "holdTask":return holdTask(v);
+        case "releaseHold":delete S.logs[v].held;closeView();return commit("Task is open again");
+        case "continueSession":if(S.focus&&!S.focus.end)S.focus.end=Date.now()+S.focus.left;commit();return showFocus();
         case "tiny":return logAction(v,"mini");
         case "skip":return logAction(v,"skip");
         case "reschedule":return move(v);
@@ -208,7 +214,7 @@ function dispatch(act,v,confirmed=false){
         }
         case "extend":{
             let f=S.focus;f.duration+=300000;
-            if(f.end)f.end=Math.max(f.end,Date.now())+300000;else f.left+=300000;
+            if(f.end||!f.left)f.end=Math.max(f.end,Date.now())+300000;else f.left+=300000;
             commit();return showFocus();
         }
         case "stop":S.focus=null;closeView();return commit("Timer stopped");
@@ -263,6 +269,7 @@ window.kotsuBack=function(confirmed=false){
     if(modal==="reviewPlan")importPlan(true);
     else if(modal==="bring")leavePlan();
     else if(modal==="guide")guideBack();
+    else if(modal==="journey")JourneyUI.back();
     else if(modal==="parking")showFocus();
     else if(modal)closeView();
     else if(tab==="areas"&&areaId)go("areas");

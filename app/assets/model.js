@@ -1,4 +1,5 @@
 "use strict";
+const journeyModel=typeof module!=="undefined"?require("./journey-model"):Journey;
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join("-");
 const today=()=>iso(new Date());
@@ -66,7 +67,7 @@ function schedule(s,d,area=""){
     for(let now of s.tasks){
         let t=d<today()?(s.versions[now.id]?.find(v=>d<v.before)?.task||now):now;
         const key=t.id+"@"+d,l=s.logs[key]||{};
-        if(!occurs(t,d)&&!finished(l)&&s.focus?.key!==key)continue;
+        if(!occurs(t,d)&&!finished(l)&&!l.held&&s.focus?.key!==key)continue;
         const a=l.area||t.area;
         if(area&&area!==a)continue;
         items.push({...t,key,date:d,area:a,title:l.title||t.title,time:l.time??t.time,log:l});
@@ -74,7 +75,7 @@ function schedule(s,d,area=""){
     return items.sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
 }
 function choose(items,active,d,now=new Date()){
-    const open=items.filter(i=>!closed(i.log)),minutes=now.getHours()*60+now.getMinutes();
+    const open=items.filter(i=>!closed(i.log)&&!i.log.held),minutes=now.getHours()*60+now.getMinutes();
     const current=open.find(i=>active?.key===i.key);
     if(current||d!==today())return current||open[0];
     // Prefer ongoing appointments, then the next planned start. Old items stay available below.
@@ -102,7 +103,8 @@ function validBackup(s){
     const num=(x,n)=>Number.isInteger(x)&&x>=0&&x<=n;
     const obj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
     try{
-        if(s.version!==1||!Array.isArray(s.areas)||!s.areas.length||!Array.isArray(s.tasks)||!obj(s.logs)||!obj(s.journal)||!obj(s.versions))return false;
+        if(s.pace!==undefined&&(!obj(s.pace)||!day(s.pace.date)||!["rest","light","normal","focus"].includes(s.pace.mode)))return false;
+        if(!journeyModel.valid(s.journey)||s.version!==1||!Array.isArray(s.areas)||!s.areas.length||!Array.isArray(s.tasks)||!obj(s.logs)||!obj(s.journal)||!obj(s.versions))return false;
         const areas=new Set(s.areas.map(a=>a.id)),tasks=new Set(s.tasks.map(t=>t.id));
         const key=k=>tasks.has(k.slice(0,-11))&&k.at(-11)==="@"&&day(k.slice(-10));
         const flags=(x,names)=>names.every(k=>x[k]===undefined||typeof x[k]==="boolean");
@@ -111,10 +113,12 @@ function validBackup(s){
             &&Array.isArray(t.days)&&(t.repeat!=="weekly"||t.days.length>0)&&t.days.every(x=>num(x,6))&&num(t.every,365)&&t.every>=1&&num(t.lead,60);
         return flags(s,["newInstall","guided"])&&(!s.coach||id(s.coach))&&areas.size===s.areas.length&&tasks.size===s.tasks.length&&s.areas.every(a=>id(a.id)&&(a.importBatch===undefined||id(a.importBatch))&&str(a.name)&&str(a.why)&&icons.includes(a.icon)&&num(a.goal,999))
             &&s.tasks.every(ok)&&Object.entries(s.versions).every(([k,v])=>tasks.has(k)&&Array.isArray(v)&&v.every(o=>day(o.before)&&o.task.id===k&&ok(o.task)))
-            &&Object.entries(s.logs).every(([k,l])=>key(k)&&obj(l)&&(l.title===undefined||str(l.title))&&(l.area===undefined||areas.has(l.area))&&(!finished(l)||str(l.title)&&areas.has(l.area))&&(l.time===undefined||l.time===""||time(l.time))&&(l.status===undefined||["open","skip","done","mini"].includes(l.status))&&(l.when===undefined||Number.isFinite(l.when))&&(l.steps===undefined||Array.isArray(l.steps)&&l.steps.every(x=>num(x,29))))
+            &&Object.entries(s.logs).every(([k,l])=>key(k)&&obj(l)
+                &&(l.held===undefined||obj(l.held)&&num(l.held.duration,Number.MAX_SAFE_INTEGER)&&l.held.duration>0&&num(l.held.left,l.held.duration)&&!closed(l)&&s.focus?.key!==k)
+                &&(l.title===undefined||str(l.title))&&(l.area===undefined||areas.has(l.area))&&(!finished(l)||str(l.title)&&areas.has(l.area))&&(l.time===undefined||l.time===""||time(l.time))&&(l.status===undefined||["open","skip","done","mini"].includes(l.status))&&(l.when===undefined||Number.isFinite(l.when))&&(l.steps===undefined||Array.isArray(l.steps)&&l.steps.every(x=>num(x,29))))
             &&Object.entries(s.journal).every(([d,j])=>day(d)&&obj(j)&&str(j.text,2000)&&["","low","steady","high"].includes(j.energy))
             &&(s.focus==null||obj(s.focus)&&key(s.focus.key)&&num(s.focus.duration,Number.MAX_SAFE_INTEGER)&&s.focus.duration>0&&num(s.focus.end,Number.MAX_SAFE_INTEGER)&&num(s.focus.left,Number.MAX_SAFE_INTEGER))
-            &&obj(s.settings)&&flags(s.settings,["card","daily"])&&(s.settings.dailyAt===undefined||time(s.settings.dailyAt))
+            &&obj(s.settings)&&flags(s.settings,["card","daily","hideJourney"])&&(s.settings.dailyAt===undefined||time(s.settings.dailyAt))
             &&Object.keys(initial(true).settings).every(k=>k==="hideTimer"&&s.settings[k]===undefined?true:["from","to"].includes(k)?time(s.settings[k]):typeof s.settings[k]==="boolean");
     }catch{return false;}
 }

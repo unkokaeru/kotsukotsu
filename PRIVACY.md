@@ -14,7 +14,11 @@ If you opt in, Android handles notifications and alarms on your device. kotsukot
 
 ## Plans from other apps
 
-Import a plan reads the file or text you choose. Only selected routines and the areas they need are added. Copy prompt puts instructions, examples and the local date on your clipboard. It leaves out your routines and history. Anything you share with a chat service follows that service’s privacy policy.
+Import reads the text or file you choose. You decide which paths, routines and proposed achievements to save. Prompts copy instructions and examples. The routine prompt also includes the date. Anything you send to a chat service follows its privacy policy.
+
+## Journey and sharing
+
+Your profile, roles, support, practice links, evidence and chapter notes are saved locally and included in full backups. Life story uses rules on this device. A copied chapter includes your added words. A portfolio note contains evidence. Shared paths omit evidence, dates and private context. Check free text for identifying details before using the clipboard.
 
 ## Copies you make
 

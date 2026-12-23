@@ -71,7 +71,9 @@ final class PlanCard {
         JSONObject logs=state.getJSONObject("logs"),focus=state.optJSONObject("focus");
         String active=focus==null?"":focus.optString("key");
         JSONObject journal=state.getJSONObject("journal").optJSONObject(today.toString());
-        boolean light=journal!=null&&"low".equals(journal.optString("energy"));
+        JSONObject pace=state.optJSONObject("pace");
+        String mode=pace!=null&&today.toString().equals(pace.optString("date"))?pace.optString("mode"):"auto";
+        boolean light="rest".equals(mode)||"light".equals(mode)||("auto".equals(mode)&&journal!=null&&"low".equals(journal.optString("energy")));
         int done=0,left=0,bestRank=Integer.MAX_VALUE;
         JSONObject best=null,entry=null;
         String key="",time="";
@@ -82,7 +84,7 @@ final class PlanCard {
             if(l==null)l=new JSONObject();
             String status=l.optString("status","open");
             if("done".equals(status)||"mini".equals(status)){done++;continue;}
-            if(!"open".equals(status)||!Reminders.occurs(t,today))continue;
+            if(l.has("held")||!"open".equals(status)||!Reminders.occurs(t,today))continue;
             left++;
             String at=l.optString("time",t.optString("time"));
             // Mirror the stable ordering in model.js choose(). Each band is wider than a day.
@@ -102,7 +104,7 @@ final class PlanCard {
         }
         if(best==null){nm.cancel(TAG,2);nm.cancel(TAG,3);return;}
         boolean inFocus=key.equals(active);
-        String title=best.getString("title"),step=firstStep(best,entry,light&&!inFocus);
+        String title=best.getString("title"),step=firstStep(best,entry,light&&!inFocus&&!"fixed".equals(best.optString("planSource")));
         String stamp=time.isEmpty()?"Anytime":LocalTime.parse(time).format(DateTimeFormatter.ofPattern(cfg.optBoolean("clock24")?"HH:mm":"h:mm a",Locale.UK));
         if(card&&inFocus)q.wake(focus.optLong("end"));
         if(card&&!hidden(q.data)){

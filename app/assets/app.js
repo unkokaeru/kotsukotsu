@@ -124,18 +124,20 @@ function todayPage(){
     </header>`;
     let items=schedule(S,day), count=items.filter(i=>finished(i.log)).length, total=items.filter(i=>i.log.status!=="skip").length;
     let chosen=now?choose(items,S.focus,day):null;
-    let rest=items.filter(i=>i!==chosen&&!closed(i.log)),done=items.filter(i=>closed(i.log));
-    let low=S.journal[day]?.energy==="low";
+    let rest=items.filter(i=>i!==chosen&&!closed(i.log)&&(!now||!i.log.held)),done=items.filter(i=>closed(i.log));
+    let low=now&&lightToday(chosen);
     const labelRight=`<div class="row">${total?`<b class="counter">${count} / ${total} done</b>`:""}${ib("view","sliders","Day options")}</div>`;
     let starter=S.tasks.length&&S.tasks.every(t=>t.sample);
     const dayHeading=starter?btn("samples",title("Starter plan")+icon("down",17),"starter","","Manage starter plan"):title("Day plan");
     let html=line(dayHeading,labelRight,"dayhead")+(total?bar(count,total):"");
     if(!now)html+=btn("date",icon("left",15)+"Back to today","text",today());
-    if(low)html+=btn("journal",icon("leaf",16)+"Light day · small steps first","text",day);
+    if(now&&pace()!=="auto")html+=btn("pace",dayPaces[pace()][0]+" · Change pace","text");
+    else if(low)html+=btn("pace","Light day · small steps first","text");
     if(!items.length)html+=empty(now?"Nothing planned for today.":"Nothing planned for this day.",btn("add","Add to this day","primary"),"sun");
     if(chosen)html+=nextCard(chosen,low);
-    if(now&&!chosen&&items.length)html+=empty(count?"That’s the last one for today.":"No more routines today.",btn("journal","Reflect on today","soft",day),"cat");
-    if(p.single&&now&&chosen)html+=btn("showall",icon("steps",18)+"Show the whole day","soft wide");
+    if(now)html+=heldList();
+    if(now&&!chosen&&items.length&&!items.some(t=>t.log.held))html+=empty(count?"That’s the last one for today.":"No more routines today.",btn("journal","Reflect on today","soft",day),"cat");
+    if(oneAtATime()&&now&&chosen)html+=(pace()==="rest"?fixedToday(items,chosen):"")+btn("showall",icon("steps",18)+"Show the whole day","soft wide");
     else {
         if(rest.length)html+=`<div class="list">${rest.map(t=>itemRow(t)).join("")}</div>`;
         if(done.length)html+=`<h3 class="section">Checked in</h3><div class="list">${done.map(t=>itemRow(t)).join("")}</div>`;
@@ -160,7 +162,7 @@ function nextCard(t,low){
 function itemRow(t){
     let a=area(t.area),skip=t.log.status==="skip",done=finished(t.log);
     let info=skip?"Skipped":t.log.status==="mini"?"Small step":clock(t.time)+" · "+t.minutes+" min";
-    return `<div class="item ${done||skip?"done":""}">${btn("detail",badge(a.icon)+`<div class="grow"><b>${esc(t.title)}</b>${sub(info+(t.remind?icon("bell",14):""))}</div>`,"itemMain",t.key)}
+    return `<div class="item ${done||skip?"done":""}">${btn("detail",badge(a.icon)+`<div class="grow"><b>${esc(t.title)}</b>${sub(esc(t.date===today()&&pace()==="light"&&lightToday(t)&&!done&&!skip&&t.mini?info+" · "+t.mini:info)+(t.remind?icon("bell",14):""))}</div>`,"itemMain",t.key)}
     ${t.date>today()?ib("detail","right","View "+t.title,t.key):btn("toggle",`<span>${done?icon("check",17):skip?icon("repeat",16):""}</span>`,"tick",t.key,(done||skip?"Reopen ":"Mark done ")+t.title,`aria-pressed="${done}"`)}</div>`;
 }
 function taskRow(t){
@@ -253,7 +255,7 @@ function progressPage(){
     let values=dates.map(d=>r.entries.filter(([k])=>k.endsWith(d)).length),max=Math.max(1,...values);
     let notes=dates.filter(d=>S.journal[d]).reverse();
     let chapter=S.settings.story?btn("story",sprite("cat",42)+`<div class="grow"><small>Sumi’s trail · ${all} all-time</small><h3>${current[1]}</h3>${sub(next?`${next[0]-all} more until the next page`:"All pages found")}</div>`+icon("right",18),"panel story"):"";
-    return `<div class="content">${heading("Progress","Totals include small steps.")}${chapter}
+    return `<div class="content">${heading("Progress","Totals include small steps.")}${S.settings.hideJourney?"":JourneyUI.entry()}${chapter}
     <div class="segment">${[7,28].map(n=>btn("span","Last "+n+" days",n===span?"on":"",n,"",`aria-pressed="${n===span}"`)).join("")}</div>
     ${stats(r,fmt(start)+" – "+fmt(today()))}
     ${comparison(r.done,results(S,add(start,-span),add(start,-1)).done,"Previous "+span+" days")}

@@ -131,8 +131,9 @@ function exportDate(){
 }
 function settings(){
     let p=S.settings;
-    let body=`${btn("guide",icon("steps",20)+"Guided setup & tour","soft wide")}${btn("bring",icon("plus",18)+"Import a plan","outline wide")}${sub("Choose a file, paste a plan or copy a prompt for a chat app.")}<h3 class="section">Comfort</h3>${check("single","One thing at a time",p.single,"Hide the rest of today’s list while you focus.")}
+    let body=`${btn("guide",icon("steps",20)+"Guided setup & tour","soft wide")}${btn("bring",icon("plus",18)+"Import a plan","outline wide")}${sub("Choose a routine or journey file, paste a plan or copy a prompt.")}<h3 class="section">Comfort</h3>${check("single","One thing at a time",p.single,"Hide the rest of today’s list while you focus.")}
     ${check("plain","Simpler visuals",p.plain,"Remove scenery and simplify icons.")}
+    ${check("hideJourney","Hide Journey","Keep the Progress page focused on check-ins. Your paths and chapters stay saved.")}
     ${check("story","Sumi’s trail",p.story,"Read another page as you finish routines.")}
     ${check("large","Larger text",p.large)}
     ${check("dark","Dark theme",p.dark)}
@@ -145,7 +146,7 @@ function settings(){
     ${check("quiet","Quiet hours",p.quiet,"Suppress alerts during this time.")}
     <div class="pair">${field("From","from",p.from,"time","required")}${field("To","to",p.to,"time","required")}</div><div id="mutedList" role="status"></div>`;
     modalView("settings","Settings",form("settingsForm",body,"Save settings")+`<h3 class="section">Your data</h3>
-    ${sub("Saved on this device. Backups include routines, notes and history in plain text. Keep them private.")}
+    ${sub("Saved on this device. Backups include routines, journeys, evidence and notes in plain text. Keep them private.")}
     ${native?`<p id="lastExport" class="sub">${exportDate()}</p>`:""}
     <div class="actions">${btn("export","Export","soft")}${btn("import","Restore","soft")}</div>
     ${S.tasks.some(t=>t.importBatch)?btn("imports","Manage previous imports","soft wide"):""}
@@ -166,21 +167,23 @@ function promptAlerts(){
 }
 function showDayOptions(){
     let p=S.settings;
-    modalView("dayOptions","Day options",form("viewForm",check("single","One thing at a time",p.single,"Show just the next routine on Today.")+check("plain","Simpler visuals",p.plain,"Hide scenery and simplify icons."))+(day<=today()?btn("journal","Add a reflection","text wide",day):""));
+    modalView("dayOptions","Day options",(day===today()?btn("pace","Shape today · "+dayPaces[pace()][0],"outline wide"):"")+form("viewForm",check("single","One thing at a time",p.single,"Show just the next routine on Today.")+check("plain","Simpler visuals",p.plain,"Hide scenery and simplify icons."))+(day<=today()?btn("journal","Add a reflection","text wide",day):""));
 }
 function detail(k){
     const t=get(k);if(!t)return notice("This routine has changed");
     const a=area(t.area),past=t.date<today(),future=t.date>today(),done=finished(t.log),skip=t.log.status==="skip",active=S.focus?.key===k;
-    const light=S.journal[t.date]?.energy==="low";
+    const light=t.date===today()&&lightToday(t);
     const muted=quietNote(t);
     let body=`<div class="feature">${badge(a.icon)}<div class="grow"><b>${esc(a.name)}</b>${sub(fmt(t.date)+" · "+clock(t.time)+" · "+t.minutes+" min")}</div></div>
         <div class="tags">${tag(freq(t),"repeat")}${t.remind?tag(!t.time?"No time set":!S.settings.alerts||!native?.allowed()?"Alerts off":inQuiet(S.settings,t.time)?"Muted":"Reminder on","bell"):""}</div>${muted?sub(muted):""}
         ${t.cue?`<p class="inset">${esc(t.cue)}</p>`:""}`;
     if(done||skip)body+=`<h3>${skip?"Skipped":t.log.status==="mini"?"Small version done":"Completed"}</h3>`+btn("toggle","Reopen","soft wide",k);
     else{
-        if(!past&&!future||active)body+=btn(active?"resume":"start",icon("play",17)+(active?"Return to focus":"Start focus"),"primary wide",k);
+        if(t.log.held)body+=btn("start","Resume paused task","primary wide",k)+btn("releaseHold","Leave open without timer","text wide",k);
+        else if(!past&&!future||active)body+=btn(active?"resume":"start",icon("play",17)+(active?"Return to focus":"Start focus"),"primary wide",k);
+        if(!past&&!future&&!t.log.held)body+=btn("holdTask",active?"Pause & set aside":"Set aside for later","soft wide",k);
         if(!future)body+=btn("toggle",icon("check",19)+"Mark done","outline wide",k);
-        if(!future&&!past&&!active&&t.minutes>2)body+=btn("short","Try just 2 minutes","text wide",k);
+        if(!future&&!past&&!active&&!t.log.held&&t.minutes>2)body+=btn("short","Try just 2 minutes","text wide",k);
         if(!future&&t.mini)body+=btn("tiny",`<div class="grow"><b>${light?"Light day":"Small version"}</b>${sub(esc(t.mini))}</div>`+icon("check"),"smallAction",k,"Count small version "+t.mini);
         body+=checklist(t,false);
         body+=`<div class="actions">${!past?btn("reschedule",icon("clock",17)+"Move","soft",k):""}${btn("skip",icon("skip",16)+"Skip once","soft",k)}</div>`;
@@ -208,6 +211,8 @@ function showStory(){
 }
 function saveForm(e){
     if(e.target.id==="planTextForm")return;
+    if(e.target.id==="paceForm"){e.preventDefault();return savePace(e.target)}
+    if(e.target.id==="journeyForm"){e.preventDefault();return JourneyUI.save(e.target)}
     e.preventDefault();
     let data=new FormData(e.target),v=Object.fromEntries(data);
     switch(e.target.id){
@@ -249,7 +254,8 @@ function saveForm(e){
                 let moved={...src,id:uid(),repeat:"once",time:v.time,start:v.date,until:"",remind:!!v.time&&src.remind,sample:false};
                 S.tasks.push(moved);
                 S.logs[moved.id+"@"+v.date]={steps:t.log.steps||[]};
-                S.logs[t.key]={...t.log,status:"skip"};
+                if(t.log.held&&v.date<=today())S.logs[moved.id+"@"+v.date].held=t.log.held;
+                S.logs[t.key]={...t.log,status:"skip"};delete S.logs[t.key].held;
                 if(S.focus?.key===t.key)S.focus=null;
                 day=v.date;
             }

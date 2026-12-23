@@ -4,8 +4,8 @@ const planCount=(n,word="routine")=>n+" "+word+(n===1?"":"s");
 function importPlan(back=false){
     if(!back)planDraft={origin:modal,raw:"",plan:null};
     modalView("bring","Import a plan",`<div class="bringIntro">
-        ${title("Add routines to your plan")}
-        <p>Choose a file or paste a plan. You’ll review it before adding anything.</p>
+        ${title("Routines or a journey")}
+        <p>Choose a file or paste a plan, skill tree or title collection. Review it before adding anything.</p>
         ${btn("planFile",icon("plus",18)+"Choose JSON file","primary wide")}
         <form id="planTextForm" autocomplete="off">
         <label class="field">Or paste here<textarea id="planRaw" name="raw" spellcheck="false" autocapitalize="off" maxlength="262144" rows="3" placeholder="Paste your chat reply or JSON here">${esc(planDraft.raw)}</textarea></label>
@@ -24,6 +24,7 @@ function leavePlan(){
     planDraft=null;
     if(origin==="guide")return guide();
     if(origin==="settings")return settings();
+    if(origin==="journey")return JourneyUI.act("Paths");
     closeView();
 }
 document.addEventListener("toggle",e=>{
@@ -72,11 +73,13 @@ async function readPlan(input){
     if(!planDraft||modal!=="bring"||deferred)return;
     const current=planDraft;
     let raw=input;
-    if(typeof input==="string"&&input.length<=262144&&input.trim().startsWith("K1.")){
+    if(typeof input==="string"&&input.length<=262144&&/^[KJ]1\./.test(input.trim())){
         try{raw=await unpackPlanCode(input.trim())}
         catch{if(planDraft===current&&modal==="bring")formError("That code looks incomplete. Copy the whole code or choose the JSON file.");return}
     }
     if(current!==planDraft||modal!=="bring"||deferred)return;
+    try{if(JourneyUI.load(raw,current))return}
+    catch(e){return formError(e.message)}
     if(current.plan&&current.raw===raw&&current.existing===savedText&&current.day===today())return reviewPlan();
     try{current.plan=PlanIO.parse(raw)}
     catch(e){return formError(e.message)}

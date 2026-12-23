@@ -1,0 +1,60 @@
+.jEntry{background:var(--card);border-color:var(--border);margin-bottom:12px}
+.jEntry h3,.jHero h2,.jQuest b,.jPath b,.jRow b,.journey .inner,.heldRow{overflow-wrap:anywhere}
+.journey .inner{padding-top:10px}
+.journey .jBack{max-width:100%;min-height:44px;text-align:left;justify-content:flex-start;color:var(--green);padding-left:0}
+.jTabs button{min-width:0;min-height:46px;overflow-wrap:anywhere}
+.jHero,.jPaper,.jBox{padding:18px}
+.jHero{position:relative;isolation:isolate;background:var(--mint);overflow:hidden;border:1px solid var(--border)}
+.jHero:not(.flat):before{content:"";position:absolute;inset:0 0 auto;height:84px;background:url(valley.png) center 52%/cover;z-index:-1;mask-image:linear-gradient(black 30%,transparent)}
+.jHero .line{min-height:66px;align-items:flex-start}
+.jAvatar{display:grid;place-items:center;border:2px solid var(--border);border-radius:20px;background:var(--card);height:60px;width:60px}
+.plain .jAvatar{display:none}
+.jHero .soft{background:var(--card)}
+.jHero h2,.jBox h2,.jPaper h2{margin:6px 0;line-height:1.2}
+.jEquipped{display:flex;gap:6px;align-items:center;color:var(--green);font-size:.96em;margin:7px 0}
+.jPath,.jRow,.jQuest,.heldRow{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;width:100%}
+.jPath{margin:10px 0}
+.jPath small{flex:none}
+.jPath .bar,.jRow .bar,.jBox .bar{margin:10px 0 6px}
+.jGroup{overflow:hidden}
+.jRow+.jRow,.heldRow+.heldRow{border-top:1px solid var(--line)}
+.jRow .sub{font-weight:600}
+.jTree{margin:18px 0}
+.jMap{position:relative;background:var(--mint);border:1px solid var(--border)}
+.jMap svg{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:var(--green);stroke-width:2}
+.jPin{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:2px solid var(--green);color:var(--green);width:44px;height:44px;border-radius:50%}
+.jPin.achieved{background:var(--green);color:var(--on);border-radius:14px}
+.jQuest{position:relative;padding:10px 0;gap:10px}
+.jQuest .grow{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:14px}
+.jQuest.won .grow{background:var(--mint);border-color:var(--border)}
+.jQuest.branch .grow{margin-left:9px}
+.jNode{background:var(--card);border:2px solid var(--green);color:var(--green);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none;z-index:1}
+.jQuest.won .jNode{background:var(--green);color:var(--on)}
+.jQuest:before,.jQuest:after{content:"";position:absolute;left:16px;top:0;height:100%;width:2px;background:var(--border)}
+.jQuest:first-child:before{top:50%;height:50%}
+.jQuest:last-child:before{height:50%}
+.jQuest:only-child:before{display:none}
+.jQuest:after{top:50%;height:2px;width:28px}
+.jQuest.branch:after{width:37px}
+.jBranch{color:var(--green);display:flex;gap:4px;align-items:center;margin-bottom:4px}
+.jPaper{border-top:5px solid var(--green);margin:14px 0}
+.jPaper p,.jBox p{line-height:1.6;white-space:pre-line}
+.jPeriods{display:grid;grid-template-columns:2fr 3fr;gap:10px}
+.jPick{display:flex;gap:14px;align-items:center;font-weight:800;min-height:48px}
+.jPick input{width:23px;height:23px;accent-color:var(--green);flex:none}
+.heldRow{padding:4px 12px 4px 0;gap:4px}
+.heldRow .itemMain{flex:1;min-width:0}
+.heldRow>.soft{flex:none}
+.held .section{margin-top:18px}
+.paceChoice{display:flex;gap:12px;align-items:center;padding:13px 6px;border-bottom:1px solid var(--line);font-weight:800}
+.paceChoice input{flex:none;width:22px;height:22px;accent-color:var(--green)}
+.jPick+.jPick{margin-top:12px}
+.jPick .sub{padding:4px 0}
+.outcome .feature{display:flex;margin:8px 0 16px}
+.journey .section,.journey .line{flex-wrap:wrap}
+.journey textarea{resize:vertical}
+.journey .error,#jError{white-space:pre-line}
+.journey .jGroup button{border-radius:0}
+.journey .wide{white-space:normal}
+.large .jTabs button{font-size:.82em}
+@media(max-width:360px){.jQuest{gap:6px}.jQuest.branch .grow{margin-left:3px}.jQuest .grow,.jRow,.jPath,.jBox{padding:12px}.jQuest:after{max-width:22px}.jHero{padding:13px}.jPeriods{grid-template-columns:1fr}.jPeriods .field{margin-top:4px}}

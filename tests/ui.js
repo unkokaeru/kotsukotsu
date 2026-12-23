@@ -54,7 +54,7 @@ const {launch}=require("./browser");
   assert.ok((await p.locator(".focusCue").innerText()).includes("Check milk"));
   await act("park");await field("text").fill("Reorder supplies");await save();
   assert.equal(await value("S.journal[today()].text"),"Reorder supplies");
-  await act("toggle");await act("undo");
+  await act("finishSession");await act("completeSession");await act("undo");
   await act("resume");await act("stop");
   await act("detail");await act("pattern");await fit();await act("close");
   await act("detail");await act("reschedule");await act("later","30");
