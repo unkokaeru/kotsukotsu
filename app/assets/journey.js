@@ -13,18 +13,18 @@ const JourneyView = (() => {
     Journey.earned(journeyFacts).find((milestone) => milestone.id === currentJourney().equipped)?.title;
   const label = (adventureLabel, plain) => (currentJourney().plain ? plain : adventureLabel);
   const count = (quantity, word) => quantity + " " + word + (quantity === 1 ? "" : "s");
-  const journeyButton = (actionType, buttonText, buttonStyle = "soft wide", localValue = "") =>
-    actionButton("jr" + actionType, buttonText, buttonStyle, localValue);
+  const journeyButton = (actionType, buttonText, buttonStyle = "soft wide", buttonValue = "") =>
+    actionButton("journey:" + actionType, buttonText, buttonStyle, buttonValue);
   const row = (actionType, identifier, head, info, imageName = "star") =>
     journeyButton(
       actionType,
       sprite(imageName, 26) +
         `<div class="grow"><b>${escapeMarkup(head)}</b>${supportingText(escapeMarkup(info))}</div>` +
         icon("right", 16),
-      "jRow",
+      "journeyRow",
       identifier,
     );
-  const group = (localItem) => `<div class="panel jGroup">${localItem}</div>`;
+  const group = (content) => `<div class="panel journeyGroup">${content}</div>`;
   const note = (headingText, identifier, inputText = "", limit = 320, rows = 3) =>
     `<label class="field">${escapeMarkup(headingText)}<textarea name="${identifier}" rows="${rows}" maxlength="${limit}">${escapeMarkup(inputText)}</textarea></label>`;
   const input = (headingText, identifier, value = "", maximumLength = 80, required = false) =>
@@ -67,8 +67,8 @@ const JourneyView = (() => {
   function display(name, body, up = null) {
     previous = up;
     const markup = up
-      ? journeyButton("Back", icon("left", 16) + escapeMarkup(up[2] || "Back"), "text jBack")
-      : `<div class="segment jTabs">${tabs.map((headingText, index) => journeyButton(["Paths", "Titles", "Book"][index], index === 1 ? label(headingText, "Records") : headingText, view === ["Paths", "Titles", "Book"][index] ? "on" : "")).join("")}</div>`;
+      ? journeyButton("Back", icon("left", 16) + escapeMarkup(up[2] || "Back"), "text journeyBack")
+      : `<div class="segment journeyTabs">${tabs.map((headingText, index) => journeyButton(["Paths", "Titles", "Book"][index], index === 1 ? label(headingText, "Records") : headingText, view === ["Paths", "Titles", "Book"][index] ? "on" : "")).join("")}</div>`;
     modalView("journey", name, markup + body, "setup journey");
   }
   function entry() {
@@ -81,7 +81,7 @@ const JourneyView = (() => {
       sprite(data.avatar, 36) +
         `<div class="grow"><h3>${escapeMarkup(name)}</h3>${supportingText(escapeMarkup(!data.plain && equippedTitle ? equippedTitle : data.paths.length ? count(data.paths.length, "path") + " · " + count(journeyFacts.wins.length, "milestone") + " · Life story" : label("Skill trees, titles & your life story", "Paths, records & your life story")))}</div>` +
         icon("right", 17),
-      "panel story jEntry",
+      "panel story journeyEntry",
     );
   }
   const back = () => (previous ? show(...previous) : closeView());
@@ -95,52 +95,52 @@ const JourneyView = (() => {
             .filter(Boolean),
         ),
       ];
-    return `<section class="panel jHero${plannerState.settings.plain || data.plain ? " flat" : ""}">
-            ${line(`<div class="jAvatar">${sprite(data.avatar, 42)}</div>`, journeyButton("Profile", icon("edit", 16) + " Profile", "soft"))}
+    return `<section class="panel journeyHero${plannerState.settings.plain || data.plain ? " flat" : ""}">
+            ${line(`<div class="journeyAvatar">${sprite(data.avatar, 42)}</div>`, journeyButton("Profile", icon("edit", 16) + " Profile", "soft"))}
             <h2>${escapeMarkup(data.name || "Your journey")}</h2>
-            ${equippedTitle && !data.plain ? `<b class="jEquipped">${sprite("star", 18)} ${escapeMarkup(equippedTitle)}</b>` : ""}
+            ${equippedTitle && !data.plain ? `<b class="journeyEquipped">${sprite("star", 18)} ${escapeMarkup(equippedTitle)}</b>` : ""}
             ${roles.length ? supportingText(escapeMarkup(roles.join(" · "))) : supportingText("Choose a project or record a past achievement.")}
             ${data.gear || data.party ? `<details><summary>${label("Equipment & party", "Tools & support")}</summary>${supportingText(escapeMarkup([data.gear, data.party].filter(Boolean).join("\n")))}</details>` : ""}
         </section>`;
   }
   function meter(experiencePoints) {
     const rankDetails = Journey.rank(experiencePoints);
-    return `<div class="jMeter">${line(`<strong>${rankDetails.name}</strong>`, `<b>${experiencePoints.toLocaleString()} XP</b>`)}
+    return `<div class="journeyMeter">${line(`<strong>${rankDetails.name}</strong>`, `<b>${experiencePoints.toLocaleString()} XP</b>`)}
           ${rankDetails.end ? bar(experiencePoints - rankDetails.start, rankDetails.end - rankDetails.start) + supportingText(rankDetails.end - experiencePoints + " XP to " + rankDetails.next) : supportingText("Highest tier · practice continues")}</div>`;
   }
-  function experienceCard(localItem) {
-    const rankDetails = Journey.rank(localItem.total);
+  function experienceCard(experienceSummary) {
+    const rankDetails = Journey.rank(experienceSummary.total);
     return journeyButton(
-      "XP",
-      `<span class="jStone gem${rankDetails.index}" aria-hidden="true">${sprite("star", 23)}</span><div class="grow">${meter(localItem.total)}</div>${icon("right", 16)}`,
-      "jXP",
+      "Experience",
+      `<span class="journeyStone gem${rankDetails.index}" aria-hidden="true">${sprite("star", 23)}</span><div class="grow">${meter(experienceSummary.total)}</div>${icon("right", 16)}`,
+      "journeyExperience",
     );
   }
   function experience() {
     const journeyFacts = facts(),
-      localItem = Journey.experience(plannerState, journeyFacts, today());
-    const rows = (localEntries) =>
+      experienceSummary = Journey.experience(plannerState, journeyFacts, today());
+    const rows = (experienceRows) =>
       group(
-        localEntries
+        experienceRows
           .map(
             ([name, experiencePoints, imageName]) =>
-              `<div class="jRow">${sprite(imageName, 26)}<div class="grow"><b>${escapeMarkup(name)}</b>${meter(experiencePoints)}</div></div>`,
+              `<div class="journeyRow">${sprite(imageName, 26)}<div class="grow"><b>${escapeMarkup(name)}</b>${meter(experiencePoints)}</div></div>`,
           )
           .join(""),
       );
     display(
       "Practice history",
-      `<section class="panel jBox">${meter(localItem.total)}
-            <p>${count(journeyFacts.logs.length, "check-in")} · ${count(localItem.steps, "project step")}</p>
+      `<section class="panel journeyBox">${meter(experienceSummary.total)}
+            <p>${count(journeyFacts.logs.length, "check-in")} · ${count(experienceSummary.steps, "project step")}</p>
             ${supportingText("Your tier shows how much you’ve logged here. It says nothing about your ability. There’s no streak to lose.")}
             <details><summary>How XP works</summary>
             <p>Every full or small check-in earns 10 XP. A finished project step earns 10 XP if it has no smaller steps or linked routine. A linked routine counts through its check-ins. Titles and past awards carry no points.</p>
             <p>${Journey.tiers.map(([name, minimum]) => name + " " + minimum).join(" · ")} XP</p>
             <p>Skill and area totals are different views of your history. Linking one routine twice to the same skill counts it once. The overall total counts each check-in once across all skills. Edits and undo recalculate these totals.</p></details></section>
             <h3 class="section">Skills</h3>${supportingText("Name a skill on a routine or path. Matching names combine past practice. An unnamed path uses its own name.")}
-            ${localItem.skills.length ? rows(localItem.skills.map((plannerData) => [plannerData.name, plannerData.xp, "leaf"])) : ""}
+            ${experienceSummary.skills.length ? rows(experienceSummary.skills.map((skillProgress) => [skillProgress.name, skillProgress.experiencePoints, "leaf"])) : ""}
             <h3 class="section">Life areas</h3>${supportingText("Areas appear after the first check-in.")}
-            ${rows(plannerState.areas.filter((actionType) => localItem.areas.has(actionType.id)).map((actionType) => [actionType.name, localItem.areas.get(actionType.id), actionType.icon]))}`,
+            ${rows(plannerState.areas.filter((lifeArea) => experienceSummary.areas.has(lifeArea.id)).map((lifeArea) => [lifeArea.name, experienceSummary.areas.get(lifeArea.id), lifeArea.icon]))}`,
       ["Paths"],
     );
   }
@@ -167,8 +167,8 @@ const JourneyView = (() => {
           "Tree",
           `<div class="grow">${line(`<b>${escapeMarkup(journeyPath.name)}</b>`, `<small>${done} / ${journeyPath.nodes.length}</small>`)}
                 ${bar(done, journeyPath.nodes.length)}${supportingText(escapeMarkup(next ? "Next · " + next.name + targetDate(next) : journeyPath.nodes.length ? "All recorded" : "Add your first step"))}
-                ${!data.plain && (goal || experiencePoints.paths.get(journeyPath.id)) ? `<small class="jTrail">${escapeMarkup([goal?.title, experiencePoints.paths.get(journeyPath.id) ? experiencePoints.paths.get(journeyPath.id) + " XP" : ""].filter(Boolean).join(" · "))}</small>` : ""}</div>${icon("right", 18)}`,
-          "panel jPath",
+                ${!data.plain && (goal || experiencePoints.paths.get(journeyPath.id)) ? `<small class="journeyTrail">${escapeMarkup([goal?.title, experiencePoints.paths.get(journeyPath.id) ? experiencePoints.paths.get(journeyPath.id) + " XP" : ""].filter(Boolean).join(" · "))}</small>` : ""}</div>${icon("right", 18)}`,
+          "panel journeyPath",
           journeyPath.id,
         );
       })
@@ -193,10 +193,10 @@ const JourneyView = (() => {
         (data.plain && experiencePoints.areas.size
           ? group(
               plannerState.areas
-                .filter((actionType) => experiencePoints.areas.has(actionType.id))
+                .filter((lifeArea) => experiencePoints.areas.has(lifeArea.id))
                 .map(
-                  (actionType) =>
-                    `<div class="jRow">${escapeMarkup(actionType.name)} · ${count(journeyFacts.areas.get(actionType.id), "check-in")}</div>`,
+                  (lifeArea) =>
+                    `<div class="journeyRow">${escapeMarkup(lifeArea.name)} · ${count(journeyFacts.areas.get(lifeArea.id), "check-in")}</div>`,
                 )
                 .join(""),
             )
@@ -232,25 +232,25 @@ const JourneyView = (() => {
       .map((milestone, index) => {
         const parentIndex = milestone.within ?? milestone.after;
         if (parentIndex == null) return "";
-        const [localItem, verticalPosition] = positions[parentIndex],
-          [endWidth, endHeight] = positions[index],
-          midpoint = (endWidth + localItem) / 2;
-        return `<path vector-effect="non-scaling-stroke" d="M${localItem} ${verticalPosition} C${midpoint} ${verticalPosition} ${midpoint} ${endHeight} ${endWidth} ${endHeight}"/>`;
+        const [parentLeft, parentTop] = positions[parentIndex],
+          [childLeft, childTop] = positions[index],
+          midpoint = (childLeft + parentLeft) / 2;
+        return `<path vector-effect="non-scaling-stroke" d="M${parentLeft} ${parentTop} C${midpoint} ${parentTop} ${midpoint} ${childTop} ${childLeft} ${childTop}"/>`;
       })
       .join("");
     const pins = journeyPath.nodes
       .map((milestone, index) =>
         actionButton(
-          "jrQuest",
+          "journey:Quest",
           String(index + 1),
-          "jPin" + (milestone.when ? " achieved" : "") + (milestone.kind === "title" ? " goal" : ""),
+          "journeyPin" + (milestone.when ? " achieved" : "") + (milestone.kind === "title" ? " goal" : ""),
           milestone.id,
           index + 1 + ". " + milestone.name + (milestone.when ? ", recorded" : ""),
           `style="left:${positions[index][0]}%;top:${positions[index][1]}%"`,
         ),
       )
       .join("");
-    return `<div class="panel jMap" style="height:${maximum * 54 + 12}px"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${edges}</svg>${pins}</div>`;
+    return `<div class="panel journeyMap" style="height:${maximum * 54 + 12}px"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${edges}</svg>${pins}</div>`;
   }
   const legacy = (milestone) => !milestone.kind || milestone.kind === "legacy";
   function nodesView(journeyPath, rows, journeyFacts) {
@@ -274,8 +274,8 @@ const JourneyView = (() => {
                   : "Ready to work on";
         return journeyButton(
           "Quest",
-          `<span class="jNode">${milestone.when ? icon("check", 18) : index + 1}</span><div class="grow">${!currentJourney().plain && milestone.kind === "title" ? `<small class="jTrail">${sprite("star", 16)} ${escapeMarkup(milestone.title)}</small>` : ""}<b>${escapeMarkup(milestone.name)}</b>${total ? bar(done, total) : ""}${supportingText(escapeMarkup(info + targetDate(milestone)))}</div>${icon("right", 15)}`,
-          "jQuest" + (milestone.when ? " won" : ""),
+          `<span class="journeyNode">${milestone.when ? icon("check", 18) : index + 1}</span><div class="grow">${!currentJourney().plain && milestone.kind === "title" ? `<small class="journeyTrail">${sprite("star", 16)} ${escapeMarkup(milestone.title)}</small>` : ""}<b>${escapeMarkup(milestone.name)}</b>${total ? bar(done, total) : ""}${supportingText(escapeMarkup(info + targetDate(milestone)))}</div>${icon("right", 15)}`,
+          "journeyQuest" + (milestone.when ? " won" : ""),
           milestone.id,
         );
       })
@@ -296,16 +296,16 @@ const JourneyView = (() => {
             ${supportingText(escapeMarkup([journeyPath.role, journeyPath.skill].filter(Boolean).join(" · ")))}
             ${next && next.depth ? row("Quest", next.milestone.id, next.milestone.name, "Next step · " + journeyPath.nodes[next.milestone.within].name + targetDate(next.milestone), "leaf") : ""}
             ${branchMap(journeyPath)}
-            ${journeyPath.nodes.length > 4 ? '<label class="field">Find a step<input type="search" id="jFind" placeholder="Search all branches"></label>' : ""}
-            <div id="jResults" class="jTree">${nodesView(journeyPath, roots, journeyFacts)}</div>
+            ${journeyPath.nodes.length > 4 ? '<label class="field">Find a step<input type="search" id="journeyFind" placeholder="Search all branches"></label>' : ""}
+            <div id="journeyResults" class="journeyTree">${nodesView(journeyPath, roots, journeyFacts)}</div>
             ${!journeyPath.nodes.length ? supportingText("Choose a final outcome or start with the work. Open any unfinished item to break it down.") : ""}
             ${goal ? journeyButton("Bulk", "Add steps to the goal", "primary wide", goal.milestone.id) : journeyButton("Goal", label("Plan a title", "Plan a major outcome"), "primary wide", journeyPath.id)}
             ${journeyButton("NewQuest", "Add a top-level step", "soft wide", journeyPath.id)}
             ${journeyPath.nodes.length ? journeyButton("Share", "Share this path", "outline wide", journeyPath.id) : ""}`,
       ["Paths", "", "All paths"],
     );
-    if (findElement("#jFind"))
-      findElement("#jFind").oninput = (event) => {
+    if (findElement("#journeyFind"))
+      findElement("#journeyFind").oninput = (event) => {
         const query = Journey.key(event.target.value);
         const found = query
           ? outline.rows.filter((outlineRow) =>
@@ -316,7 +316,7 @@ const JourneyView = (() => {
               ).includes(query),
             )
           : roots;
-        findElement("#jResults").innerHTML =
+        findElement("#journeyResults").innerHTML =
           nodesView(journeyPath, found, journeyFacts) || supportingText("No match in this path.");
       };
   }
@@ -341,16 +341,16 @@ const JourneyView = (() => {
           : "Earlier milestone",
       `
             ${up ? journeyButton("Tree", icon("steps", 16) + escapeMarkup(journeyPath.name) + " · All branches", "text wide", journeyPath.id) : ""}
-            <div class="panel jBox">
+            <div class="panel journeyBox">
             ${!data.plain && !step ? `<div class="eyebrow">${legacy(milestone) ? "Earlier name" : milestone.when ? "Earned" : "Title"} · ${escapeMarkup(milestone.title)}</div>` : ""}
             ${title(milestone.name)}${targetDate(milestone) ? supportingText(escapeMarkup("Target" + targetDate(milestone))) : ""}${milestone.challenge !== milestone.name ? `<p>${escapeMarkup(milestone.challenge)}</p>` : ""}${milestone.tip ? supportingText(escapeMarkup(milestone.tip)) : ""}
             ${milestone.context ? `<p class="inset">${escapeMarkup(milestone.context)}</p>` : ""}
             ${outlineRow.total ? bar(outlineRow.done, outlineRow.total) + supportingText(outlineRow.done + " of " + count(outlineRow.total, "step") + " complete") : ""}</div>
             ${prerequisite ? row("Quest", prerequisite.id, prerequisite.name, "Suggested first · " + (prerequisite.when ? "Recorded" : "Optional"), "leaf") : ""}
-            ${routine ? `<div class="panel jBox"><b>${escapeMarkup(routine.title)}</b>${bar(total, milestone.target || 1)}${supportingText("All-time practice · " + total + " of " + (milestone.target || 1) + " check-ins. You decide when the work is complete.")}${routine.paused || routine.archived ? supportingText("Routine paused or archived.") : schedule(plannerState, today()).some((index) => index.id === routine.id) ? journeyButton("Practice", "Open today’s routine", "soft wide", routine.id) : ""}</div>` : milestone.link ? supportingText("This routine is gone. You can link another in Edit.") : ""}
+            ${routine ? `<div class="panel journeyBox"><b>${escapeMarkup(routine.title)}</b>${bar(total, milestone.target || 1)}${supportingText("All-time practice · " + total + " of " + (milestone.target || 1) + " check-ins. You decide when the work is complete.")}${routine.paused || routine.archived ? supportingText("Routine paused or archived.") : schedule(plannerState, today()).some((index) => index.id === routine.id) ? journeyButton("Practice", "Open today’s routine", "soft wide", routine.id) : ""}</div>` : milestone.link ? supportingText("This routine is gone. You can link another in Edit.") : ""}
             ${milestone.when ? `<h3>Recorded · ${escapeMarkup(displayWhen(milestone.when))}</h3>${supportingText(escapeMarkup(milestone.proof))}${!data.plain && milestone.kind === "title" ? equipButton(milestone.id) : ""}${journeyButton("Record", "Edit record", "soft wide", milestone.id)}${journeyButton("Portfolio", "Preview a portfolio note", "outline wide", milestone.id)}` : ready ? (step ? journeyButton("Done", "Complete step" + (!data.plain && !milestone.link && !outlineRow.total ? " · +10 XP" : ""), "primary wide", milestone.id) : journeyButton("Record", milestone.kind === "title" ? label("Confirm title with evidence", "Record evidence") : "Record what I did", "primary wide", milestone.id)) : supportingText("Finish the remaining steps first.")}
             ${!milestone.when ? journeyButton("Bulk", icon("plus", 16) + "Break into steps", "soft wide", milestone.id) : ""}
-            ${outlineRow.children.length ? `<div class="jTree">${nodesView(journeyPath, outlineRow.children, journeyFacts)}</div>` : ""}
+            ${outlineRow.children.length ? `<div class="journeyTree">${nodesView(journeyPath, outlineRow.children, journeyFacts)}</div>` : ""}
             ${journeyButton("EditQuest", "Edit & link routine", "outline wide", milestone.id)}
             ${milestone.when && !outlineRow.locked ? journeyButton("Reopen", "Reopen milestone", "text wide", milestone.id) : ""}
             ${outlineRow.locked ? supportingText("Reopen the completed parent first to remove or reopen this step.") : journeyButton("Remove", "Remove from path", "text wide", milestone.id)}`,
@@ -398,7 +398,7 @@ const JourneyView = (() => {
       form(
         "journeyForm",
         `<p>Earlier versions named every milestone. Your dates and evidence are safe. Select only the major achievements you want to keep as titles.</p>
-          ${entries.map((milestone) => `<label class="jPick"><input type="checkbox" name="keep" value="${escapeMarkup(milestone.id)}"><span>${escapeMarkup(milestone.title)}${supportingText(escapeMarkup(milestone.name + " · " + displayWhen(milestone.when)))}${supportingText(escapeMarkup(milestone.proof))}</span></label>`).join("")}`,
+          ${entries.map((milestone) => `<label class="journeyPick"><input type="checkbox" name="keep" value="${escapeMarkup(milestone.id)}"><span>${escapeMarkup(milestone.title)}${supportingText(escapeMarkup(milestone.name + " · " + displayWhen(milestone.when)))}${supportingText(escapeMarkup(milestone.proof))}</span></label>`).join("")}`,
         "Confirm selected titles",
       ),
       ["Titles"],
@@ -415,14 +415,14 @@ const JourneyView = (() => {
     display(
       label("Title ideas", "Milestone ideas"),
       `<p>${bank.length} examples. Choose a major outcome you can back up with evidence. You can add steps after saving.</p>
-            <label class="field">Search<input id="jSearch" type="search" placeholder="Try degree, book or service"></label>
-            ${selectField("Category", "jGroup", optionMarkup([["", "All categories"], ...[...new Set(bank.map((milestone) => milestone.group))].map((plannerData) => [plannerData, plannerData])], ""))}
-            <div id="jMatches" aria-live="polite"></div>`,
+            <label class="field">Search<input id="journeySearch" type="search" placeholder="Try degree, book or service"></label>
+            ${selectField("Category", "journeyGroup", optionMarkup([["", "All categories"], ...[...new Set(bank.map((milestone) => milestone.group))].map((category) => [category, category])], ""))}
+            <div id="journeyMatches" aria-live="polite"></div>`,
       ["Titles"],
     );
     const filter = () => {
-      const term = Journey.key(findElement("#jSearch").value),
-        groupEntry = findElement('[name="jGroup"]').value;
+      const term = Journey.key(findElement("#journeySearch").value),
+        groupEntry = findElement('[name="journeyGroup"]').value;
       const matches = bank.flatMap((milestone, index) =>
         (!groupEntry || groupEntry === milestone.group) &&
         Journey.key(
@@ -443,22 +443,22 @@ const JourneyView = (() => {
             ]
           : [],
       );
-      findElement("#jMatches").innerHTML = matches.length
+      findElement("#journeyMatches").innerHTML = matches.length
         ? group(matches.join(""))
         : supportingText("No matching ideas.") + journeyButton("Goal", "Write your own", "soft wide");
     };
-    findElement("#jSearch").oninput = filter;
-    findElement('[name="jGroup"]').onchange = filter;
+    findElement("#journeySearch").oninput = filter;
+    findElement('[name="journeyGroup"]').onchange = filter;
     filter();
   }
   function book() {
     const journeyFacts = facts(),
       data = currentJourney();
     const dates = [
-      ...journeyFacts.logs.map((localItem) => localItem.day),
+      ...journeyFacts.logs.map((checkIn) => checkIn.day),
       ...journeyFacts.wins
-        .filter((localItem) => localItem.when !== "undated")
-        .map((localItem) => localItem.when),
+        .filter((achievement) => achievement.when !== "undated")
+        .map((achievement) => achievement.when),
       ...Object.keys(plannerState.journal),
       ...Object.keys(data.chapters).filter((calendarDay) => calendarDay !== "undated"),
       today(),
@@ -487,7 +487,7 @@ const JourneyView = (() => {
     const energy = notes.filter((calendarDay) => plannerState.journal[calendarDay].energy);
     const low = energy.filter((calendarDay) => plannerState.journal[calendarDay].energy === "low");
     const checkDays = new Set(
-      periodFacts.logs.filter((localItem) => localItem.small).map((localItem) => localItem.day),
+      periodFacts.logs.filter((checkIn) => checkIn.small).map((checkIn) => checkIn.day),
     );
     const snapshot =
       low.length >= 3
@@ -495,9 +495,9 @@ const JourneyView = (() => {
         : "";
     display(
       "Life story",
-      `<div class="jPeriods">${selectField(
+      `<div class="journeyPeriods">${selectField(
         "Year",
-        "jYear",
+        "journeyYear",
         menu(
           years.map((verticalPosition) => [
             verticalPosition,
@@ -507,7 +507,7 @@ const JourneyView = (() => {
         ),
       )}${selectField(
         "Chapter",
-        "jMonth",
+        "journeyMonth",
         menu(
           [
             [year, year === "undated" ? "Undated" : "Whole year"],
@@ -521,7 +521,7 @@ const JourneyView = (() => {
           period,
         ),
       )}</div>
-            <article class="panel jPaper"><div class="eyebrow">${count(periodFacts.days.length, "active day")} · ${count(periodFacts.wins.length, "milestone")}</div>
+            <article class="panel journeyPaper"><div class="eyebrow">${count(periodFacts.days.length, "active day")} · ${count(periodFacts.wins.length, "milestone")}</div>
             ${title(periodName(period))}${lines.length ? lines.map((checkIn) => `<p>${escapeMarkup(checkIn)}</p>`).join("") : `<p>Your check-ins and dated milestones will write this chapter. You can start with a memory of your own.</p>`}
             ${journeyButton("Memory", data.chapters[period] ? "Edit my words" : "Add my own words", "outline wide")}</article>
             ${supportingText("Written on your device from recorded dates. Edits and undo update the story. Journal entries stay separate.")}
@@ -560,11 +560,11 @@ const JourneyView = (() => {
             }
             ${notes.length ? `<details><summary>Reflections · ${notes.length}</summary>${notes.map((calendarDay) => journeyButton("Note", longDate(calendarDay), "text wide", calendarDay)).join("")}</details>` : ""}`,
     );
-    findElement('[name="jYear"]').onchange = (event) => {
+    findElement('[name="journeyYear"]').onchange = (event) => {
       period = event.target.value;
       book();
     };
-    findElement('[name="jMonth"]').onchange = (event) => {
+    findElement('[name="journeyMonth"]').onchange = (event) => {
       period = event.target.value;
       book();
     };
@@ -580,7 +580,7 @@ const JourneyView = (() => {
             "Companion symbol",
             "avatar",
             optionMarkup(
-              icons.map((localItem) => [localItem, localItem[0].toUpperCase() + localItem.slice(1)]),
+              icons.map((iconName) => [iconName, iconName[0].toUpperCase() + iconName.slice(1)]),
               data.avatar,
             ),
           ) +
@@ -607,40 +607,40 @@ const JourneyView = (() => {
         ["Book"],
       );
     if (type === "NewPath" || type === "EditPath") {
-      const localJourneyPath = path(identifier);
+      const editedPath = path(identifier);
       panel(
-        localJourneyPath ? "Edit path" : "New path",
-        input("Path name", "name", localJourneyPath?.name, 80, true) +
-          input("Role · optional", "role", localJourneyPath?.role, 60) +
-          input("Skill · optional", "skill", localJourneyPath?.skill, 60) +
+        editedPath ? "Edit path" : "New path",
+        input("Path name", "name", editedPath?.name, 80, true) +
+          input("Role · optional", "role", editedPath?.role, 60) +
+          input("Skill · optional", "skill", editedPath?.skill, 60) +
           supportingText(
             "Use a skill like Writing to combine practice across paths and routines. Leave blank to use the path name.",
           ),
         "Save path",
-        localJourneyPath ? ["Tree", localJourneyPath.id] : ["Paths"],
+        editedPath ? ["Tree", editedPath.id] : ["Paths"],
       );
-      if (localJourneyPath)
+      if (editedPath)
         findElement(".journey .inner").insertAdjacentHTML(
           "beforeend",
-          journeyButton("DeletePath", "Remove path", "text wide", localJourneyPath.id),
+          journeyButton("DeletePath", "Remove path", "text wide", editedPath.id),
         );
       return;
     }
     if (type === "Record") {
-      const localMilestone = node(identifier);
+      const achievement = node(identifier);
       return panel(
         "Record achievement",
-        title(localMilestone.name, 3) +
-          `<p>${escapeMarkup(localMilestone.challenge)}</p>` +
+        title(achievement.name, 3) +
+          `<p>${escapeMarkup(achievement.challenge)}</p>` +
           field(
             "When did you do it?",
             "when",
-            localMilestone.when === "undated" ? "" : localMilestone.when || today(),
+            achievement.when === "undated" ? "" : achievement.when || today(),
             "text",
             'maxlength="10" placeholder="YYYY-MM-DD"',
             "Use YYYY, YYYY-MM or YYYY-MM-DD. Leave blank if unknown.",
           ) +
-          note("What did you do? Include a result or reference.", "proof", localMilestone.proof, 1000, 4) +
+          note("What did you do? Include a result or reference.", "proof", achievement.proof, 1000, 4) +
           supportingText(
             "Use the real award name for a qualification. Avoid certificate numbers. This record is self-reported.",
           ) +
@@ -673,9 +673,9 @@ const JourneyView = (() => {
     const routines = plannerState.tasks.filter(
       (routine) => !routine.archived || routine.id === milestone.link,
     );
-    const choices = options.flatMap((localItem, index) =>
-      !localItem.when || milestone.within === index
-        ? [[String(index), index + 1 + ". " + localItem.name]]
+    const choices = options.flatMap((possibleParent, index) =>
+      !possibleParent.when || milestone.within === index
+        ? [[String(index), index + 1 + ". " + possibleParent.name]]
         : [],
     );
     panel(
@@ -689,8 +689,8 @@ const JourneyView = (() => {
               [
                 ["", "Personal milestones"],
                 ...data.paths
-                  .filter((localJourneyPath) => Journey.key(localJourneyPath.name) !== "personal milestones")
-                  .map((localJourneyPath) => [localJourneyPath.id, localJourneyPath.name]),
+                  .filter((availablePath) => Journey.key(availablePath.name) !== "personal milestones")
+                  .map((availablePath) => [availablePath.id, availablePath.name]),
               ],
               "",
             ),
@@ -711,7 +711,7 @@ const JourneyView = (() => {
         (goal &&
         journeyPath &&
         !editing &&
-        journeyPath.nodes.some((localItem) => localItem.within == null && Journey.step(localItem))
+        journeyPath.nodes.some((candidateNode) => candidateNode.within == null && Journey.step(candidateNode))
           ? check(
               "wrap",
               "Include existing top-level steps",
@@ -750,7 +750,7 @@ const JourneyView = (() => {
               optionMarkup(
                 [
                   ["", "No suggestion"],
-                  ...options.map((localItem, index) => [String(index), localItem.name]),
+                  ...options.map((optionNode, index) => [String(index), optionNode.name]),
                 ],
                 milestone.after == null ? "" : String(milestone.after),
               ),
@@ -796,7 +796,7 @@ const JourneyView = (() => {
     copy = body;
     display(
       name,
-      `<p>${escapeMarkup(what)}</p><label class="field">Text to copy<textarea readonly id="jCopy" rows="11">${escapeMarkup(body)}</textarea></label>${journeyButton("Copy", "Copy text", "primary wide")}<div role="status" id="jCopied"></div>`,
+      `<p>${escapeMarkup(what)}</p><label class="field">Text to copy<textarea readonly id="journeyCopy" rows="11">${escapeMarkup(body)}</textarea></label>${journeyButton("Copy", "Copy text", "primary wide")}<div role="status" id="journeyCopied"></div>`,
       up,
     );
   }
@@ -843,7 +843,7 @@ const JourneyView = (() => {
         );
       case "Earlier":
         return earlier();
-      case "XP":
+      case "Experience":
         return experience();
       case "Presets":
         return display(
@@ -870,7 +870,7 @@ const JourneyView = (() => {
       case "Preset": {
         const journeyPath = Library.paths[+identifier],
           existing = data.paths.find(
-            (localItem) => Journey.key(localItem.name) === Journey.key(journeyPath.name),
+            (existingPath) => Journey.key(existingPath.name) === Journey.key(journeyPath.name),
           );
         return display(
           journeyPath.name,
@@ -886,7 +886,7 @@ const JourneyView = (() => {
               journeyPath.nodes
                 .map(
                   (milestone, index) =>
-                    `<div class="jRow"><div class="grow"><b>${index + 1}. ${escapeMarkup(milestone.name)}</b>${supportingText(escapeMarkup(milestone.challenge))}${milestone.within == null ? "" : supportingText("Part of " + (milestone.within + 1))}</div></div>`,
+                    `<div class="journeyRow"><div class="grow"><b>${index + 1}. ${escapeMarkup(milestone.name)}</b>${supportingText(escapeMarkup(milestone.challenge))}${milestone.within == null ? "" : supportingText("Part of " + (milestone.within + 1))}</div></div>`,
                 )
                 .join(""),
             ) +
@@ -956,74 +956,74 @@ const JourneyView = (() => {
     data.paths.flatMap((journeyPath) => journeyPath.nodes).find((milestone) => milestone.id === identifier);
   function save(element) {
     const formData = new FormData(element),
-      localValue = Object.fromEntries(
-        [...formData].map(([taskKey, innerLocalValue]) => [taskKey, innerLocalValue.trim()]),
+      formValues = Object.fromEntries(
+        [...formData].map(([fieldName, fieldValue]) => [fieldName, fieldValue.trim()]),
       );
     const data = clone(),
-      journeyPath = data.paths.find((localJourneyPath) => localJourneyPath.id === key),
+      journeyPath = data.paths.find((candidatePath) => candidatePath.id === key),
       milestone = find(data, key);
     switch (view) {
       case "Profile":
         Object.assign(data, {
-          name: localValue.name,
-          avatar: localValue.avatar,
-          roles: localValue.roles,
-          gear: localValue.gear,
-          party: localValue.party,
-          plain: !!localValue.plain,
+          name: formValues.name,
+          avatar: formValues.avatar,
+          roles: formValues.roles,
+          gear: formValues.gear,
+          party: formValues.party,
+          plain: !!formValues.plain,
         });
         return persistJourney(data, "Paths");
       case "Memory":
-        if (localValue.text) data.chapters[period] = localValue.text;
+        if (formValues.text) data.chapters[period] = formValues.text;
         else delete data.chapters[period];
         return persistJourney(data, "Book");
       case "NewPath":
       case "EditPath": {
-        if (!localValue.name) return formError("Name your path.");
+        if (!formValues.name) return formError("Name your path.");
         if (
           data.paths.some(
-            (localItem) =>
-              localItem !== journeyPath && Journey.key(localItem.name) === Journey.key(localValue.name),
+            (otherPath) =>
+              otherPath !== journeyPath && Journey.key(otherPath.name) === Journey.key(formValues.name),
           )
         )
           return formError("You already have a path with this name.");
-        const item = journeyPath || {
+        const editedPath = journeyPath || {
           id: createIdentifier(),
           nodes: [],
         };
-        if (!journeyPath) data.paths.push(item);
-        Object.assign(item, {
-          name: localValue.name,
-          role: localValue.role,
-          skill: localValue.skill,
+        if (!journeyPath) data.paths.push(editedPath);
+        Object.assign(editedPath, {
+          name: formValues.name,
+          role: formValues.role,
+          skill: formValues.skill,
         });
-        return persistJourney(data, "Tree", item.id);
+        return persistJourney(data, "Tree", editedPath.id);
       }
       case "Record":
-        if (!localValue.proof || !localValue.confirm)
+        if (!formValues.proof || !formValues.confirm)
           return formError("Describe the result and confirm you met the requirement.");
-        if (localValue.when && (!Journey.recordDate(localValue.when) || localValue.when > today()))
+        if (formValues.when && (!Journey.recordDate(formValues.when) || formValues.when > today()))
           return formError("Use a real year, month or date through today.");
-        milestone.proof = localValue.proof;
-        milestone.when = localValue.when || "undated";
+        milestone.proof = formValues.proof;
+        milestone.when = formValues.when || "undated";
         return persistJourney(data, "Quest", key);
       case "Earlier": {
         const chosen = new Set(formData.getAll("keep"));
         if (!chosen.size) return formError("Select a major achievement to keep as a title.");
-        for (const localJourneyPath of data.paths)
-          for (const localMilestone of localJourneyPath.nodes)
-            if (chosen.has(localMilestone.id) && localMilestone.when && legacy(localMilestone))
-              localMilestone.kind = "title";
+        for (const reviewedPath of data.paths)
+          for (const reviewedMilestone of reviewedPath.nodes)
+            if (chosen.has(reviewedMilestone.id) && reviewedMilestone.when && legacy(reviewedMilestone))
+              reviewedMilestone.kind = "title";
         return persistJourney(data, "Titles");
       }
       case "Bulk": {
-        const owner = data.paths.find((localItem) => localItem.nodes.includes(milestone));
+        const owner = data.paths.find((candidatePath) => candidatePath.nodes.includes(milestone));
         if (!owner || milestone.when) return formError("Reopen this item first.");
-        const lines = localValue.lines
+        const lines = formValues.lines
           .split(/\r?\n/)
-          .map((plannerData) => plannerData.trim())
+          .map((stepText) => stepText.trim())
           .filter(Boolean);
-        if (!lines.length || lines.some((localItem) => localItem.length > 100))
+        if (!lines.length || lines.some((stepText) => stepText.length > 100))
           return formError("Add a step on each line, up to 100 characters each.");
         if (lines.length + owner.nodes.length > Journey.limit)
           return formError("This path has room for " + (Journey.limit - owner.nodes.length) + " more steps.");
@@ -1042,14 +1042,14 @@ const JourneyView = (() => {
       case "NewQuest":
       case "EditQuest": {
         const isGoal = view === "Goal" || (milestone && !Journey.step(milestone));
-        if (!localValue.name || (isGoal && (!localValue.title || !localValue.challenge)))
+        if (!formValues.name || (isGoal && (!formValues.title || !formValues.challenge)))
           return formError("Enter the accomplishment, title and evidence needed.");
         let owner = milestone
-          ? data.paths.find((localItem) => localItem.nodes.includes(milestone))
+          ? data.paths.find((candidatePath) => candidatePath.nodes.includes(milestone))
           : journeyPath ||
             data.paths.find((candidate) =>
-              localValue.path
-                ? candidate.id === localValue.path
+              formValues.path
+                ? candidate.id === formValues.path
                 : Journey.key(candidate.name) === "personal milestones",
             );
         if (!owner) {
@@ -1061,41 +1061,41 @@ const JourneyView = (() => {
           };
           data.paths.push(owner);
         }
-        const item = milestone || {
+        const editedMilestone = milestone || {
           id: createIdentifier(),
         };
         if (!milestone && owner.nodes.length >= Journey.limit)
           return formError("This path is full. Start another path.");
         const kind = isGoal
-          ? milestone && legacy(milestone) && !localValue.promote
+          ? milestone && legacy(milestone) && !formValues.promote
             ? "legacy"
             : "title"
           : "step";
-        Object.assign(item, {
-          name: localValue.name,
+        Object.assign(editedMilestone, {
+          name: formValues.name,
           kind,
-          title: localValue.title || "",
-          challenge: localValue.challenge || localValue.name,
-          due: localValue.due,
-          tip: localValue.tip,
-          after: localValue.after ? +localValue.after : null,
-          within: localValue.within ? +localValue.within : null,
-          link: localValue.link,
-          target: +localValue.target,
-          context: localValue.context || "",
+          title: formValues.title || "",
+          challenge: formValues.challenge || formValues.name,
+          due: formValues.due,
+          tip: formValues.tip,
+          after: formValues.after ? +formValues.after : null,
+          within: formValues.within ? +formValues.within : null,
+          link: formValues.link,
+          target: +formValues.target,
+          context: formValues.context || "",
         });
-        if (!milestone && localValue.wrap) {
-          if (item.after != null)
+        if (!milestone && formValues.wrap) {
+          if (editedMilestone.after != null)
             return formError("Clear the suggested first step when grouping existing branches.");
           for (const outlineRow of owner.nodes) {
             if (outlineRow.after != null) outlineRow.after++;
             if (outlineRow.within != null) outlineRow.within++;
             else if (Journey.step(outlineRow)) outlineRow.within = 0;
           }
-          owner.nodes.unshift(item);
-        } else if (!milestone) owner.nodes.push(item);
+          owner.nodes.unshift(editedMilestone);
+        } else if (!milestone) owner.nodes.push(editedMilestone);
         draftTitle = null;
-        return persistJourney(data, "Quest", item.id);
+        return persistJourney(data, "Quest", editedMilestone.id);
       }
     }
   }
@@ -1122,12 +1122,12 @@ const JourneyView = (() => {
           ),
     );
     const proposals = records.length
-      ? `<section class="panel jBox"><h3>Past achievements</h3>
+      ? `<section class="panel journeyBox"><h3>Past achievements</h3>
             <p>Check dates and evidence. Untick anything uncertain. These stay open unless you confirm the list.</p>
             ${records
               .map(
                 ({ milestone, index, milestoneIndex }) =>
-                  `<label class="jPick"><input type="checkbox" data-path="${index}" name="achievement" value="${milestoneIndex}" checked><span>${escapeMarkup(milestone.name)}${supportingText(escapeMarkup(displayWhen(milestone.proposal.date) + " · " + milestone.proposal.evidence))}</span></label>`,
+                  `<label class="journeyPick"><input type="checkbox" data-path="${index}" name="achievement" value="${milestoneIndex}" checked><span>${escapeMarkup(milestone.name)}${supportingText(escapeMarkup(displayWhen(milestone.proposal.date) + " · " + milestone.proposal.evidence))}</span></label>`,
               )
               .join("")}
             ${check("attest", "I confirm the selected achievements", false, "Only confirm records you know are accurate.")}</section>`
@@ -1135,8 +1135,8 @@ const JourneyView = (() => {
     const rows = paths
       .map((journeyPath, index) => {
         const known = names.has(Journey.key(journeyPath.name));
-        return `<section class="panel jBox">
-                <label class="jPick"><input name="pathChoice" type="checkbox" value="${index}" ${known ? "disabled" : journeyPath.optional ? "" : "checked"}><span>${escapeMarkup(journeyPath.name)}${supportingText(known ? "Already saved" : (journeyPath.optional ? "Optional · " : "") + count(journeyPath.nodes.length, "milestone"))}</span></label>
+        return `<section class="panel journeyBox">
+                <label class="journeyPick"><input name="pathChoice" type="checkbox" value="${index}" ${known ? "disabled" : journeyPath.optional ? "" : "checked"}><span>${escapeMarkup(journeyPath.name)}${supportingText(known ? "Already saved" : (journeyPath.optional ? "Optional · " : "") + count(journeyPath.nodes.length, "milestone"))}</span></label>
                 <details><summary>Review entries</summary>${journeyPath.nodes.map((milestone) => `<p><b>${escapeMarkup(milestone.name)}</b>${currentJourney().plain || !milestone.title ? "" : supportingText(escapeMarkup(milestone.title))}${milestone.within == null ? "" : supportingText(escapeMarkup("Part of " + journeyPath.nodes[milestone.within].name))}${supportingText(escapeMarkup(milestone.challenge))}${milestone.tip ? supportingText(escapeMarkup(milestone.tip)) : ""}${milestone.context ? supportingText(escapeMarkup(milestone.context)) : ""}${milestone.routine ? supportingText(escapeMarkup((Journey.matchRoutine(milestone, plannerState.tasks) ? "Link practice · " : "No unique match · ") + milestone.routine)) : ""}</p>`).join("")}</details>
                 </section>`;
       })
@@ -1148,7 +1148,7 @@ const JourneyView = (() => {
     );
     display(
       "Review journey",
-      `<p>Only the paths you select will be added. Existing routines can count towards practice if their names match. You can edit these links later.</p>${records.length ? "<p>Review past achievements below the paths. Without your confirmation, they stay open.</p>" : ""}${untouched() ? check("clearStarters", "Remove unused examples", true, "Only untouched starter routines will go.") : ""}${review.link ? check("linkPractice", "Use matching routines", true, "See Review entries to check the links.") : ""}${rows}${proposals}${journeyButton("Accept", "Add selected paths", "primary wide")}<p id="jError" role="alert"></p>`,
+      `<p>Only the paths you select will be added. Existing routines can count towards practice if their names match. You can edit these links later.</p>${records.length ? "<p>Review past achievements below the paths. Without your confirmation, they stay open.</p>" : ""}${untouched() ? check("clearStarters", "Remove unused examples", true, "Only untouched starter routines will go.") : ""}${review.link ? check("linkPractice", "Use matching routines", true, "See Review entries to check the links.") : ""}${rows}${proposals}${journeyButton("Accept", "Add selected paths", "primary wide")}<p id="journeyError" role="alert"></p>`,
       ["ImportBack"],
     );
     const update = (event) => {
@@ -1164,7 +1164,7 @@ const JourneyView = (() => {
       const wins = attest?.checked
         ? document.querySelectorAll('[name="achievement"]:checked:not(:disabled)').length
         : 0;
-      const acceptButton = findElement('[data-act="jrAccept"]');
+      const acceptButton = findElement('[data-action="journey:Accept"]');
       acceptButton.disabled = !selectionCount;
       acceptButton.textContent = selectionCount
         ? "Add " + count(selectionCount, "path") + (wins ? " · " + count(wins, "achievement") : " · all open")
@@ -1194,7 +1194,7 @@ const JourneyView = (() => {
             source = journeyPath.nodes[+element.value].proposal;
           if (source.date !== "undated" && source.date > today()) throw Error("Check the date again.");
           const saved = data.paths.find(
-            (localItem) => Journey.key(localItem.name) === Journey.key(journeyPath.name),
+            (existingPath) => Journey.key(existingPath.name) === Journey.key(journeyPath.name),
           );
           if (!saved || plannerState.journey?.paths.includes(saved))
             throw Error("Review changed paths again.");
@@ -1231,14 +1231,14 @@ const JourneyView = (() => {
         if (commit("Import undone") && !plannerState.guided && !plannerState.focus) guide();
       });
     } catch (error) {
-      findElement("#jError").textContent = error.message;
+      findElement("#journeyError").textContent = error.message;
     }
   }
-  async function actionName(action, identifier, confirmed) {
+  async function handleAction(action, identifier, confirmed) {
     if (
       !confirmed &&
       ["Back", "DeletePath"].includes(action) &&
-      protectDraft(() => actionName(action, identifier, true))
+      protectDraft(() => handleAction(action, identifier, true))
     )
       return;
     try {
@@ -1249,10 +1249,11 @@ const JourneyView = (() => {
         try {
           if (native) native.copyInstructions(copy);
           else await navigator.clipboard.writeText(copy);
-          findElement("#jCopied").textContent = "Copied";
+          findElement("#journeyCopied").textContent = "Copied";
         } catch {
-          findElement("#jCopy")?.select();
-          if (findElement("#jCopied")) findElement("#jCopied").textContent = "Use Copy on the selected text.";
+          findElement("#journeyCopy")?.select();
+          if (findElement("#journeyCopied"))
+            findElement("#journeyCopied").textContent = "Use Copy on the selected text.";
         }
         return;
       }
@@ -1311,12 +1312,12 @@ const JourneyView = (() => {
       if (["DoDeletePath", "DoReopen", "DoRemove"].includes(action)) {
         const data = clone(),
           journeyPath = data.paths.find(
-            (localJourneyPath) =>
-              localJourneyPath.id === identifier ||
-              localJourneyPath.nodes.some((milestone) => milestone.id === identifier),
+            (candidatePath) =>
+              candidatePath.id === identifier ||
+              candidatePath.nodes.some((milestone) => milestone.id === identifier),
           );
         if (action === "DoDeletePath")
-          data.paths = data.paths.filter((localItem) => localItem !== journeyPath);
+          data.paths = data.paths.filter((candidatePath) => candidatePath !== journeyPath);
         else if (action === "DoReopen") {
           const milestone = find(data, identifier);
           delete milestone.when;
@@ -1327,8 +1328,8 @@ const JourneyView = (() => {
             journeyPath.nodes.findIndex((milestone) => milestone.id === identifier),
           );
         if (
-          !data.paths.some((localJourneyPath) =>
-            localJourneyPath.nodes.some((milestone) => milestone.when && milestone.id === data.equipped),
+          !data.paths.some((candidatePath) =>
+            candidatePath.nodes.some((milestone) => milestone.when && milestone.id === data.equipped),
           )
         )
           data.equipped = "";
@@ -1353,7 +1354,7 @@ const JourneyView = (() => {
   }
   return {
     entry,
-    act: actionName,
+    handleAction,
     save,
     load,
     back,

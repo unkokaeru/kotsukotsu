@@ -42,19 +42,19 @@ test("offer only new dates when continuing a class that ends soon", () => {
     ...routine,
     until: end,
   });
-  let localCount = 0;
-  const existing = planTransfer.merge(plannerData, old, select(0), false, () => String(++localCount)).next;
+  let sequence = 0;
+  const existing = planTransfer.merge(plannerData, old, select(0), false, () => String(++sequence)).next;
   const more = parse(routine);
   const [row] = planTransfer.analyse(more, existing, false);
   assert.equal(row.disabled, false);
   assert.equal(row.renewAfter, end);
   assert.equal(row.value.start, model.addDays(end, 1));
   assert.equal(more.rows[0].value.start, today);
-  const { next } = planTransfer.merge(existing, more, select(0), false, () => String(++localCount));
+  const { next } = planTransfer.merge(existing, more, select(0), false, () => String(++sequence));
   for (let index = 0; index < 30; index++) {
     const calendarDay = model.addDays(today, index);
     assert.equal(
-      next.tasks.filter((localRoutine) => model.occurs(localRoutine, calendarDay)).length,
+      next.tasks.filter((scheduledRoutine) => model.occurs(scheduledRoutine, calendarDay)).length,
       Number(model.occurs(more.rows[0].value, calendarDay)),
     );
   }
@@ -206,10 +206,10 @@ test("only untouched examples can go, optional choices and past dates are respec
 });
 test("warn on overlaps with saved and new routines, excluding adjacent times", () => {
   const plannerData = model.initial(true),
-    localRoutine = model.fromTemplate(2);
-  localRoutine.time = "18:00";
-  localRoutine.minutes = 10;
-  plannerData.tasks.push(localRoutine);
+    existingRoutine = model.fromTemplate(2);
+  existingRoutine.time = "18:00";
+  existingRoutine.minutes = 10;
+  plannerData.tasks.push(existingRoutine);
   const parsedPlan = parse(
     {
       ...routine,
@@ -225,7 +225,7 @@ test("warn on overlaps with saved and new routines, excluding adjacent times", (
     },
   );
   const hits = planTransfer.clashes(parsedPlan.rows, plannerData, select(0, 1, 2), false);
-  assert.equal(hits.get(0), localRoutine.title);
+  assert.equal(hits.get(0), existingRoutine.title);
   assert.ok(hits.has(2));
   assert.equal(planTransfer.clashes(parsedPlan.rows, plannerData, select(1), false).size, 0);
   assert.equal(planTransfer.clashes(parsedPlan.rows, plannerData, select(1, 0), false).size, 1);
@@ -233,17 +233,17 @@ test("warn on overlaps with saved and new routines, excluding adjacent times", (
 test("adjacent terms with the same slot, ended, archived and paused matches", () => {
   const today = model.today(),
     tomorrow = model.addDays(today, 1);
-  const actionType = {
+  const currentTerm = {
       ...routine,
       days: "daily",
       until: today,
     },
-    secondItem = {
+    nextTerm = {
       ...routine,
       days: "daily",
       start: tomorrow,
     };
-  const parsedPlan = parse(actionType, secondItem, secondItem),
+  const parsedPlan = parse(currentTerm, nextTerm, nextTerm),
     plannerData = model.initial(true);
   assert.deepEqual(
     planTransfer.analyse(parsedPlan, plannerData, false).map((resultRow) => resultRow.duplicate),
@@ -258,7 +258,7 @@ test("adjacent terms with the same slot, ended, archived and paused matches", ()
   };
   plannerData.tasks.push(old);
   const next = parse({
-    ...secondItem,
+    ...nextTerm,
     area: "Home",
   });
   old.archived = true;
@@ -295,20 +295,20 @@ test("removing an import keeps work in progress, edits and history", () => {
     false,
     () => "id" + ++sequence,
   );
-  const [actionType, secondItem, character] = next.tasks;
+  const [focusedRoutine, completedRoutine, editedRoutine] = next.tasks;
   next.focus = {
-    key: actionType.id + "@" + model.today(),
+    key: focusedRoutine.id + "@" + model.today(),
     end: Date.now() + 10000,
     duration: 10000,
     left: 0,
   };
-  next.logs[secondItem.id + "@" + model.today()] = {
-    title: secondItem.title,
-    area: secondItem.area,
+  next.logs[completedRoutine.id + "@" + model.today()] = {
+    title: completedRoutine.title,
+    area: completedRoutine.area,
     status: "done",
   };
-  model.revise(next, character, {
-    ...character,
+  model.revise(next, editedRoutine, {
+    ...editedRoutine,
     title: "Keep my edit",
   });
   const saved = planTransfer.removal(next, batch);

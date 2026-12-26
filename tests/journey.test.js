@@ -316,7 +316,7 @@ test("XP counts small and full check-ins once, even across repeated links and sk
     journeyModel.experience(plannerData, journeyModel.facts(plannerData, "2024-10-04"), "2024-10-04");
   assert.equal(experiencePoints().total, 20);
   assert.deepEqual(
-    experiencePoints().skills.map((record) => record.xp),
+    experiencePoints().skills.map((record) => record.experiencePoints),
     [20, 20],
   );
   assert.equal(experiencePoints().areas.get(routine.area), 20);
@@ -382,11 +382,11 @@ test("deep projects, required branches, due dates and safe sharing", () => {
     id: createIdentifier(),
   });
   assert.equal(journeyModel.valid(journeyData), false);
-  const actionType = get().paths[0];
-  actionType.nodes[4].due = "2030-04-02";
-  assert.equal(journeyModel.outline(actionType).next.index, 4);
-  actionType.nodes[4].within = 5;
-  assert.throws(() => journeyModel.parse(journeyModel.share(actionType)));
+  const projectPath = get().paths[0];
+  projectPath.nodes[4].due = "2030-04-02";
+  assert.equal(journeyModel.outline(projectPath).next.index, 4);
+  projectPath.nodes[4].within = 5;
+  assert.throws(() => journeyModel.parse(journeyModel.share(projectPath)));
 });
 test("legacy titles wait for review, automatic badges never confer a title", () => {
   const prior = {

@@ -35,7 +35,7 @@ function leavePlan() {
   planDraft = null;
   if (origin === "guide") return guide();
   if (origin === "settings") return settings();
-  if (origin === "journey") return JourneyView.act("Paths");
+  if (origin === "journey") return JourneyView.handleAction("Paths");
   closeView();
 }
 document.addEventListener(
@@ -81,13 +81,13 @@ async function unpackPlanCode(code) {
   const binary = atob(code.slice(3).replace(/[\s]/g, "").replace(/-/g, "+").replace(/_/g, "/"));
   const compressed = Uint8Array.from(binary, (character) => character.charCodeAt(0));
   const reader = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
-  let localCount = 0;
+  let decodedBytes = 0;
   const pieces = [];
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    localCount += value.length;
-    if (localCount > 262144) {
+    decodedBytes += value.length;
+    if (decodedBytes > 262144) {
       await reader.cancel();
       throw Error();
     }
@@ -164,13 +164,13 @@ function reviewPlan() {
   const { plan, rows, ids: identifiers } = planDraft;
   let groups = new Map();
   for (const [index, importRow] of rows.entries()) {
-    const taskKey = PlanTransfer.key(importRow.area);
-    if (!groups.has(taskKey))
-      groups.set(taskKey, {
+    const areaKey = PlanTransfer.key(importRow.area);
+    if (!groups.has(areaKey))
+      groups.set(areaKey, {
         name: importRow.area,
         rows: [],
       });
-    groups.get(taskKey).rows.push({
+    groups.get(areaKey).rows.push({
       importRow,
       index,
     });
@@ -200,7 +200,7 @@ function reviewPlan() {
             : source[importRow.source];
     const more = [
       routine.cue,
-      ...routine.steps.map((step, localCount) => localCount + 1 + ". " + step),
+      ...routine.steps.map((step, stepIndex) => stepIndex + 1 + ". " + step),
       routine.mini ? "Small version · " + routine.mini : "",
     ].filter(Boolean);
     return `<section class="importRow">
@@ -246,15 +246,15 @@ function updateReview() {
     (importRow, index) =>
       (findElement("#hit" + index).textContent = hits.has(index) ? "Overlaps " + hits.get(index) : ""),
   );
-  const localCount = reviewData.ids.size;
+  const selectedCount = reviewData.ids.size;
   findElement("#planStatus").textContent = hits.size
     ? "Check the overlaps marked below each routine."
-    : localCount
+    : selectedCount
       ? "Your existing reflections and history won’t change."
       : "Select routines to add. Existing matches are skipped.";
-  const button = findElement('[data-act="planAdd"]');
-  button.disabled = !localCount;
-  button.textContent = localCount ? "Add " + planCount(localCount) : "Add selected";
+  const button = findElement('[data-action="planAdd"]');
+  button.disabled = !selectedCount;
+  button.textContent = selectedCount ? "Add " + planCount(selectedCount) : "Add selected";
 }
 function addPlan() {
   const reviewData = planDraft;

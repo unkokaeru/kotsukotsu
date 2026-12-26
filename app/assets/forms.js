@@ -9,8 +9,8 @@ function selectField(label, identifier, options) {
 function check(identifier, label, on, hint = "") {
   return `<label class="switch"><div class="grow">${escapeMarkup(label)}${hint ? supportingText(escapeMarkup(hint)) : ""}</div><input type="checkbox" name="${identifier}" ${on ? "checked" : ""}></label>`;
 }
-const submit = (localItem) =>
-  `<button type="submit" class="primary wide">${escapeMarkup(localItem)}</button>`;
+const submit = (buttonLabel) =>
+  `<button type="submit" class="primary wide">${escapeMarkup(buttonLabel)}</button>`;
 const form = (identifier, markup, label = "Save") =>
   `<form id="${identifier}" autocomplete="off">${markup}<p class="error" role="alert" hidden></p>${submit(label)}</form>`;
 const formError = (text) => {
@@ -30,7 +30,7 @@ function showTemplates() {
   );
 }
 function weekdayPicker(routine) {
-  return `<div id="weekdays" role="group" aria-label="Days of the week" ${routine.repeat === "weekly" ? "" : "hidden"}><div class="field">Days of the week</div><div class="days">${[1, 2, 3, 4, 5, 6, 0].map((count) => `<label><input type="checkbox" aria-label="${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][count]}" name="days" value="${count}" ${routine.days.includes(count) ? "checked" : ""}><span>${week[count].slice(0, 2)}</span></label>`).join("")}</div></div>`;
+  return `<div id="weekdays" role="group" aria-label="Days of the week" ${routine.repeat === "weekly" ? "" : "hidden"}><div class="field">Days of the week</div><div class="days">${[1, 2, 3, 4, 5, 6, 0].map((weekday) => `<label><input type="checkbox" aria-label="${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][weekday]}" name="days" value="${weekday}" ${routine.days.includes(weekday) ? "checked" : ""}><span>${week[weekday].slice(0, 2)}</span></label>`).join("")}</div></div>`;
 }
 function newDay() {
   return tab === "today" || tab === "plan" ? day : today();
@@ -168,7 +168,7 @@ function saveTask(data) {
     old = original(routine.id);
   let steps = formValues.steps
     .split("\n")
-    .map((localItem) => localItem.trim())
+    .map((stepText) => stepText.trim())
     .filter(Boolean);
   if (!formValues.title.trim()) return formError("Give this routine a name.");
   if (formValues.repeat === "weekly" && !days.length) return formError("Pick at least one day.");
@@ -179,9 +179,9 @@ function saveTask(data) {
     return formError(
       "This time falls in quiet hours. Change the time, turn off the reminder or adjust quiet hours in Settings.",
     );
-  if (steps.length > 30 || steps.some((localItem) => localItem.length > 160))
+  if (steps.length > 30 || steps.some((stepText) => stepText.length > 160))
     return formError("Use up to 30 steps of 160 characters each.");
-  let item = {
+  let editedRoutine = {
     ...routine,
     ...(formValues.skill === undefined
       ? {}
@@ -206,42 +206,42 @@ function saveTask(data) {
     sample: false,
   };
   if (old) {
-    revise(plannerState, old, item);
+    revise(plannerState, old, editedRoutine);
     for (let [entryKey, checkIn] of Object.entries(plannerState.logs)) {
       if (!entryKey.startsWith(routine.id + "@") || entryKey.slice(-10) < today() || finished(checkIn))
         continue;
-      if (old.time !== item.time) delete checkIn.time;
-      if (JSON.stringify(old.steps) !== JSON.stringify(item.steps)) delete checkIn.steps;
+      if (old.time !== editedRoutine.time) delete checkIn.time;
+      if (JSON.stringify(old.steps) !== JSON.stringify(editedRoutine.steps)) delete checkIn.steps;
     }
     if (
       plannerState.focus?.key.startsWith(routine.id + "@") &&
-      !occurs(item, plannerState.focus.key.slice(-10))
+      !occurs(editedRoutine, plannerState.focus.key.slice(-10))
     )
       plannerState.focus = null;
-  } else plannerState.tasks.push(item);
-  const enable = item.remind && (!plannerState.settings.alerts || !native?.allowed());
-  if (item.remind && !old?.remind) plannerState.settings.alerts = true;
+  } else plannerState.tasks.push(editedRoutine);
+  const enable = editedRoutine.remind && (!plannerState.settings.alerts || !native?.allowed());
+  if (editedRoutine.remind && !old?.remind) plannerState.settings.alerts = true;
   const clash =
-    item.time &&
-    schedule(plannerState, item.start).find(
+    editedRoutine.time &&
+    schedule(plannerState, editedRoutine.start).find(
       (candidate) =>
-        candidate.id !== item.id &&
+        candidate.id !== editedRoutine.id &&
         candidate.time &&
         !closed(candidate.log) &&
-        occurs(item, item.start) &&
-        parseClockMinutes(candidate.time) < parseClockMinutes(item.time) + item.minutes &&
-        parseClockMinutes(item.time) < parseClockMinutes(candidate.time) + candidate.minutes,
+        occurs(editedRoutine, editedRoutine.start) &&
+        parseClockMinutes(candidate.time) < parseClockMinutes(editedRoutine.time) + editedRoutine.minutes &&
+        parseClockMinutes(editedRoutine.time) < parseClockMinutes(candidate.time) + candidate.minutes,
     );
   if (tab === "plan" && mode === "calendar" && !old) {
-    day = item.start;
+    day = editedRoutine.start;
     filter = "";
   }
-  if (tab === "today" && !old && !occurs(item, day)) {
+  if (tab === "today" && !old && !occurs(editedRoutine, day)) {
     tab = "plan";
-    day = item.start;
+    day = editedRoutine.start;
     page.scrollTop = 0;
   }
-  if (tab === "plan" && filter && filter !== item.area) filter = "";
+  if (tab === "plan" && filter && filter !== editedRoutine.area) filter = "";
   if (
     !saveAndClose(
       clash ? "Time overlaps with " + clash.title : old ? "Routine updated" : "Added to your plan",
@@ -306,7 +306,7 @@ function parkingNote() {
 }
 function journal(calendarDay) {
   draft = calendarDay;
-  let stepIndex = plannerState.journal[calendarDay] || {
+  let journalEntry = plannerState.journal[calendarDay] || {
     text: "",
     energy: "",
   };
@@ -316,12 +316,12 @@ function journal(calendarDay) {
     ["high", "High", "sun"],
   ]
     .map(
-      ([formValues, name, imageName]) =>
-        `<label><input type="radio" name="energy" value="${formValues}" ${formValues === stepIndex.energy ? "checked" : ""}><span>${sprite(imageName, 24)}${name}</span></label>`,
+      ([energyLevel, name, imageName]) =>
+        `<label><input type="radio" name="energy" value="${energyLevel}" ${energyLevel === journalEntry.energy ? "checked" : ""}><span>${sprite(imageName, 24)}${name}</span></label>`,
     )
     .join("")}</div>
     ${supportingText("Low energy puts the small version first for this day.")}
-    <label class="field">What helped or got in the way?<textarea name="text" rows="5" maxlength="2000" placeholder="A note for future me…">${escapeMarkup(stepIndex.text)}</textarea></label>`;
+    <label class="field">What helped or got in the way?<textarea name="text" rows="5" maxlength="2000" placeholder="A note for future me…">${escapeMarkup(journalEntry.text)}</textarea></label>`;
   modalView(
     "journal",
     longDate(calendarDay),
@@ -368,7 +368,7 @@ function settings() {
     <div class="actions">${actionButton("export", "Export", "soft")}${actionButton("import", "Restore", "soft")}</div>
     ${plannerState.tasks.some((routine) => routine.importBatch) ? actionButton("imports", "Manage previous imports", "soft wide") : ""}
     ${plannerState.tasks.some((routine) => routine.sample) ? actionButton("samples", "Manage starter routines", "text wide") : ""}
-    <details class="policy"><summary>Privacy policy</summary><h3>kotsukotsu privacy policy</h3>${privacy.map(([headingText, localPreferences]) => title(headingText, 3) + `<p>${escapeMarkup(localPreferences)}</p>`).join("")}</details>
+    <details class="policy"><summary>Privacy policy</summary><h3>kotsukotsu privacy policy</h3>${privacy.map(([headingText, paragraph]) => title(headingText, 3) + `<p>${escapeMarkup(paragraph)}</p>`).join("")}</details>
     <details class="policy"><summary>Typeface & licence</summary><pre>${escapeMarkup(native?.fontLicence?.() || "Nunito · Copyright 2014 The Nunito Project Authors · SIL Open Font License 1.1")}</pre></details>
     <p class="sub">kotsukotsu${native ? " · " + escapeMarkup(native.version()) + "<br>" + escapeMarkup(native.packageId()) : ""}</p>`,
   );
@@ -468,7 +468,7 @@ function move(taskKey) {
         field("Date", "date", routine.date, "date", `required min="${today()}" max="2199-12-31"`) +
         field("Time", "time", routine.time, "time") +
         (routine.date === today()
-          ? `<div class="actions">${[10, 30, 60].map((count) => actionButton("later", "+" + count + " min", "soft", count)).join("")}</div>`
+          ? `<div class="actions">${[10, 30, 60].map((delayMinutes) => actionButton("later", "+" + delayMinutes + " min", "soft", delayMinutes)).join("")}</div>`
           : ""),
       "Move",
     ),
@@ -496,7 +496,7 @@ function showStory() {
   modalView(
     "story",
     "Sumi’s trail",
-    `<div class="scene"></div>${pages.map(([count, headingText, localItem]) => `<article class="chapter">${supportingText(count ? `${count} done` : "Prologue")}${title(headingText, 3)}<p>${escapeMarkup(localItem)}</p></article>`).join("")}`,
+    `<div class="scene"></div>${pages.map(([count, headingText, chapterText]) => `<article class="chapter">${supportingText(count ? `${count} done` : "Prologue")}${title(headingText, 3)}<p>${escapeMarkup(chapterText)}</p></article>`).join("")}`,
   );
 }
 function saveForm(event) {
@@ -553,14 +553,14 @@ function saveForm(event) {
     case "parkForm": {
       if (!formValues.text.trim()) return formError("Add a quick note first.");
       const calendarDay = today(),
-        stepIndex = plannerState.journal[calendarDay] || {
+        journalEntry = plannerState.journal[calendarDay] || {
           energy: "",
           text: "",
         };
-      const more = [stepIndex.text, formValues.text.trim()].filter(Boolean).join("\n");
+      const more = [journalEntry.text, formValues.text.trim()].filter(Boolean).join("\n");
       if (more.length > 2000) return formError("Today’s reflection is full. Shorten the note to fit.");
       plannerState.journal[calendarDay] = {
-        ...stepIndex,
+        ...journalEntry,
         text: more,
       };
       if (saveAndClose("")) showFocus();

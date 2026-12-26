@@ -76,7 +76,7 @@ function protectDraft(next, skip = false, review = false) {
     "afterend",
     `<section id="discardPanel" class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="discardTitle"><div class="inner"><h2 id="discardTitle">Discard your changes?</h2><p>These edits haven’t been saved.</p>${actionButton("continueEdit", "Keep editing", "primary wide")}${actionButton("discard", "Discard changes", "text wide")}</div></section>`,
   );
-  findElement('[data-act="continueEdit"]').focus();
+  findElement('[data-action="continueEdit"]').focus();
   return true;
 }
 function resolveDraft(discard) {
@@ -99,7 +99,9 @@ document.addEventListener("input", markEdited);
 document.addEventListener("change", markEdited);
 function dispatch(actionName, value, confirmed = false) {
   if (deferred) return resolveDraft(actionName === "discard");
-  if (actionName.startsWith("jr")) return JourneyView.act(actionName.slice(2), value, confirmed);
+  const journeyPrefix = "journey:";
+  if (actionName.startsWith(journeyPrefix))
+    return JourneyView.handleAction(actionName.slice(journeyPrefix.length), value, confirmed);
   const exits = [
     "close",
     "outside",
@@ -404,18 +406,18 @@ function dispatch(actionName, value, confirmed = false) {
   }
 }
 document.addEventListener("click", (event) => {
-  let buttonElement = event.target.closest("[data-act]");
+  let buttonElement = event.target.closest("[data-action]");
   if (
     !buttonElement ||
     buttonElement.disabled ||
     (buttonElement.id === "veil" && buttonElement !== event.target)
   )
     return;
-  if (buttonElement.dataset.act !== "undo") {
+  if (buttonElement.dataset.action !== "undo") {
     snack.innerHTML = "";
     undo = null;
   }
-  dispatch(buttonElement.dataset.act, buttonElement.dataset.v);
+  dispatch(buttonElement.dataset.action, buttonElement.dataset.value);
 });
 document.addEventListener("submit", saveForm);
 document.addEventListener("change", (event) => {
