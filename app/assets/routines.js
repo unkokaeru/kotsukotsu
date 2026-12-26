@@ -1,20 +1,7 @@
 "use strict";
 function createRoutines({ today, parseCalendarDate }) {
   const createIdentifier = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-  const icons = [
-    "drop",
-    "house",
-    "book",
-    "heart",
-    "case",
-    "leaf",
-    "star",
-    "cup",
-    "moon",
-    "apple",
-    "sun",
-    "cat",
-  ];
+
   const starterAreas = [
     ["care", "Self-care", "drop"],
     ["home", "Home", "house"],
@@ -157,6 +144,6 @@ function createRoutines({ today, parseCalendarDate }) {
     };
   }
 
-  return { icons, starterAreas, templates, createIdentifier, task, fromTemplate, initial };
+  return { starterAreas, templates, createIdentifier, task, fromTemplate, initial };
 }
 if (typeof module !== "undefined") module.exports = createRoutines;

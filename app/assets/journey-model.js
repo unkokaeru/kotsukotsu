@@ -1,6 +1,7 @@
 "use strict";
 
 const Journey = (() => {
+  const { icons, finished } = typeof module !== "undefined" ? require("./planner-rules") : PlannerRules;
   const format = "kotsukotsu.journey/2",
     legacy = "kotsukotsu.journey/1",
     limit = 2000;
@@ -175,20 +176,7 @@ const Journey = (() => {
         text(journeyData.roles, 200) &&
         text(journeyData.gear, 200) &&
         text(journeyData.party, 200) &&
-        [
-          "cat",
-          "leaf",
-          "star",
-          "sun",
-          "moon",
-          "book",
-          "cup",
-          "heart",
-          "house",
-          "case",
-          "apple",
-          "drop",
-        ].includes(journeyData.avatar) &&
+        icons.includes(journeyData.avatar) &&
         typeof journeyData.plain === "boolean" &&
         text(journeyData.equipped, 80) &&
         Array.isArray(journeyData.paths) &&
@@ -327,9 +315,7 @@ const Journey = (() => {
     const journeyData = state.journey || blank();
     const include = (calendarDay) => calendarDay <= until && calendarDay.startsWith(period);
     const logs = Object.entries(state.logs)
-      .filter(
-        ([entryKey, checkIn]) => include(entryKey.slice(-10)) && ["done", "mini"].includes(checkIn.status),
-      )
+      .filter(([entryKey, checkIn]) => include(entryKey.slice(-10)) && finished(checkIn))
       .map(([entryKey, checkIn]) => ({
         day: entryKey.slice(-10),
         task: entryKey.slice(0, -11),

@@ -97,6 +97,263 @@ function markEdited() {
 }
 document.addEventListener("input", markEdited);
 document.addEventListener("change", markEdited);
+const handleOutsideOrClose = (value, actionName) => {
+  if (modal === "bring") return leavePlan();
+  if (modal === "reviewPlan") return importPlan(true);
+  if (modal === "guide") return actionName === "outside" ? null : skipGuide();
+  return modal === "parking" ? showFocus() : closeView();
+};
+const handlePlanAllOrPlanNone = (value, actionName) => {
+  document
+    .querySelectorAll("#planRows input:not(:disabled)")
+    .forEach((element) => (element.checked = actionName === "planAll"));
+  return updateReview();
+};
+const handleSwitchOrSwitchShort = (value, actionName) =>
+  switchToTask(value, { force: true, short: actionName === "switchShort" });
+const handleFocusStepOrStep = (value, actionName) => updateStep(value, actionName === "focusStep");
+const handleExportOrImport = (value, actionName) => backup(actionName === "export");
+const plannerActions = {
+  outside: handleOutsideOrClose,
+  close: handleOutsideOrClose,
+  bring: () => importPlan(),
+  copyPrompt: () => copyPlanPrompt(),
+  planFile: () => pickPlan(),
+  planBack: () => importPlan(true),
+  planAll: handlePlanAllOrPlanNone,
+  planNone: handlePlanAllOrPlanNone,
+  planAdd: () => addPlan(),
+  imports: () => showImports(),
+  planRemove: (value) => removePlan(value, false),
+  planRemoveConfirmed: (value) => removePlan(value, true),
+  guide: () => guide(),
+  guideBack: () => guideBack(),
+  guidePick: (value) => pickGuide(value),
+  guideKeep: () => guidePrompts(),
+  guideBlank: () => startEmpty(),
+  guideSkip: () => skipGuide(),
+  dismissCoach: () => {
+    plannerState.coach = false;
+    return commit();
+  },
+  hintEdit: (value) => {
+    plannerState.coach = false;
+    commit();
+    return taskEditor(original(value));
+  },
+  unhide: () => {
+    native?.unhide();
+    return notice("Card restored for today");
+  },
+  undo: () => {
+    let back = undo;
+    undo = null;
+    snack.innerHTML = "";
+    return back?.();
+  },
+  nav: (value) => go(value),
+  calendar: () => go("plan", day),
+  date: (value) => {
+    day = value;
+    return render();
+  },
+  dateFromHistory: (value) => go("today", value),
+  mode: (value) => {
+    mode = value;
+    return render();
+  },
+  span: (value) => {
+    span = +value;
+    return render();
+  },
+  month: (value) => {
+    const calendarDay = parseCalendarDate(day);
+    calendarDay.setDate(1);
+    calendarDay.setMonth(calendarDay.getMonth() + Number(value));
+    day = formatCalendarDate(calendarDay);
+    return render();
+  },
+  jump: () => {
+    return modalView(
+      "jump",
+      "Choose date",
+      form(
+        "jumpForm",
+        field("Date", "date", day, "date", 'min="1900-01-01" max="2199-12-31" required'),
+        "Show day",
+      ),
+    );
+  },
+  settings: () => settings(),
+  permission: () => native?.request(),
+  precision: () => native?.precision(),
+  short: (value) => switchToTask(value, { short: true }),
+  once: (value) => {
+    markEdited();
+    findElement("#taskForm").elements.repeat.value = "once";
+    updateEditor();
+    return notice("Scheduled once");
+  },
+  later: (value) => {
+    markEdited();
+    const then = new Date(Date.now() + Number(value) * 60000),
+      moveForm = findElement("#moveForm");
+    moveForm.elements.date.value = formatCalendarDate(then);
+    moveForm.elements.time.value = formatClockMinutes(then.getHours() * 60 + then.getMinutes());
+    return;
+  },
+  view: () => showDayOptions(),
+  pace: () => choosePace(),
+  showall: () => {
+    if (pace() === "rest") plannerState.pace.mode = "light";
+    else if (pace() === "focus") plannerState.pace.mode = "normal";
+    plannerState.settings.single = false;
+    return commit();
+  },
+  samples: () => {
+    return modalView(
+      "samples",
+      "Starter routines",
+      `<p>Try these examples, edit them in Plan, or start fresh. Saving your edits makes a routine your own.</p>${actionButton("keep", "Keep this plan", "primary wide")}${actionButton("library", "Edit routines", "soft wide")}${actionButton("removeAsk", "Clear unedited examples", "text wide")}`,
+    );
+  },
+  library: () => {
+    go("plan");
+    mode = "routines";
+    return render();
+  },
+  removeAsk: () => {
+    return ask(
+      "Clear starter routines?",
+      "This removes the unedited examples and their check-ins. It keeps your own routines, areas and notes.",
+      "remove",
+      "",
+      "Clear",
+    );
+  },
+  remove: () => clearSamples(),
+  add: () => taskEditor(),
+  edit: (value) => taskEditor(original(value)),
+  template: (value) => {
+    let routine = fromTemplate(+value, newDay());
+    routine.area = areaIdentifier || filter || routine.area;
+    return taskEditor(routine);
+  },
+  templates: () => showTemplates(),
+  archive: (value) => setSchedule(value, "archived"),
+  pauseTask: (value) => setSchedule(value, "paused"),
+  detail: (value) => detail(value),
+  toggle: (value) => (plannerState.focus?.key === value ? finishReview() : logAction(value, "toggle")),
+  finishSession: () => finishReview(),
+  completeSession: (value) => logAction(value, "done"),
+  holdTask: (value) => holdTask(value),
+  releaseHold: (value) => {
+    delete plannerState.logs[value].held;
+    closeView();
+    return commit("Task is open again");
+  },
+  continueSession: () => {
+    if (plannerState.focus && !plannerState.focus.end)
+      plannerState.focus.end = Date.now() + plannerState.focus.left;
+    commit();
+    return showFocus();
+  },
+  tiny: (value) => logAction(value, "mini"),
+  skip: (value) => logAction(value, "skip"),
+  reschedule: (value) => move(value),
+  start: (value) => switchToTask(value),
+  switch: handleSwitchOrSwitchShort,
+  switchShort: handleSwitchOrSwitchShort,
+  resume: () => showFocus(),
+  pause: () => {
+    let focusSession = plannerState.focus;
+    if (focusSession.end) {
+      focusSession.left = remaining(focusSession);
+      focusSession.end = 0;
+    } else focusSession.end = Date.now() + focusSession.left;
+    commit();
+    return showFocus();
+  },
+  extend: () => {
+    let focusSession = plannerState.focus;
+    focusSession.duration += 300000;
+    if (focusSession.end || !focusSession.left)
+      focusSession.end = Math.max(focusSession.end, Date.now()) + 300000;
+    else focusSession.left += 300000;
+    commit();
+    return showFocus();
+  },
+  stop: () => {
+    plannerState.focus = null;
+    closeView();
+    return commit("Timer stopped");
+  },
+  focusStep: handleFocusStepOrStep,
+  step: handleFocusStepOrStep,
+  area: (value) => {
+    tab = "areas";
+    areaIdentifier = value;
+    page.scrollTop = 0;
+    return render();
+  },
+  allareas: () => go("areas"),
+  areaedit: (value) => areaEditor(value),
+  story: () => showStory(),
+  pattern: (value) => pattern(value),
+  park: () => parkingNote(),
+  keep: () => {
+    plannerState.tasks.forEach((routine) => (routine.sample = false));
+    closeView();
+    return commit("Plan kept");
+  },
+  journal: (value) => journal(value),
+  clearJournal: (value) => {
+    return ask(
+      "Remove reflection?",
+      "This deletes the note and energy level for this day.",
+      "removeJournal",
+      value,
+      "Remove",
+    );
+  },
+  removeJournal: (value) => {
+    delete plannerState.journal[value];
+    closeView();
+    return commit("Reflection cleared");
+  },
+  export: handleExportOrImport,
+  import: handleExportOrImport,
+  restore: () => {
+    if (staged) {
+      const prior = plannerState,
+        locked = unreadable;
+      plannerState = staged;
+      migrateGuide(plannerState);
+      plannerState.guided = true;
+      delete plannerState.newInstall;
+      staged = null;
+      unreadable = false;
+      undo = null;
+      if (locked) savedText = "";
+      if (!persist(true)) {
+        plannerState = prior;
+        unreadable = locked;
+        if (locked) savedText = plannerStorage.read();
+        go("today");
+        notice("Restore failed. Your saved file hasn’t changed.");
+        return;
+      }
+      go("today");
+      notice(
+        plannerState.settings.alerts || plannerState.settings.card || plannerState.settings.daily
+          ? "Restored. Turn off reminders in any old copy."
+          : "Backup restored",
+      );
+      requestChannels();
+    }
+    return;
+  },
+};
 function dispatch(actionName, value, confirmed = false) {
   if (deferred) return resolveDraft(actionName === "discard");
   const journeyPrefix = "journey:";
@@ -127,283 +384,7 @@ function dispatch(actionName, value, confirmed = false) {
     protectDraft(() => dispatch(actionName, value, true), actionName === "guideBack" && wizard?.stage === 3)
   )
     return;
-  switch (actionName) {
-    case "outside":
-    case "close":
-      if (modal === "bring") return leavePlan();
-      if (modal === "reviewPlan") return importPlan(true);
-      if (modal === "guide") return actionName === "outside" ? null : skipGuide();
-      return modal === "parking" ? showFocus() : closeView();
-    case "bring":
-      return importPlan();
-    case "copyPrompt":
-      return copyPlanPrompt();
-    case "planFile":
-      return pickPlan();
-    case "planBack":
-      return importPlan(true);
-    case "planAll":
-    case "planNone":
-      document
-        .querySelectorAll("#planRows input:not(:disabled)")
-        .forEach((element) => (element.checked = actionName === "planAll"));
-      return updateReview();
-    case "planAdd":
-      return addPlan();
-    case "imports":
-      return showImports();
-    case "planRemove":
-      return removePlan(value, false);
-    case "planRemoveConfirmed":
-      return removePlan(value, true);
-    case "guide":
-      return guide();
-    case "guideBack":
-      return guideBack();
-    case "guidePick":
-      return pickGuide(value);
-    case "guideKeep":
-      return guidePrompts();
-    case "guideBlank":
-      return startEmpty();
-    case "guideSkip":
-      return skipGuide();
-    case "dismissCoach":
-      plannerState.coach = false;
-      return commit();
-    case "hintEdit":
-      plannerState.coach = false;
-      commit();
-      return taskEditor(original(value));
-    case "unhide":
-      native?.unhide();
-      return notice("Card restored for today");
-    case "undo": {
-      let back = undo;
-      undo = null;
-      snack.innerHTML = "";
-      return back?.();
-    }
-    case "nav":
-      return go(value);
-    case "calendar":
-      return go("plan", day);
-    case "date":
-      day = value;
-      return render();
-    case "dateFromHistory":
-      return go("today", value);
-    case "mode":
-      mode = value;
-      return render();
-    case "span":
-      span = +value;
-      return render();
-    case "month": {
-      const calendarDay = parseCalendarDate(day);
-      calendarDay.setDate(1);
-      calendarDay.setMonth(calendarDay.getMonth() + Number(value));
-      day = formatCalendarDate(calendarDay);
-      return render();
-    }
-    case "jump":
-      return modalView(
-        "jump",
-        "Choose date",
-        form(
-          "jumpForm",
-          field("Date", "date", day, "date", 'min="1900-01-01" max="2199-12-31" required'),
-          "Show day",
-        ),
-      );
-    case "settings":
-      return settings();
-    case "permission":
-      return native?.request();
-    case "precision":
-      return native?.precision();
-    case "short":
-      return switchToTask(value, { short: true });
-    case "once":
-      markEdited();
-      findElement("#taskForm").elements.repeat.value = "once";
-      updateEditor();
-      return notice("Scheduled once");
-    case "later": {
-      markEdited();
-      const then = new Date(Date.now() + Number(value) * 60000),
-        moveForm = findElement("#moveForm");
-      moveForm.elements.date.value = formatCalendarDate(then);
-      moveForm.elements.time.value = formatClockMinutes(then.getHours() * 60 + then.getMinutes());
-      return;
-    }
-    case "view":
-      return showDayOptions();
-    case "pace":
-      return choosePace();
-    case "showall":
-      if (pace() === "rest") plannerState.pace.mode = "light";
-      else if (pace() === "focus") plannerState.pace.mode = "normal";
-      plannerState.settings.single = false;
-      return commit();
-    case "samples":
-      return modalView(
-        "samples",
-        "Starter routines",
-        `<p>Try these examples, edit them in Plan, or start fresh. Saving your edits makes a routine your own.</p>${actionButton("keep", "Keep this plan", "primary wide")}${actionButton("library", "Edit routines", "soft wide")}${actionButton("removeAsk", "Clear unedited examples", "text wide")}`,
-      );
-    case "library":
-      go("plan");
-      mode = "routines";
-      return render();
-    case "removeAsk":
-      return ask(
-        "Clear starter routines?",
-        "This removes the unedited examples and their check-ins. It keeps your own routines, areas and notes.",
-        "remove",
-        "",
-        "Clear",
-      );
-    case "remove":
-      return clearSamples();
-    case "add":
-      return taskEditor();
-    case "edit":
-      return taskEditor(original(value));
-    case "template": {
-      let routine = fromTemplate(+value, newDay());
-      routine.area = areaIdentifier || filter || routine.area;
-      return taskEditor(routine);
-    }
-    case "templates":
-      return showTemplates();
-    case "archive":
-      return setSchedule(value, "archived");
-    case "pauseTask":
-      return setSchedule(value, "paused");
-    case "detail":
-      return detail(value);
-    case "toggle":
-      return plannerState.focus?.key === value ? finishReview() : logAction(value, "toggle");
-    case "finishSession":
-      return finishReview();
-    case "completeSession":
-      return logAction(value, "done");
-    case "holdTask":
-      return holdTask(value);
-    case "releaseHold":
-      delete plannerState.logs[value].held;
-      closeView();
-      return commit("Task is open again");
-    case "continueSession":
-      if (plannerState.focus && !plannerState.focus.end)
-        plannerState.focus.end = Date.now() + plannerState.focus.left;
-      commit();
-      return showFocus();
-    case "tiny":
-      return logAction(value, "mini");
-    case "skip":
-      return logAction(value, "skip");
-    case "reschedule":
-      return move(value);
-    case "start":
-      return switchToTask(value);
-    case "switch":
-    case "switchShort":
-      return switchToTask(value, { force: true, short: actionName === "switchShort" });
-    case "resume":
-      return showFocus();
-    case "pause": {
-      let focusSession = plannerState.focus;
-      if (focusSession.end) {
-        focusSession.left = remaining(focusSession);
-        focusSession.end = 0;
-      } else focusSession.end = Date.now() + focusSession.left;
-      commit();
-      return showFocus();
-    }
-    case "extend": {
-      let focusSession = plannerState.focus;
-      focusSession.duration += 300000;
-      if (focusSession.end || !focusSession.left)
-        focusSession.end = Math.max(focusSession.end, Date.now()) + 300000;
-      else focusSession.left += 300000;
-      commit();
-      return showFocus();
-    }
-    case "stop":
-      plannerState.focus = null;
-      closeView();
-      return commit("Timer stopped");
-    case "focusStep":
-    case "step":
-      return updateStep(value, actionName === "focusStep");
-    case "area":
-      tab = "areas";
-      areaIdentifier = value;
-      page.scrollTop = 0;
-      return render();
-    case "allareas":
-      return go("areas");
-    case "areaedit":
-      return areaEditor(value);
-    case "story":
-      return showStory();
-    case "pattern":
-      return pattern(value);
-    case "park":
-      return parkingNote();
-    case "keep":
-      plannerState.tasks.forEach((routine) => (routine.sample = false));
-      closeView();
-      return commit("Plan kept");
-    case "journal":
-      return journal(value);
-    case "clearJournal":
-      return ask(
-        "Remove reflection?",
-        "This deletes the note and energy level for this day.",
-        "removeJournal",
-        value,
-        "Remove",
-      );
-    case "removeJournal":
-      delete plannerState.journal[value];
-      closeView();
-      return commit("Reflection cleared");
-    case "export":
-    case "import":
-      return backup(actionName === "export");
-    case "restore":
-      if (staged) {
-        const prior = plannerState,
-          locked = unreadable;
-        plannerState = staged;
-        migrateGuide(plannerState);
-        plannerState.guided = true;
-        delete plannerState.newInstall;
-        staged = null;
-        unreadable = false;
-        undo = null;
-        if (locked) savedText = "";
-        if (!persist(true)) {
-          plannerState = prior;
-          unreadable = locked;
-          if (locked) savedText = plannerStorage.read();
-          go("today");
-          notice("Restore failed. Your saved file hasn’t changed.");
-          return;
-        }
-        go("today");
-        notice(
-          plannerState.settings.alerts || plannerState.settings.card || plannerState.settings.daily
-            ? "Restored. Turn off reminders in any old copy."
-            : "Backup restored",
-        );
-        requestChannels();
-      }
-      return;
-  }
+  if (Object.hasOwn(plannerActions, actionName)) return plannerActions[actionName](value, actionName);
 }
 document.addEventListener("click", (event) => {
   let buttonElement = event.target.closest("[data-action]");

@@ -26,7 +26,7 @@ function showTemplates() {
     "templates",
     "Pick a starting point",
     supportingText("Change any part before saving.") +
-      `<div class="list">${templates.map(([lifeArea, title, time, minimum], index) => actionButton("template", badge(area(lifeArea).icon) + `<div class="grow"><b>${escapeMarkup(title)}</b>${supportingText(minimum + " min · " + escapeMarkup(area(lifeArea).name))}</div>` + icon("right", 20), "itemMain wide", index)).join("")}</div>`,
+      `<div class="list">${templates.map(([lifeArea, title, time, minutes], index) => actionButton("template", badge(area(lifeArea).icon) + `<div class="grow"><b>${escapeMarkup(title)}</b>${supportingText(minutes + " min · " + escapeMarkup(area(lifeArea).name))}</div>` + icon("right", 20), "itemMain wide", index)).join("")}</div>`,
   );
 }
 function weekdayPicker(routine) {
@@ -292,7 +292,6 @@ function areaEditor(identifier) {
   );
 }
 function parkingNote() {
-  const calendarDay = today();
   modalView(
     "parking",
     "Save a thought",
@@ -364,13 +363,13 @@ function settings() {
     form("settingsForm", body, "Save settings") +
       `<h3 class="section">Your data</h3>
     ${supportingText("Saved on this device. Backups include routines, journeys, evidence and notes in plain text. Keep them private.")}
-    ${native ? `<p id="lastExport" class="sub">${exportDate()}</p>` : ""}
+    ${native ? `<p id="lastExport" class="supportingText">${exportDate()}</p>` : ""}
     <div class="actions">${actionButton("export", "Export", "soft")}${actionButton("import", "Restore", "soft")}</div>
     ${plannerState.tasks.some((routine) => routine.importBatch) ? actionButton("imports", "Manage previous imports", "soft wide") : ""}
     ${plannerState.tasks.some((routine) => routine.sample) ? actionButton("samples", "Manage starter routines", "text wide") : ""}
     <details class="policy"><summary>Privacy policy</summary><h3>kotsukotsu privacy policy</h3>${privacy.map(([headingText, paragraph]) => title(headingText, 3) + `<p>${escapeMarkup(paragraph)}</p>`).join("")}</details>
     <details class="policy"><summary>Typeface & licence</summary><pre>${escapeMarkup(native?.fontLicence?.() || "Nunito · Copyright 2014 The Nunito Project Authors · SIL Open Font License 1.1")}</pre></details>
-    <p class="sub">kotsukotsu${native ? " · " + escapeMarkup(native.version()) + "<br>" + escapeMarkup(native.packageId()) : ""}</p>`,
+    <p class="supportingText">kotsukotsu${native ? " · " + escapeMarkup(native.version()) + "<br>" + escapeMarkup(native.packageId()) : ""}</p>`,
   );
   quietList();
 }
@@ -499,120 +498,127 @@ function showStory() {
     `<div class="scene"></div>${pages.map(([count, headingText, chapterText]) => `<article class="chapter">${supportingText(count ? `${count} done` : "Prologue")}${title(headingText, 3)}<p>${escapeMarkup(chapterText)}</p></article>`).join("")}`,
   );
 }
+function submitGuideTask({ data, formValues }) {
+  return saveGuideTask(formValues, data.getAll("days").map(Number));
+}
+function submitGuidePrompt({ formValues }) {
+  return finishGuide(formValues);
+}
+function submitTaskForm({ data }) {
+  return saveTask(data);
+}
+function submitAreaForm({ formValues }) {
+  if (!formValues.name.trim()) return formError("Give the area a name.");
+  if (
+    plannerState.areas.some(
+      (lifeArea) =>
+        lifeArea.id !== draft.id && lifeArea.name.toLowerCase() === formValues.name.trim().toLowerCase(),
+    )
+  )
+    return formError("That name is already in use.");
+  delete draft.importBatch;
+  Object.assign(draft, {
+    name: formValues.name.trim(),
+    why: formValues.why.trim(),
+    goal: +formValues.goal,
+    icon: formValues.icon,
+  });
+  if (!plannerState.areas.includes(draft)) plannerState.areas.push(draft);
+  areaIdentifier = draft.id;
+  saveAndClose("Saved");
+}
+function submitSettingsForm({ form, formValues }) {
+  if (formValues.quiet && formValues.from === formValues.to)
+    return formError("Choose different start and end times.");
+  if (formValues.daily && inQuiet(formValues, formValues.dailyAt))
+    return formError("Choose a daily nudge outside quiet hours.");
+  for (const element of form.elements)
+    if (element.name && !element.disabled)
+      plannerState.settings[element.name] = element.type === "checkbox" ? element.checked : element.value;
+  if (saveAndClose("Saved") && form.id === "settingsForm") requestChannels();
+}
+function submitParkForm({ formValues }) {
+  if (!formValues.text.trim()) return formError("Add a quick note first.");
+  const calendarDay = today(),
+    journalEntry = plannerState.journal[calendarDay] || {
+      energy: "",
+      text: "",
+    };
+  const more = [journalEntry.text, formValues.text.trim()].filter(Boolean).join("\n");
+  if (more.length > 2000) return formError("Today’s reflection is full. Shorten the note to fit.");
+  plannerState.journal[calendarDay] = {
+    ...journalEntry,
+    text: more,
+  };
+  if (saveAndClose("")) showFocus();
+  return;
+}
+function submitJournalForm({ formValues }) {
+  if (!formValues.energy && !formValues.text.trim())
+    return formError("Choose an energy level or add a note.");
+  plannerState.journal[draft] = {
+    text: formValues.text.trim(),
+    energy: formValues.energy || "",
+  };
+  saveAndClose("Saved");
+}
+function submitJumpForm({ formValues }) {
+  day = formValues.date;
+  saveAndClose("");
+}
+function submitMoveForm({ formValues }) {
+  const routine = draft;
+  if (routine.remind && formValues.time && inQuiet(plannerState.settings, formValues.time))
+    return formError(
+      "Quiet hours would mute this reminder. Change the time or clear it to move without an alert.",
+    );
+  if (formValues.date === routine.date) (plannerState.logs[routine.key] ??= {}).time = formValues.time;
+  else {
+    const sourceRoutine = original(routine.id);
+    let moved = {
+      ...sourceRoutine,
+      id: createIdentifier(),
+      repeat: "once",
+      time: formValues.time,
+      start: formValues.date,
+      until: "",
+      remind: !!formValues.time && sourceRoutine.remind,
+      sample: false,
+    };
+    plannerState.tasks.push(moved);
+    plannerState.logs[moved.id + "@" + formValues.date] = {
+      steps: routine.log.steps || [],
+    };
+    if (routine.log.held && formValues.date <= today())
+      plannerState.logs[moved.id + "@" + formValues.date].held = routine.log.held;
+    plannerState.logs[routine.key] = {
+      ...routine.log,
+      status: "skip",
+    };
+    delete plannerState.logs[routine.key].held;
+    if (plannerState.focus?.key === routine.key) plannerState.focus = null;
+    day = formValues.date;
+  }
+  saveAndClose("Saved");
+}
+const formHandlers = {
+  guideTask: submitGuideTask,
+  guidePrompt: submitGuidePrompt,
+  taskForm: submitTaskForm,
+  areaForm: submitAreaForm,
+  settingsForm: submitSettingsForm,
+  viewForm: submitSettingsForm,
+  parkForm: submitParkForm,
+  journalForm: submitJournalForm,
+  jumpForm: submitJumpForm,
+  moveForm: submitMoveForm,
+  paceForm: ({ form }) => savePace(form),
+  journeyForm: ({ form }) => JourneyView.save(form),
+};
 function saveForm(event) {
-  if (event.target.id === "planTextForm") return;
-  if (event.target.id === "paceForm") {
-    event.preventDefault();
-    return savePace(event.target);
-  }
-  if (event.target.id === "journeyForm") {
-    event.preventDefault();
-    return JourneyView.save(event.target);
-  }
+  const form = event.target;
+  if (!Object.hasOwn(formHandlers, form.id)) return;
   event.preventDefault();
-  let data = new FormData(event.target),
-    formValues = Object.fromEntries(data);
-  switch (event.target.id) {
-    case "guideTask":
-      return saveGuideTask(formValues, data.getAll("days").map(Number));
-    case "guidePrompt":
-      return finishGuide(formValues);
-    case "taskForm":
-      return saveTask(data);
-    case "areaForm": {
-      if (!formValues.name.trim()) return formError("Give the area a name.");
-      if (
-        plannerState.areas.some(
-          (lifeArea) =>
-            lifeArea.id !== draft.id && lifeArea.name.toLowerCase() === formValues.name.trim().toLowerCase(),
-        )
-      )
-        return formError("That name is already in use.");
-      delete draft.importBatch;
-      Object.assign(draft, {
-        name: formValues.name.trim(),
-        why: formValues.why.trim(),
-        goal: +formValues.goal,
-        icon: formValues.icon,
-      });
-      if (!plannerState.areas.includes(draft)) plannerState.areas.push(draft);
-      areaIdentifier = draft.id;
-      break;
-    }
-    case "settingsForm":
-    case "viewForm": {
-      if (formValues.quiet && formValues.from === formValues.to)
-        return formError("Choose different start and end times.");
-      if (formValues.daily && inQuiet(formValues, formValues.dailyAt))
-        return formError("Choose a daily nudge outside quiet hours.");
-      for (const element of event.target.elements)
-        if (element.name && !element.disabled)
-          plannerState.settings[element.name] = element.type === "checkbox" ? element.checked : element.value;
-      break;
-    }
-    case "parkForm": {
-      if (!formValues.text.trim()) return formError("Add a quick note first.");
-      const calendarDay = today(),
-        journalEntry = plannerState.journal[calendarDay] || {
-          energy: "",
-          text: "",
-        };
-      const more = [journalEntry.text, formValues.text.trim()].filter(Boolean).join("\n");
-      if (more.length > 2000) return formError("Today’s reflection is full. Shorten the note to fit.");
-      plannerState.journal[calendarDay] = {
-        ...journalEntry,
-        text: more,
-      };
-      if (saveAndClose("")) showFocus();
-      return;
-    }
-    case "journalForm":
-      if (!formValues.energy && !formValues.text.trim())
-        return formError("Choose an energy level or add a note.");
-      plannerState.journal[draft] = {
-        text: formValues.text.trim(),
-        energy: formValues.energy || "",
-      };
-      break;
-    case "jumpForm":
-      day = formValues.date;
-      break;
-    case "moveForm": {
-      const routine = draft;
-      if (routine.remind && formValues.time && inQuiet(plannerState.settings, formValues.time))
-        return formError(
-          "Quiet hours would mute this reminder. Change the time or clear it to move without an alert.",
-        );
-      if (formValues.date === routine.date) (plannerState.logs[routine.key] ??= {}).time = formValues.time;
-      else {
-        const sourceRoutine = original(routine.id);
-        let moved = {
-          ...sourceRoutine,
-          id: createIdentifier(),
-          repeat: "once",
-          time: formValues.time,
-          start: formValues.date,
-          until: "",
-          remind: !!formValues.time && sourceRoutine.remind,
-          sample: false,
-        };
-        plannerState.tasks.push(moved);
-        plannerState.logs[moved.id + "@" + formValues.date] = {
-          steps: routine.log.steps || [],
-        };
-        if (routine.log.held && formValues.date <= today())
-          plannerState.logs[moved.id + "@" + formValues.date].held = routine.log.held;
-        plannerState.logs[routine.key] = {
-          ...routine.log,
-          status: "skip",
-        };
-        delete plannerState.logs[routine.key].held;
-        if (plannerState.focus?.key === routine.key) plannerState.focus = null;
-        day = formValues.date;
-      }
-      break;
-    }
-  }
-  if (saveAndClose(event.target.id === "jumpForm" ? "" : "Saved") && event.target.id === "settingsForm")
-    requestChannels();
+  const data = new FormData(form);
+  return formHandlers[form.id]({ form, data, formValues: Object.fromEntries(data) });
 }

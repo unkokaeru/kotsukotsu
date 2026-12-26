@@ -126,7 +126,7 @@ async function readPlan(input) {
   current.existing = savedText;
   current.day = today();
   current.rows = PlanTransfer.analyse(current.plan, plannerState, current.remove);
-  current.ids = new Set(
+  current.selectedRows = new Set(
     current.rows.flatMap((row, index) =>
       row.disabled || row.renewAfter || row.source === "optional" ? [] : [index],
     ),
@@ -161,7 +161,7 @@ function planWhen(routine) {
   return [repeat + " · " + clock(routine.time) + " · " + routine.minutes + " min", ...limits].join("\n");
 }
 function reviewPlan() {
-  const { plan, rows, ids: identifiers } = planDraft;
+  const { plan, rows, selectedRows } = planDraft;
   let groups = new Map();
   for (const [index, importRow] of rows.entries()) {
     const areaKey = PlanTransfer.key(importRow.area);
@@ -204,7 +204,7 @@ function reviewPlan() {
       routine.mini ? "Small version · " + routine.mini : "",
     ].filter(Boolean);
     return `<section class="importRow">
-            <label><input type="checkbox" name="item" value="${index}" ${identifiers.has(index) ? "checked" : ""} ${importRow.disabled ? "disabled" : ""}>
+            <label><input type="checkbox" name="item" value="${index}" ${selectedRows.has(index) ? "checked" : ""} ${importRow.disabled ? "disabled" : ""}>
             <span class="grow"><b>${escapeMarkup(routine.title)}</b>${supportingText(escapeMarkup(planWhen(routine)))}${supportingText(escapeMarkup(why))}
             <span class="clash" id="hit${index}"></span></span></label>
             ${more.length ? `<details><summary>Details</summary><p>${more.map(escapeMarkup).join("<br>")}</p></details>` : ""}</section>`;
@@ -222,7 +222,7 @@ function reviewPlan() {
         ${untouched() ? check("removeExamples", "Remove unused examples", planDraft.remove, "Only the untouched starter routines will go.") : ""}
         <div class="actions">${actionButton("planAll", "Select all", "soft")}${actionButton("planNone", "Clear selection", "soft")}</div>
         <div id="planRows">${[...groups.values()].map((groupEntry) => `<h3 class="section">${escapeMarkup(groupEntry.name)}</h3><div class="panel">${groupEntry.rows.map(row).join("")}</div>`).join("")}</div>
-        <div class="planFooter"><div id="planStatus" class="sub" role="status"></div>
+        <div class="planFooter"><div id="planStatus" class="supportingText" role="status"></div>
         <div class="actions">${actionButton("planBack", "Back", "text")}${actionButton("planAdd", "Add selected", "primary")}</div></div>`,
     "setup",
   );
@@ -235,18 +235,25 @@ function updateReview() {
     reviewData.remove = examples.checked;
     reviewData.rows = PlanTransfer.analyse(reviewData.plan, plannerState, reviewData.remove);
     for (const [index, importRow] of reviewData.rows.entries())
-      if (importRow.disabled) reviewData.ids.delete(index);
+      if (importRow.disabled) reviewData.selectedRows.delete(index);
     return reviewPlan();
   }
-  reviewData.ids = new Set(
-    [...document.querySelectorAll("#planRows input:checked:not(:disabled)")].map((event) => +event.value),
+  reviewData.selectedRows = new Set(
+    [...document.querySelectorAll("#planRows input:checked:not(:disabled)")].map(
+      (checkbox) => +checkbox.value,
+    ),
   );
-  const hits = PlanTransfer.clashes(reviewData.rows, plannerState, reviewData.ids, reviewData.remove);
+  const hits = PlanTransfer.clashes(
+    reviewData.rows,
+    plannerState,
+    reviewData.selectedRows,
+    reviewData.remove,
+  );
   reviewData.rows.forEach(
     (importRow, index) =>
       (findElement("#hit" + index).textContent = hits.has(index) ? "Overlaps " + hits.get(index) : ""),
   );
-  const selectedCount = reviewData.ids.size;
+  const selectedCount = reviewData.selectedRows.size;
   findElement("#planStatus").textContent = hits.size
     ? "Check the overlaps marked below each routine."
     : selectedCount
@@ -258,7 +265,7 @@ function updateReview() {
 }
 function addPlan() {
   const reviewData = planDraft;
-  if (!reviewData || !reviewData.ids.size) return;
+  if (!reviewData || !reviewData.selectedRows.size) return;
   if (reviewData.existing !== savedText || reviewData.day !== today()) {
     importPlan(true);
     return formError("Your plan or date changed. Preview again before adding.");
@@ -268,7 +275,7 @@ function addPlan() {
     result = PlanTransfer.merge(
       plannerState,
       reviewData.plan,
-      reviewData.ids,
+      reviewData.selectedRows,
       reviewData.remove,
       createIdentifier,
     );

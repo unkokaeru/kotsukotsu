@@ -18,7 +18,7 @@
 .journeyPath .bar,.journeyRow .bar,.journeyBox .bar{margin:10px 0 6px}
 .journeyGroup{overflow:hidden}
 .journeyRow+.journeyRow,.heldRow+.heldRow{border-top:1px solid var(--line)}
-.journeyRow .sub{font-weight:600}
+.journeyRow .supportingText{font-weight:600}
 .journeyTree{margin:18px 0}
 .journeyMap{position:relative;background:var(--mint);border:1px solid var(--border)}
 .journeyMap svg{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:var(--green);stroke-width:2}
@@ -27,7 +27,7 @@
 .journeyQuest{position:relative;padding:10px 0;gap:10px}
 .journeyQuest .grow{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:14px}
 .journeyQuest.won .grow{background:var(--mint);border-color:var(--border)}
-.journeyQuest.branch .grow{margin-left:9px}
+
 .journeyNode{background:var(--card);border:2px solid var(--green);color:var(--green);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none;z-index:1}
 .journeyQuest.won .journeyNode{background:var(--green);color:var(--on)}
 .journeyQuest:before,.journeyQuest:after{content:"";position:absolute;left:16px;top:0;height:100%;width:2px;background:var(--border)}
@@ -35,8 +35,8 @@
 .journeyQuest:last-child:before{height:50%}
 .journeyQuest:only-child:before{display:none}
 .journeyQuest:after{top:50%;height:2px;width:28px}
-.journeyQuest.branch:after{width:37px}
-.journeyBranch{color:var(--green);display:flex;gap:4px;align-items:center;margin-bottom:4px}
+
+
 .journeyPaper{border-top:5px solid var(--green);margin:14px 0}
 .journeyPaper p,.journeyBox p{line-height:1.6;white-space:pre-line}
 .journeyPeriods{display:grid;grid-template-columns:2fr 3fr;gap:10px}
@@ -49,7 +49,7 @@
 .paceChoice{display:flex;gap:12px;align-items:center;padding:13px 6px;border-bottom:1px solid var(--line);font-weight:800}
 .paceChoice input{flex:none;width:22px;height:22px;accent-color:var(--green)}
 .journeyPick+.journeyPick{margin-top:12px}
-.journeyPick .sub{padding:4px 0}
+.journeyPick .supportingText{padding:4px 0}
 .outcome .feature{display:flex;margin:8px 0 16px}
 .journey .section,.journey .line{flex-wrap:wrap}
 .journey textarea{resize:vertical}
@@ -57,7 +57,7 @@
 .journey .journeyGroup button{border-radius:0}
 .journey .wide{white-space:normal}
 .large .journeyTabs button{font-size:.82em}
-@media(max-width:360px){.journeyQuest{gap:6px}.journeyQuest.branch .grow{margin-left:3px}.journeyQuest .grow,.journeyRow,.journeyPath,.journeyBox{padding:12px}.journeyQuest:after{max-width:22px}.journeyHero{padding:13px}.journeyPeriods{grid-template-columns:1fr}.journeyPeriods .field{margin-top:4px}}
+@media(max-width:360px){.journeyQuest{gap:6px}.journeyQuest .grow,.journeyRow,.journeyPath,.journeyBox{padding:12px}.journeyQuest:after{max-width:22px}.journeyHero{padding:13px}.journeyPeriods{grid-template-columns:1fr}.journeyPeriods .field{margin-top:4px}}
 .journeyTools{gap:7px;flex-shrink:0}
 .journeyJump{padding:0 12px;border-radius:22px;font-size:.91em;height:44px;gap:6px}
 .journeyExperience{width:100%;text-align:left;gap:12px;border:1px solid var(--border);background:var(--card);border-radius:20px;padding:14px;margin-top:10px}
@@ -78,10 +78,10 @@
 .journeyQuest .grow b,.journeyPath .grow b,.journeyTools,.journeyBack{overflow-wrap:anywhere}
 .journeyQuest .grow b{display:block}
 .journeyQuest .grow .journeyTrail{margin-top:0}
-.journeyQuest .grow .sub{margin-top:5px}
+.journeyQuest .grow .supportingText{margin-top:5px}
 .journeyRow .journeyMeter{margin-top:5px}
 .journey .journeyMap{margin-top:12px}
-.journey .journeyBox .sub,.journey .journeyQuest .sub{overflow-wrap:anywhere}
+.journey .journeyBox .supportingText,.journey .journeyQuest .supportingText{overflow-wrap:anywhere}
 .journey .journeyNode{flex-shrink:0}
 .journey .inner>.journeyRow{padding:12px 2px;color:var(--green)}
 @media(max-width:370px){.journeyJump{padding:0 10px}.journeyJump .pixel,.sky .brand .pixel{display:none}.journeyPin{font-size:.87em}.sky .brand{font-size:1em}.large .sky{padding-inline:12px}.large .journeyNode{font-size:.72em}}

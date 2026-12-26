@@ -1,5 +1,13 @@
 "use strict";
-function createSchedule({ today, parseCalendarDate, daysBetween, formatCalendarDate, parseClockMinutes }) {
+function createSchedule({
+  today,
+  parseCalendarDate,
+  daysBetween,
+  formatCalendarDate,
+  parseClockMinutes,
+  finished,
+  closed,
+}) {
   const recurrenceRules = {
     once: (routine, calendarDay) => calendarDay === routine.start,
     daily: () => true,
@@ -35,8 +43,7 @@ function createSchedule({ today, parseCalendarDate, daysBetween, formatCalendarD
       });
     plannerData.tasks[plannerData.tasks.indexOf(routine)] = newTask;
   }
-  const finished = (checkIn) => checkIn?.status === "done" || checkIn?.status === "mini";
-  const closed = (checkIn) => finished(checkIn) || checkIn?.status === "skip";
+
   function schedule(plannerData, calendarDay, area = "", currentDay = today()) {
     const items = [];
     for (let currentRoutine of plannerData.tasks) {
@@ -91,6 +98,6 @@ function createSchedule({ today, parseCalendarDate, daysBetween, formatCalendarD
     );
   }
 
-  return { occurs, schedule, choose, revise, repeats, finished, closed };
+  return { occurs, schedule, choose, revise, repeats };
 }
 if (typeof module !== "undefined") module.exports = createSchedule;

@@ -112,7 +112,7 @@ const iconButton = (actionName, name, label, fieldValue = "", classNames = "") =
   actionButton(actionName, icon(name), "icon " + classNames, fieldValue, label);
 const line = (leadingContent, trailingContent, classNames = "") =>
   `<div class="line ${classNames}">${leadingContent}${trailingContent}</div>`;
-const supportingText = (content) => `<div class="sub">${content}</div>`;
+const supportingText = (content) => `<div class="supportingText">${content}</div>`;
 const title = (headingText, level = 2) => `<h${level}>${escapeMarkup(headingText)}</h${level}>`;
 const empty = (text, action = "", imageName = "leaf") =>
   `<div class="empty panel">${sprite(imageName, 36)}<p>${escapeMarkup(text)}</p>${action}</div>`;
@@ -263,11 +263,14 @@ function todayPage() {
         ${actionButton("calendar", `<h1>${label}${icon("down", 22)}</h1><span>${longDate(day)}</span>`, "dateTitle", "", "Choose date")}
     </header>`;
   let items = schedule(plannerState, day),
-    count = items.filter((index) => finished(index.log)).length,
-    total = items.filter((index) => index.log.status !== "skip").length;
+    count = items.filter((scheduledTask) => finished(scheduledTask.log)).length,
+    total = items.filter((scheduledTask) => scheduledTask.log.status !== "skip").length;
   let chosen = now ? choose(items, plannerState.focus, day) : null;
-  let rest = items.filter((index) => index !== chosen && !closed(index.log) && (!now || !index.log.held)),
-    done = items.filter((index) => closed(index.log));
+  let rest = items.filter(
+      (scheduledTask) =>
+        scheduledTask !== chosen && !closed(scheduledTask.log) && (!now || !scheduledTask.log.held),
+    ),
+    done = items.filter((scheduledTask) => closed(scheduledTask.log));
   let low = now && lightToday(chosen);
   const labelRight = `<div class="row">${total ? `<b class="counter">${count} / ${total} done</b>` : ""}${iconButton("view", "sliders", "Day options")}</div>`;
   let starter = plannerState.tasks.length && plannerState.tasks.every((routine) => routine.sample);

@@ -1,8 +1,10 @@
 "use strict";
 function createCalendar() {
-  const pad = (component) => String(component).padStart(2, "0");
+  const twoDigits = (component) => String(component).padStart(2, "0");
   const formatCalendarDate = (calendarDay) =>
-    [calendarDay.getFullYear(), pad(calendarDay.getMonth() + 1), pad(calendarDay.getDate())].join("-");
+    [calendarDay.getFullYear(), twoDigits(calendarDay.getMonth() + 1), twoDigits(calendarDay.getDate())].join(
+      "-",
+    );
   const today = () => formatCalendarDate(new Date());
   const parseCalendarDate = (dateText) => new Date(dateText + "T12:00:00");
   const addDays = (dateText, dayOffset) => {
@@ -22,11 +24,11 @@ function createCalendar() {
     );
   const parseClockMinutes = (clockTime) => +clockTime.slice(0, 2) * 60 + Number(clockTime.slice(-2));
   const formatClockMinutes = (totalMinutes) =>
-    pad(Math.floor(totalMinutes / 60)) + ":" + pad(totalMinutes % 60);
+    twoDigits(Math.floor(totalMinutes / 60)) + ":" + twoDigits(totalMinutes % 60);
   const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   return {
-    pad,
+    twoDigits,
     formatCalendarDate,
     today,
     parseCalendarDate,

@@ -37,11 +37,11 @@ const journeyModel = require("../app/assets/journey-model"),
     );
   const shot = async (screenshotName) => {
     if (process.env.KOTSU_SHOTS && !privateMode) {
-      fileSystem.mkdirSync(".tools/qa14", {
+      fileSystem.mkdirSync(".tools/journey-screenshots", {
         recursive: true,
       });
       await browserPage.screenshot({
-        path: ".tools/qa14/" + screenshotName + ".png",
+        path: ".tools/journey-screenshots/" + screenshotName + ".png",
       });
     }
   };

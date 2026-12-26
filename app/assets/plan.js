@@ -12,20 +12,7 @@ const PlanTransfer = (() => {
         };
   const format = "kotsukotsu.plan/1";
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const symbols = [
-    "drop",
-    "house",
-    "book",
-    "heart",
-    "case",
-    "leaf",
-    "star",
-    "cup",
-    "moon",
-    "apple",
-    "sun",
-    "cat",
-  ];
+  const { icons, closed } = typeof module !== "undefined" ? require("./planner-rules") : PlannerRules;
   const prompt =
     () => `Today is ${core.today()} in my local time. Help me turn my commitments and habits into an editable kotsukotsu plan. Ask me first about my fixed times, repeat days, goals, constraints and what makes starting difficult. Use my answers. Don’t look things up or contact anyone. If something is unclear, ask or leave it in notes. Keep names and sensitive details out unless I choose to include them.
 
@@ -120,10 +107,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         ["fixed", "suggested", "optional"].includes(source),
         "Source must be fixed, suggested or optional.",
       );
-      check(
-        importRow.icon === undefined || symbols.includes(importRow.icon),
-        "Remove the unrecognised icon.",
-      );
+      check(importRow.icon === undefined || icons.includes(importRow.icon), "Remove the unrecognised icon.");
       check(
         Number.isInteger(importRow.minutes) && importRow.minutes > 0 && importRow.minutes <= 1440,
         "Enter minutes as a whole number from 1 to 1440.",
@@ -325,7 +309,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         if (!core.occurs(routine, calendarDay)) continue;
         const log = index < 0 ? state.logs[routine.id + "@" + calendarDay] : null;
         const time = log?.time ?? routine.time;
-        if (!time || ["done", "skip", "mini"].includes(log?.status)) continue;
+        if (!time || closed(log)) continue;
         const start = Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
         blocks.push({
           start,
