@@ -18,7 +18,7 @@ function createBackup({
   function validBackup(plannerData) {
     const isIdentifier = (item) =>
       typeof item === "string" && /^[a-z0-9_-]{1,64}$/i.test(item) && !(item in Object.prototype);
-    const isText = (item, count = 200) => typeof item === "string" && item.length <= count;
+    const isText = (item, maximumLength = 200) => typeof item === "string" && item.length <= maximumLength;
     const day = (item) =>
       isText(item, 10) &&
       /^\d{4}-\d{2}-\d{2}$/.test(item) &&
@@ -50,7 +50,7 @@ function createBackup({
       const key = (entryKey) =>
         tasks.has(entryKey.slice(0, -11)) && entryKey.at(-11) === "@" && day(entryKey.slice(-10));
       const flags = (item, names) =>
-        names.every((taskKey) => item[taskKey] === undefined || typeof item[taskKey] === "boolean");
+        names.every((flagName) => item[flagName] === undefined || typeof item[flagName] === "boolean");
       const isValidTask = (routine) =>
         (routine.skill === undefined || isText(routine.skill, 60)) &&
         (routine.importBatch === undefined ||
@@ -69,11 +69,11 @@ function createBackup({
         routine.minutes > 0 &&
         Array.isArray(routine.steps) &&
         routine.steps.length <= 30 &&
-        routine.steps.every((item) => isText(item, 160)) &&
+        routine.steps.every((stepText) => isText(stepText, 160)) &&
         repeats.includes(routine.repeat) &&
         Array.isArray(routine.days) &&
         (routine.repeat !== "weekly" || routine.days.length > 0) &&
-        routine.days.every((item) => isBoundedInteger(item, 6)) &&
+        routine.days.every((weekday) => isBoundedInteger(weekday, 6)) &&
         isBoundedInteger(routine.every, 365) &&
         routine.every >= 1 &&
         isBoundedInteger(routine.lead, 60);
@@ -94,7 +94,8 @@ function createBackup({
         (checkIn.status === undefined || ["open", "skip", "done", "mini"].includes(checkIn.status)) &&
         (checkIn.when === undefined || Number.isFinite(checkIn.when)) &&
         (checkIn.steps === undefined ||
-          (Array.isArray(checkIn.steps) && checkIn.steps.every((item) => isBoundedInteger(item, 29))));
+          (Array.isArray(checkIn.steps) &&
+            checkIn.steps.every((stepIndex) => isBoundedInteger(stepIndex, 29))));
       const isValidFocus = (focus) =>
         focus == null ||
         (isObject(focus) &&
@@ -107,12 +108,12 @@ function createBackup({
         isObject(settings) &&
         flags(settings, ["card", "daily", "hideJourney"]) &&
         (settings.dailyAt === undefined || time(settings.dailyAt)) &&
-        Object.keys(initial(true).settings).every((taskKey) =>
-          taskKey === "hideTimer" && settings[taskKey] === undefined
+        Object.keys(initial(true).settings).every((settingName) =>
+          settingName === "hideTimer" && settings[settingName] === undefined
             ? true
-            : ["from", "to"].includes(taskKey)
-              ? time(settings[taskKey])
-              : typeof settings[taskKey] === "boolean",
+            : ["from", "to"].includes(settingName)
+              ? time(settings[settingName])
+              : typeof settings[settingName] === "boolean",
         );
 
       return (
@@ -131,11 +132,12 @@ function createBackup({
         ) &&
         plannerData.tasks.every(isValidTask) &&
         Object.entries(plannerData.versions).every(
-          ([taskKey, value]) =>
-            tasks.has(taskKey) &&
-            Array.isArray(value) &&
-            value.every(
-              (record) => day(record.before) && record.task.id === taskKey && isValidTask(record.task),
+          ([routineIdentifier, revisions]) =>
+            tasks.has(routineIdentifier) &&
+            Array.isArray(revisions) &&
+            revisions.every(
+              (record) =>
+                day(record.before) && record.task.id === routineIdentifier && isValidTask(record.task),
             ),
         ) &&
         Object.entries(plannerData.logs).every(isValidCheckIn) &&

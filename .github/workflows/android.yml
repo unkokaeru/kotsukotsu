@@ -17,7 +17,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Check planner and import rules
-        run: node --test tests/model.test.js tests/plan.test.js tests/journey.test.js
+        run: npm test
+      - name: Check Android recurrence against the planner cases
+        run: |
+          & "$env:JAVA_HOME_17_X64/bin/javac.exe" -d build/recurrence app/source/app/kotsukotsu/Recurrence.java tests/RecurrenceTest.java
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:JAVA_HOME_17_X64/bin/java.exe" -cp build/recurrence app.kotsukotsu.RecurrenceTest
+      - name: Check browser workflows
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:BROWSER_PATH = "$env:ProgramFiles/Google/Chrome/Application/chrome.exe"
+          npm run test:browser
       - name: Compile Android with a disposable key
         if: github.ref_type != 'tag'
         run: ./build.ps1 -Release -UseInstalledAndroidTools -DisposableKey

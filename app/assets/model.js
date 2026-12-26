@@ -1,7 +1,8 @@
 "use strict";
+const { icons, finished, closed } = typeof module !== "undefined" ? require("./planner-rules") : PlannerRules;
 const journeyModel = typeof module !== "undefined" ? require("./journey-model") : Journey;
 const {
-  pad,
+  twoDigits,
   formatCalendarDate,
   today,
   parseCalendarDate,
@@ -13,12 +14,12 @@ const {
   formatClockMinutes,
   week,
 } = (typeof module !== "undefined" ? require("./calendar") : createCalendar)();
-const { icons, starterAreas, templates, createIdentifier, task, fromTemplate, initial } = (
+const { starterAreas, templates, createIdentifier, task, fromTemplate, initial } = (
   typeof module !== "undefined" ? require("./routines") : createRoutines
 )({ today, parseCalendarDate });
-const { occurs, schedule, choose, revise, repeats, finished, closed } = (
+const { occurs, schedule, choose, revise, repeats } = (
   typeof module !== "undefined" ? require("./schedule") : createSchedule
-)({ today, parseCalendarDate, daysBetween, formatCalendarDate, parseClockMinutes });
+)({ today, parseCalendarDate, daysBetween, formatCalendarDate, parseClockMinutes, finished, closed });
 const { results, updatedCheckIn, applyTaskStatus } = (
   typeof module !== "undefined" ? require("./progress") : createProgress
 )({

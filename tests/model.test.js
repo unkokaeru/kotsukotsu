@@ -235,3 +235,51 @@ test("historical schedules use the supplied revision date", () => {
   assert.equal(schedule(state, "2040-01-31", "", "2040-02-01")[0].title, "Original");
   assert.equal(schedule(state, "2040-02-01", "", "2040-02-01")[0].title, "Revised");
 });
+test("the planner and Android reminders follow the same recurrence cases", () => {
+  const scenarios = require("node:fs")
+    .readFileSync(require("node:path").join(__dirname, "recurrence.csv"), "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .slice(1);
+  for (const scenario of scenarios) {
+    const [repeat, start, until, interval, weekdays, day, expected] = scenario.split(",");
+    const days = weekdays ? weekdays.split(" ").map(Number) : [];
+    assert.equal(
+      occurs({ repeat, start, until, every: Number(interval), days }, day),
+      expected === "true",
+      scenario,
+    );
+  }
+});
+test("earlier exports preserve achievements, revisions, focus and held timers without hideTimer", () => {
+  const backup = structuredClone(require("./previous-backup.json"));
+  delete backup.settings.hideTimer;
+  backup.journey = {
+    ...require("../app/assets/journey-model").blank(),
+    paths: [
+      {
+        id: "garden",
+        name: "Garden",
+        nodes: [
+          {
+            id: "seed",
+            kind: "title",
+            title: "Gardener",
+            name: "Grow a plant",
+            challenge: "Grow from seed",
+            proof: "First leaf",
+            when: "2024-02-10",
+          },
+        ],
+      },
+    ],
+  };
+  backup.versions.first = [{ before: "2024-02-01", task: { ...backup.tasks[0], title: "Water seeds" } }];
+  backup.logs["first@2024-02-02"] = { held: { duration: 60000, left: 4000 } };
+  backup.focus = { key: "first@2024-02-03", duration: 60000, left: 12000, end: 0 };
+  assert.ok(validBackup(backup));
+  assert.equal(schedule(backup, "2024-01-30", "", "2024-02-03").length, 0);
+  assert.equal(schedule(backup, "2024-02-02", "", "2024-02-03")[0].log.held.left, 4000);
+  backup.focus.key = "first@2024-02-02";
+  assert.equal(validBackup(backup), false);
+});

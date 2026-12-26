@@ -22,12 +22,12 @@ const journeyModel = require("../app/assets/journey-model"),
   browserPage.setDefaultTimeout(3800);
   let privateMode = false;
   const first = (selector) => browserPage.locator(selector).first();
-  const evaluatePage = (inputText) => browserPage.evaluate(inputText);
-  const actionName = (actionType, value = "") =>
+  const evaluatePage = (expression) => browserPage.evaluate(expression);
+  const clickAction = (actionType, value = "") =>
     first(
-      ':not([inert] *)[data-act="' + actionType + '"]' + (value ? '[data-v="' + value + '"]' : ""),
+      ':not([inert] *)[data-action="' + actionType + '"]' + (value ? '[data-value="' + value + '"]' : ""),
     ).click();
-  const field = (milestone) => first('[name="' + milestone + '"]');
+  const field = (fieldName) => first('[name="' + fieldName + '"]');
   const save = () => first('button[type="submit"]').click();
   const fit = async () =>
     assert.ok(
@@ -35,13 +35,13 @@ const journeyModel = require("../app/assets/journey-model"),
         "['#device','#page','.sheet','.inner'].every(selector=>!findElement(selector)||findElement(selector).scrollWidth<=findElement(selector).clientWidth+2)",
       ),
     );
-  const shot = async (milestone) => {
+  const shot = async (screenshotName) => {
     if (process.env.KOTSU_SHOTS && !privateMode) {
-      fileSystem.mkdirSync(".tools/qa14", {
+      fileSystem.mkdirSync(".tools/journey-screenshots", {
         recursive: true,
       });
       await browserPage.screenshot({
-        path: ".tools/qa14/" + milestone + ".png",
+        path: ".tools/journey-screenshots/" + screenshotName + ".png",
       });
     }
   };
@@ -51,10 +51,10 @@ const journeyModel = require("../app/assets/journey-model"),
   };
   try {
     await browserPage.goto(fileAddress(path.resolve("app/assets/index.html")).href);
-    await actionName("guideSkip");
+    await clickAction("guideSkip");
     const oldPlan = await evaluatePage("JSON.stringify(plannerState.tasks)");
-    await actionName("view");
-    await actionName("pace");
+    await clickAction("view");
+    await clickAction("pace");
     await first('input[value="rest"]').check();
     await shot("pace");
     await save();
@@ -63,175 +63,175 @@ const journeyModel = require("../app/assets/journey-model"),
     assert.equal(await evaluatePage('lightToday({planSource:"fixed"})'), false);
     await evaluatePage("plannerState.pace.date=addDays(today(),-1);commit()");
     assert.equal(await evaluatePage("pace()"), "auto");
-    await actionName("start");
+    await clickAction("start");
     const taskKey = await evaluatePage("plannerState.focus.key");
-    await actionName("extend");
-    await actionName("holdTask");
+    await clickAction("extend");
+    await clickAction("holdTask");
     await fit();
     await browserPage.reload();
-    assert.ok(await browserPage.evaluate((localTaskKey) => !!plannerState.logs[localTaskKey].held, taskKey));
-    await actionName("start");
+    assert.ok(await browserPage.evaluate((sessionKey) => !!plannerState.logs[sessionKey].held, taskKey));
+    await clickAction("start");
     const secondKey = await evaluatePage("plannerState.focus.key");
     assert.notEqual(taskKey, secondKey);
-    await actionName("close");
-    await actionName("start", taskKey);
-    await actionName("switch");
+    await clickAction("close");
+    await clickAction("start", taskKey);
+    await clickAction("switch");
     assert.equal(await evaluatePage("plannerState.focus.key"), taskKey);
-    assert.ok(
-      await browserPage.evaluate((localTaskKey) => !!plannerState.logs[localTaskKey].held, secondKey),
-    );
-    await actionName("finishSession");
+    assert.ok(await browserPage.evaluate((sessionKey) => !!plannerState.logs[sessionKey].held, secondKey));
+    await clickAction("finishSession");
     assert.equal(await evaluatePage("plannerState.focus.end"), 0);
     await shot("outcome");
-    await actionName("continueSession");
+    await clickAction("continueSession");
     await evaluatePage("plannerState.focus.end=Date.now()-5;tick()");
     assert.equal(await evaluatePage("modal"), "outcome");
-    await actionName("extend");
-    await actionName("finishSession");
-    await actionName("stop");
+    await clickAction("extend");
+    await clickAction("finishSession");
+    await clickAction("stop");
     assert.ok(
-      await browserPage.evaluate((localTaskKey) => !closed(plannerState.logs[localTaskKey] || {}), taskKey),
+      await browserPage.evaluate((sessionKey) => !closed(plannerState.logs[sessionKey] || {}), taskKey),
     );
-    await actionName("start", secondKey);
-    await actionName("finishSession");
-    await actionName("completeSession");
-    await actionName("nav", "today");
+    await clickAction("start", secondKey);
+    await clickAction("finishSession");
+    await clickAction("completeSession");
+    await clickAction("nav", "today");
     await shot("today");
-    await actionName("jrPaths");
+    await clickAction("journey:Paths");
     await fit();
-    await actionName("jrXP");
+    await clickAction("journey:Experience");
     await fit();
     await shot("xp");
-    await actionName("jrBack");
-    await actionName("jrProfile");
+    await clickAction("journey:Back");
+    await clickAction("journey:Profile");
     await field("name").fill("Sora");
     await field("roles").fill("Maker, Reader");
     await save();
-    await actionName("jrPresets");
-    await actionName("jrPreset", "0");
-    await actionName("jrTake");
+    await clickAction("journey:Presets");
+    await clickAction("journey:Preset", "0");
+    await clickAction("journey:Take");
     await fit();
     await shot("tree");
-    const isIdentifier = async (index) =>
+    const milestoneIdentifier = async (index) =>
       evaluatePage("plannerState.journey.paths[0].nodes[" + index + "].id");
-    await actionName("jrQuest", await isIdentifier(0));
-    assert.equal(await browserPage.locator('[data-act="jrRecord"]').count(), 0);
-    await actionName("jrBulk");
+    await clickAction("journey:Quest", await milestoneIdentifier(0));
+    assert.equal(await browserPage.locator('[data-action="journey:Record"]').count(), 0);
+    await clickAction("journey:Bulk");
     await field("lines").fill("New research\nViva");
     await save();
-    await actionName("jrQuest", await isIdentifier(11));
-    await actionName("jrBulk");
+    await clickAction("journey:Quest", await milestoneIdentifier(11));
+    await clickAction("journey:Bulk");
     await field("lines").fill("Prepare\nRevise");
     await save();
-    await actionName("jrQuest", await isIdentifier(13));
-    await actionName("jrDone");
-    await actionName("jrQuest", await isIdentifier(14));
-    await actionName("jrDone");
-    await actionName("jrDone");
-    await actionName("jrQuest", await isIdentifier(12));
-    await actionName("jrDone");
+    await clickAction("journey:Quest", await milestoneIdentifier(13));
+    await clickAction("journey:Done");
+    await clickAction("journey:Quest", await milestoneIdentifier(14));
+    await clickAction("journey:Done");
+    await clickAction("journey:Done");
+    await clickAction("journey:Quest", await milestoneIdentifier(12));
+    await clickAction("journey:Done");
     assert.equal(await evaluatePage("Journey.earned(Journey.facts(plannerState,today())).length"), 0);
-    await actionName("jrQuest", await isIdentifier(1));
-    await actionName("jrEditQuest");
+    await clickAction("journey:Quest", await milestoneIdentifier(1));
+    await clickAction("journey:EditQuest");
     await field("link").selectOption({
       index: 1,
     });
     await save();
-    await actionName("jrBack");
+    await clickAction("journey:Back");
     await fit();
     await shot("branch");
-    await actionName("jrQuest", await isIdentifier(4));
-    await actionName("jrEditQuest");
+    await clickAction("journey:Quest", await milestoneIdentifier(4));
+    await clickAction("journey:EditQuest");
     await field("due").fill("2030-05-01");
     await save();
-    await actionName("jrTree");
-    await browserPage.fill("#jFind", "intermediate");
-    assert.equal(await browserPage.locator("#jResults .jQuest").count(), 1);
-    await actionName("jrQuest", await isIdentifier(4));
+    await clickAction("journey:Tree");
+    await browserPage.fill("#journeyFind", "intermediate");
+    assert.equal(await browserPage.locator("#journeyResults .journeyQuest").count(), 1);
+    await clickAction("journey:Quest", await milestoneIdentifier(4));
     assert.equal(await evaluatePage("plannerState.journey.paths[0].nodes[4].due"), "2030-05-01");
     for (const index of [2, 3, 1, 4, 6, 8, 9, 10, 7, 5]) {
-      await evaluatePage("JourneyView.act('Quest',plannerState.journey.paths[0].nodes[" + index + "].id)");
-      await actionName("jrDone");
+      await evaluatePage(
+        "JourneyView.handleAction('Quest',plannerState.journey.paths[0].nodes[" + index + "].id)",
+      );
+      await clickAction("journey:Done");
     }
-    await evaluatePage("JourneyView.act('Quest',plannerState.journey.paths[0].nodes[0].id)");
+    await evaluatePage("JourneyView.handleAction('Quest',plannerState.journey.paths[0].nodes[0].id)");
     assert.equal(await evaluatePage("Journey.facts(plannerState,today()).wins.length"), 0);
-    await actionName("jrRecord");
+    await clickAction("journey:Record");
     await save();
     assert.ok(await first(".error").isVisible());
     await field("proof").fill("Private result");
     await field("confirm").check();
     await save();
     assert.equal(await evaluatePage("Journey.facts(plannerState,today()).wins.length"), 1);
-    await actionName("jrEquip");
+    await clickAction("journey:Equip");
     await fit();
     await shot("profile");
-    await actionName("jrXP");
+    await clickAction("journey:Experience");
     await fit();
     await shot("practice");
-    await actionName("jrBack");
-    await actionName("jrTree");
-    await actionName("jrShare");
-    const shared = await first("#jCopy").inputValue();
+    await clickAction("journey:Back");
+    await clickAction("journey:Tree");
+    await clickAction("journey:Share");
+    const shared = await first("#journeyCopy").inputValue();
     assert.ok(!shared.includes("2030-05-01"));
     assert.ok(!shared.includes("Private result"));
     assert.ok(!shared.includes("Sora"));
     assert.equal(journeyModel.parse(shared)[0].nodes.length, 15);
-    await actionName("jrBack");
+    await clickAction("journey:Back");
     await evaluatePage("window.kotsuBack()");
-    await actionName("jrBook");
-    await actionName("jrMemory");
+    await clickAction("journey:Book");
+    await clickAction("journey:Memory");
     await field("text").fill("My year in my own words.");
     await save();
     await fit();
     await shot("chapter");
-    await actionName("jrCopyStory");
-    assert.match(await first("#jCopy").inputValue(), /my own words/);
-    await actionName("jrBack");
-    await actionName("jrTitles");
-    await actionName("jrShelf");
-    await browserPage.fill("#jSearch", "doctorate");
-    await actionName("jrIdea");
+    await clickAction("journey:CopyStory");
+    assert.match(await first("#journeyCopy").inputValue(), /my own words/);
+    await clickAction("journey:Back");
+    await clickAction("journey:Titles");
+    await clickAction("journey:Shelf");
+    await browserPage.fill("#journeySearch", "doctorate");
+    await clickAction("journey:Idea");
     await save();
     assert.equal(await evaluatePage("plannerState.journey.paths.length"), 2);
-    await actionName("jrRecord");
+    await clickAction("journey:Record");
     await field("proof").fill("Evidence of conferral");
     await field("confirm").check();
     await save();
-    await actionName("jrReopen");
-    await actionName("jrDoReopen");
-    await actionName("jrQuest", await evaluatePage("plannerState.journey.paths[1].nodes[0].id"));
-    await actionName("jrRemove");
-    await actionName("jrDoRemove");
+    await clickAction("journey:Reopen");
+    await clickAction("journey:DoReopen");
+    await clickAction("journey:Quest", await evaluatePage("plannerState.journey.paths[1].nodes[0].id"));
+    await clickAction("journey:Remove");
+    await clickAction("journey:DoRemove");
     assert.equal(await evaluatePage("plannerState.journey.paths[1].nodes.length"), 0);
-    await actionName("jrBack");
-    await actionName("jrNewPath");
+    await clickAction("journey:Back");
+    await clickAction("journey:NewPath");
     await field("name").fill("Weekend <art>");
     await save();
-    await actionName("jrNewQuest");
+    await clickAction("journey:NewQuest");
     await field("name").fill("One drawing");
     await field("challenge").fill("Draw one animal");
     await save();
     await fit();
-    await actionName("jrBack");
-    await actionName("jrGoal");
+    await clickAction("journey:Back");
+    await clickAction("journey:Goal");
     await field("name").fill("Solo show");
     await field("title").fill("Artist");
     await field("challenge").fill("Present an exhibition");
     await save();
     assert.equal(await evaluatePage("plannerState.journey.paths[2].nodes[1].within"), 0);
-    assert.equal(await browserPage.locator('[data-act="jrRecord"]').count(), 0);
-    await actionName("close");
+    assert.equal(await browserPage.locator('[data-action="journey:Record"]').count(), 0);
+    await clickAction("close");
     const old = await evaluatePage("savedText");
     await evaluatePage("localStorage.clear()");
     await browserPage.reload();
-    await actionName("bring");
+    await clickAction("bring");
     await paste(shared);
-    await actionName("jrAccept");
+    await clickAction("journey:Accept");
     await browserPage.reload();
     assert.equal(await evaluatePage("plannerState.journey.paths[0].nodes.length"), 15);
     assert.equal(await evaluatePage("Journey.facts(plannerState,today()).wins.length"), 0);
-    await browserPage.evaluate((plannerData) => readBackup(plannerData), old);
-    await actionName("restore");
+    await browserPage.evaluate((previousState) => readBackup(previousState), old);
+    await clickAction("restore");
     assert.ok(await evaluatePage("validBackup(plannerState)"));
     assert.equal(await evaluatePage("plannerState.journey.paths.length"), 3);
     await evaluatePage(
@@ -241,29 +241,29 @@ const journeyModel = require("../app/assets/journey-model"),
       width: 320,
       height: 650,
     });
-    await actionName("jrPaths");
+    await clickAction("journey:Paths");
     await fit();
-    await actionName("jrTree");
+    await clickAction("journey:Tree");
     await fit();
-    await actionName("jrQuest");
+    await clickAction("journey:Quest");
     await fit();
-    await actionName("jrBack");
-    await actionName("jrBack");
-    await actionName("jrProfile");
+    await clickAction("journey:Back");
+    await clickAction("journey:Back");
+    await clickAction("journey:Profile");
     await field("plain").check();
     await save();
-    await actionName("jrTitles");
+    await clickAction("journey:Titles");
     await fit();
-    await actionName("jrBook");
+    await clickAction("journey:Book");
     await fit();
-    await actionName("close");
+    await clickAction("close");
     const sample = journeyModel.share(library.paths[1]);
     await evaluatePage("importPlan()");
     await paste(sample);
-    await actionName("jrBack");
+    await clickAction("journey:Back");
     await browserPage.click("#planTextForm button");
-    await actionName("jrAccept");
-    await actionName("undo");
+    await clickAction("journey:Accept");
+    await clickAction("undo");
     assert.equal(await evaluatePage("plannerState.journey.paths.length"), 3);
     const proposal = JSON.stringify({
       format: journeyModel.format,
@@ -299,7 +299,7 @@ const journeyModel = require("../app/assets/journey-model"),
     await first('[name="achievement"]').uncheck();
     assert.equal(await field("attest").isChecked(), false);
     await field("attest").check();
-    await actionName("jrAccept");
+    await clickAction("journey:Accept");
     assert.equal(await evaluatePage("Journey.facts(plannerState,today(),'2018').wins.length"), 1);
     assert.equal(await evaluatePage("Journey.facts(plannerState,today(),'2017').wins.length"), 0);
     assert.equal(await evaluatePage("Journey.facts(plannerState,today(),'2018-11').wins.length"), 1);
@@ -307,47 +307,47 @@ const journeyModel = require("../app/assets/journey-model"),
       await evaluatePage("Journey.share(plannerState.journey.paths.at(-1)).includes('Teacher')"),
       false,
     );
-    await evaluatePage("plannerState.journey.plain=false;commit();JourneyView.act('Titles')");
-    await actionName("jrEarlier");
+    await evaluatePage("plannerState.journey.plain=false;commit();JourneyView.handleAction('Titles')");
+    await clickAction("journey:Earlier");
     await fit();
     assert.equal(await browserPage.locator('[name="keep"]:checked').count(), 0);
     await field("keep").check();
     await save();
     assert.equal(await evaluatePage("Journey.earned(Journey.facts(plannerState,today())).length"), 2);
-    await actionName("close");
+    await clickAction("close");
     await evaluatePage("go('today')");
     await fit();
     await evaluatePage("plannerState.settings.hideJourney=true;commit()");
-    assert.equal(await browserPage.locator('[data-act="jrPaths"]').count(), 0);
+    assert.equal(await browserPage.locator('[data-action="journey:Paths"]').count(), 0);
     for (const input of process.argv.slice(2)) {
       privateMode = true;
       await evaluatePage("localStorage.clear()");
       await browserPage.reload();
-      await actionName("guideBlank");
-      await actionName("nav", "progress");
-      await actionName("jrPaths");
-      await actionName("jrImport");
+      await clickAction("guideBlank");
+      await clickAction("nav", "progress");
+      await clickAction("journey:Paths");
+      await clickAction("journey:Import");
       const sourceText = fileSystem.readFileSync(input, "utf8");
       await paste(sourceText);
-      await browserPage.waitForSelector('[data-act="jrAccept"]');
+      await browserPage.waitForSelector('[data-action="journey:Accept"]');
       await fit();
-      const milestone = await browserPage.locator('[name="pathChoice"]:checked').count();
-      assert.ok(milestone > 0);
+      const selectedPathCount = await browserPage.locator('[name="pathChoice"]:checked').count();
+      assert.ok(selectedPathCount > 0);
       const hasRecords = (await browserPage.locator('[name="attest"]').count()) > 0;
       const proposed = await browserPage.locator('[name="achievement"]:checked:not(:disabled)').count();
       if (hasRecords) await field("attest").check();
-      await actionName("jrAccept");
+      await clickAction("journey:Accept");
       await browserPage.reload();
       assert.ok(await evaluatePage("validBackup(plannerState)"));
       assert.equal(await evaluatePage("Journey.facts(plannerState,today()).wins.length"), proposed);
-      assert.equal(await evaluatePage("plannerState.journey.paths.length"), milestone);
+      assert.equal(await evaluatePage("plannerState.journey.paths.length"), selectedPathCount);
       await evaluatePage("importPlan()");
       await paste(sourceText);
-      await browserPage.waitForSelector('[data-act="jrAccept"]');
-      assert.ok(await first('[data-act="jrAccept"]').isDisabled());
+      await browserPage.waitForSelector('[data-action="journey:Accept"]');
+      assert.ok(await first('[data-action="journey:Accept"]').isDisabled());
       console.log(
         "Private import passed review, save and duplicate checks.",
-        milestone,
+        selectedPathCount,
         "selected paths",
         proposed,
         "approved proposals",

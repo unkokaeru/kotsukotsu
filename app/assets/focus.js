@@ -17,7 +17,7 @@ function tick() {
               ? "In focus"
               : "Paused"
             : secondsLeft
-              ? pad(Math.floor(secondsLeft / 60)) + ":" + pad(secondsLeft % 60)
+              ? twoDigits(Math.floor(secondsLeft / 60)) + ":" + twoDigits(secondsLeft % 60)
               : "Time’s up"),
     );
   if (modal === "focus") {

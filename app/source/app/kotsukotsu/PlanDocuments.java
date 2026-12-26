@@ -69,12 +69,12 @@ final class PlanDocuments {
       try (
         OutputStream outputStream = activity.getContentResolver().openOutputStream(documentLocation, "wt")
       ) {
-        outputStream.write(preferences.getString("state", "").getBytes(StandardCharsets.UTF_8));
+        outputStream.write(preferences.getString(PlannerStore.STATE, "").getBytes(StandardCharsets.UTF_8));
       } catch (Exception failure) {
         message("Could not write backup");
         return;
       }
-      preferences.edit().putString("lastExport", LocalDate.now().toString()).apply();
+      preferences.edit().putString(PlannerStore.LAST_EXPORT, LocalDate.now().toString()).apply();
       message("Backup saved");
       activity.runOnUiThread(onExport);
     } else if (request == LOAD || request == PLAN) {

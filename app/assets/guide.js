@@ -162,7 +162,7 @@ function guidePrompts() {
         ${supportingText(escapeMarkup(routine?.steps[0] || "Tap to open your routine"))}</div></div>
         ${returnControls(preferences)}
         ${routine?.time ? check("remind", "At " + clock(routine.time), !!routine.remind, "Also turns on alerts for focus timers and any other reminders you’ve set.") : ""}
-        <p class="sub">${preferences.quiet ? "Quiet hours · " + clock(preferences.from) + " to " + clock(preferences.to) + ". " : ""}Android can delay alerts. You can leave these off and change them later in Settings.</p>`;
+        <p class="supportingText">${preferences.quiet ? "Quiet hours · " + clock(preferences.from) + " to " + clock(preferences.to) + ". " : ""}Android can delay alerts. You can leave these off and change them later in Settings.</p>`;
   modalView(
     "guide",
     "Reminders",

@@ -45,7 +45,7 @@ function choosePace() {
     const fixed = open.filter((routine) => routine.planSource === "fixed").length;
     const small = open.filter((routine) => lightToday(routine, mode) && routine.mini).length;
     findElement("#pacePreview").innerHTML =
-      `<section class="panel jBox"><h3>Preview</h3>${supportingText(open.length + " open · " + fixed + " fixed · " + small + " smaller options")}${next ? `<p><b>${escapeMarkup(next.title)}</b>${supportingText(escapeMarkup(lightToday(next, mode) && next.mini ? next.mini : next.steps.find((unused, index) => !next.log.steps?.includes(index)) || next.cue || clock(next.time)))}</p>` : ""}</section>`;
+      `<section class="panel journeyBox"><h3>Preview</h3>${supportingText(open.length + " open · " + fixed + " fixed · " + small + " smaller options")}${next ? `<p><b>${escapeMarkup(next.title)}</b>${supportingText(escapeMarkup(lightToday(next, mode) && next.mini ? next.mini : next.steps.find((unused, index) => !next.log.steps?.includes(index)) || next.cue || clock(next.time)))}</p>` : ""}</section>`;
   }
   findElement("#paceForm").onchange = preview;
   findElement("#paceForm").dataset.day = calendarDay;

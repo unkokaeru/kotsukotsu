@@ -9,7 +9,7 @@ if(!(Test-Path $bundleTool)){
 if ((Get-FileHash $bundleTool).Hash -ne 'A099CFA1543F55593BC2ED16A70A7C67FE54B1747BB7301F37FDFD6D91028E29'){throw "Unexpected bundletool digest"}
 $base="$work/module"
 New-Item -ItemType Directory "$base/manifest","$base/dex" -Force | Out-Null
-Invoke-BuildCommand "$buildTools/aapt2.exe" link --proto-format --rename-manifest-package $PlayIdentifier -I $android --manifest $manifest -A app/assets -o "$work/module.apk" "$work/res.zip"
+Invoke-BuildCommand "$buildTools/aapt2.exe" link --proto-format --rename-manifest-package $PlayIdentifier -I $android --manifest $manifest -A app/assets -o "$work/module.apk" "$work/resources.zip"
 Invoke-BuildCommand tar.exe -xf "$work/module.apk" -C $base --exclude AndroidManifest.xml
 Invoke-BuildCommand tar.exe -xf "$work/module.apk" -C "$base/manifest" AndroidManifest.xml
 Copy-Item "$work/classes.dex" "$base/dex/classes.dex"
@@ -25,20 +25,19 @@ try {
         $randomNumberGenerator=[Security.Cryptography.RandomNumberGenerator]::Create()
         $randomNumberGenerator.GetBytes($bytes)
         $randomNumberGenerator.Dispose()
-        $env:KOTSU_PASS=[Convert]::ToBase64String($bytes)
-        ConvertTo-SecureString -String $env:KOTSU_PASS -AsPlainText -Force | Export-Clixml -Path $secret
-        Invoke-BuildCommand keytool.exe -genkeypair -storetype PKCS12 -keystore $upload '-storepass:env' KOTSU_PASS '-keypass:env' KOTSU_PASS -alias upload -keyalg RSA -keysize 4096 -validity 15000 -dname 'CN=Kotsukotsu Upload'
+        $env:KOTSUKOTSU_UPLOAD_PASSWORD=[Convert]::ToBase64String($bytes)
+        ConvertTo-SecureString -String $env:KOTSUKOTSU_UPLOAD_PASSWORD -AsPlainText -Force | Export-Clixml -Path $secret
+        Invoke-BuildCommand keytool.exe -genkeypair -storetype PKCS12 -keystore $upload '-storepass:env' KOTSUKOTSU_UPLOAD_PASSWORD '-keypass:env' KOTSUKOTSU_UPLOAD_PASSWORD -alias upload -keyalg RSA -keysize 4096 -validity 15000 -dname 'CN=Kotsukotsu Upload'
     }else{
-        $env:KOTSU_PASS=[Net.NetworkCredential]::new('', (Import-Clixml $secret)).Password
+        $env:KOTSUKOTSU_UPLOAD_PASSWORD=[Net.NetworkCredential]::new('', (Import-Clixml $secret)).Password
     }
-    Invoke-BuildCommand jarsigner.exe -keystore $upload '-storepass:env' KOTSU_PASS -signedjar "$work/signed.aab" "$work/app.aab" upload
-    Invoke-BuildCommand keytool.exe -exportcert -rfc -keystore $upload '-storepass:env' KOTSU_PASS -alias upload -file dist/upload-certificate.pem
+    Invoke-BuildCommand jarsigner.exe -keystore $upload '-storepass:env' KOTSUKOTSU_UPLOAD_PASSWORD -signedjar "$work/signed.aab" "$work/app.aab" upload
+    Invoke-BuildCommand keytool.exe -exportcert -rfc -keystore $upload '-storepass:env' KOTSUKOTSU_UPLOAD_PASSWORD -alias upload -file dist/upload-certificate.pem
 }finally{
-    Remove-Item Env:KOTSU_PASS -ErrorAction SilentlyContinue
+    Remove-Item Env:KOTSUKOTSU_UPLOAD_PASSWORD -ErrorAction SilentlyContinue
 }
 Invoke-BuildCommand jarsigner.exe -verify "$work/signed.aab"
 Invoke-BuildCommand java.exe -jar $bundleTool validate "--bundle=$work/signed.aab"
-# Derive the installable test APK from this exact bundle. Only Play can sign the production APK.
 Invoke-BuildCommand java.exe -jar $bundleTool build-apks "--bundle=$work/signed.aab" "--output=$work/verify.apks" --mode=universal "--ks=$key" --ks-key-alias=kotsu --ks-pass=pass:android
 Invoke-BuildCommand tar.exe -xf "$work/verify.apks" -C $work universal.apk
 Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" verify "$work/universal.apk"

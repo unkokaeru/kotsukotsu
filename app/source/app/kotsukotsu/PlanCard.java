@@ -8,7 +8,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import org.json.*;
 
-/** The card follows Today without starting quietStart service or polling the clock. */
 final class PlanCard {
 
   static final String HIDE = "app.kotsukotsu.HIDE_TODAY";
@@ -40,13 +39,13 @@ final class PlanCard {
   }
 
   static boolean hidden(SharedPreferences storedPreferences) {
-    return LocalDate.now().toString().equals(storedPreferences.getString("hideDate", ""));
+    return LocalDate.now().toString().equals(storedPreferences.getString(PlannerStore.HIDDEN_DATE, ""));
   }
 
   private static PendingIntent open(Context context, String key, boolean begin, int identifier) {
     Intent intent = new Intent(context, MainActivity.class)
       .setAction("app.kotsukotsu.PLAN." + identifier)
-      .putExtra("ticket", Reminders.token(context))
+      .putExtra("ticket", PlannerStore.token(context))
       .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
       .putExtra("key", key)
       .putExtra("begin", begin);
@@ -75,7 +74,7 @@ final class PlanCard {
   }
 
   static void update(
-    Reminders.Queue queue,
+    ReminderQueue queue,
     JSONObject state,
     boolean card,
     boolean daily,
@@ -149,7 +148,7 @@ final class PlanCard {
       if (checkIn.has("held") || !"open".equals(status) || !RoutineSchedule.occurs(routine, today)) continue;
       left++;
       String at = checkIn.optString("time", routine.optString("time"));
-      // Mirror the stable ordering in model.js choose(). Each band is wider than a day.
+      // Keep rank bands wider than a day to match schedule.js across tied start times.
       int rank = 4000;
       if (!at.isEmpty()) {
         LocalTime local = LocalTime.parse(at);
@@ -189,7 +188,7 @@ final class PlanCard {
       PendingIntent hide = PendingIntent.getBroadcast(
         context,
         0,
-        new Intent(context, Reminders.class)
+        new Intent(context, queue.receiver)
           .setAction(HIDE)
           .setData(android.net.Uri.fromParts("kotsu", today.toString(), null))
           .putExtra("cardDate", today.toString()),

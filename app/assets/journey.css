@@ -1,87 +1,87 @@
-.jEntry{background:var(--card);border-color:var(--border);margin-bottom:12px}
-.jEntry h3,.jHero h2,.jQuest b,.jPath b,.jRow b,.journey .inner,.heldRow{overflow-wrap:anywhere}
+.journeyEntry{background:var(--card);border-color:var(--border);margin-bottom:12px}
+.journeyEntry h3,.journeyHero h2,.journeyQuest b,.journeyPath b,.journeyRow b,.journey .inner,.heldRow{overflow-wrap:anywhere}
 .journey .inner{padding-top:10px}
-.journey .jBack{max-width:100%;min-height:44px;text-align:left;justify-content:flex-start;color:var(--green);padding-left:0}
-.jTabs button{min-width:0;min-height:46px;overflow-wrap:anywhere}
-.jHero,.jPaper,.jBox{padding:18px}
-.jHero{position:relative;isolation:isolate;background:var(--mint);overflow:hidden;border:1px solid var(--border)}
-.jHero:not(.flat):before{content:"";position:absolute;inset:0 0 auto;height:84px;background:url(valley.png) center 52%/cover;z-index:-1;mask-image:linear-gradient(black 30%,transparent)}
-.jHero .line{min-height:66px;align-items:flex-start}
-.jAvatar{display:grid;place-items:center;border:2px solid var(--border);border-radius:20px;background:var(--card);height:60px;width:60px}
-.plain .jAvatar{display:none}
-.jHero .soft{background:var(--card)}
-.jHero h2,.jBox h2,.jPaper h2{margin:6px 0;line-height:1.2}
-.jEquipped{display:flex;gap:6px;align-items:center;color:var(--green);font-size:.96em;margin:7px 0}
-.jPath,.jRow,.jQuest,.heldRow{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;width:100%}
-.jPath{margin:10px 0}
-.jPath small{flex:none}
-.jPath .bar,.jRow .bar,.jBox .bar{margin:10px 0 6px}
-.jGroup{overflow:hidden}
-.jRow+.jRow,.heldRow+.heldRow{border-top:1px solid var(--line)}
-.jRow .sub{font-weight:600}
-.jTree{margin:18px 0}
-.jMap{position:relative;background:var(--mint);border:1px solid var(--border)}
-.jMap svg{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:var(--green);stroke-width:2}
-.jPin{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:2px solid var(--green);color:var(--green);width:44px;height:44px;border-radius:50%}
-.jPin.achieved{background:var(--green);color:var(--on);border-radius:14px}
-.jQuest{position:relative;padding:10px 0;gap:10px}
-.jQuest .grow{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:14px}
-.jQuest.won .grow{background:var(--mint);border-color:var(--border)}
-.jQuest.branch .grow{margin-left:9px}
-.jNode{background:var(--card);border:2px solid var(--green);color:var(--green);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none;z-index:1}
-.jQuest.won .jNode{background:var(--green);color:var(--on)}
-.jQuest:before,.jQuest:after{content:"";position:absolute;left:16px;top:0;height:100%;width:2px;background:var(--border)}
-.jQuest:first-child:before{top:50%;height:50%}
-.jQuest:last-child:before{height:50%}
-.jQuest:only-child:before{display:none}
-.jQuest:after{top:50%;height:2px;width:28px}
-.jQuest.branch:after{width:37px}
-.jBranch{color:var(--green);display:flex;gap:4px;align-items:center;margin-bottom:4px}
-.jPaper{border-top:5px solid var(--green);margin:14px 0}
-.jPaper p,.jBox p{line-height:1.6;white-space:pre-line}
-.jPeriods{display:grid;grid-template-columns:2fr 3fr;gap:10px}
-.jPick{display:flex;gap:14px;align-items:center;font-weight:800;min-height:48px}
-.jPick input{width:23px;height:23px;accent-color:var(--green);flex:none}
+.journey .journeyBack{max-width:100%;min-height:44px;text-align:left;justify-content:flex-start;color:var(--green);padding-left:0}
+.journeyTabs button{min-width:0;min-height:46px;overflow-wrap:anywhere}
+.journeyHero,.journeyPaper,.journeyBox{padding:18px}
+.journeyHero{position:relative;isolation:isolate;background:var(--mint);overflow:hidden;border:1px solid var(--border)}
+.journeyHero:not(.flat):before{content:"";position:absolute;inset:0 0 auto;height:84px;background:url(valley.png) center 52%/cover;z-index:-1;mask-image:linear-gradient(black 30%,transparent)}
+.journeyHero .line{min-height:66px;align-items:flex-start}
+.journeyAvatar{display:grid;place-items:center;border:2px solid var(--border);border-radius:20px;background:var(--card);height:60px;width:60px}
+.plain .journeyAvatar{display:none}
+.journeyHero .soft{background:var(--card)}
+.journeyHero h2,.journeyBox h2,.journeyPaper h2{margin:6px 0;line-height:1.2}
+.journeyEquipped{display:flex;gap:6px;align-items:center;color:var(--green);font-size:.96em;margin:7px 0}
+.journeyPath,.journeyRow,.journeyQuest,.heldRow{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;width:100%}
+.journeyPath{margin:10px 0}
+.journeyPath small{flex:none}
+.journeyPath .bar,.journeyRow .bar,.journeyBox .bar{margin:10px 0 6px}
+.journeyGroup{overflow:hidden}
+.journeyRow+.journeyRow,.heldRow+.heldRow{border-top:1px solid var(--line)}
+.journeyRow .supportingText{font-weight:600}
+.journeyTree{margin:18px 0}
+.journeyMap{position:relative;background:var(--mint);border:1px solid var(--border)}
+.journeyMap svg{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:var(--green);stroke-width:2}
+.journeyPin{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:2px solid var(--green);color:var(--green);width:44px;height:44px;border-radius:50%}
+.journeyPin.achieved{background:var(--green);color:var(--on);border-radius:14px}
+.journeyQuest{position:relative;padding:10px 0;gap:10px}
+.journeyQuest .grow{background:var(--card);border-radius:16px;border:1px solid var(--line);padding:14px}
+.journeyQuest.won .grow{background:var(--mint);border-color:var(--border)}
+
+.journeyNode{background:var(--card);border:2px solid var(--green);color:var(--green);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none;z-index:1}
+.journeyQuest.won .journeyNode{background:var(--green);color:var(--on)}
+.journeyQuest:before,.journeyQuest:after{content:"";position:absolute;left:16px;top:0;height:100%;width:2px;background:var(--border)}
+.journeyQuest:first-child:before{top:50%;height:50%}
+.journeyQuest:last-child:before{height:50%}
+.journeyQuest:only-child:before{display:none}
+.journeyQuest:after{top:50%;height:2px;width:28px}
+
+
+.journeyPaper{border-top:5px solid var(--green);margin:14px 0}
+.journeyPaper p,.journeyBox p{line-height:1.6;white-space:pre-line}
+.journeyPeriods{display:grid;grid-template-columns:2fr 3fr;gap:10px}
+.journeyPick{display:flex;gap:14px;align-items:center;font-weight:800;min-height:48px}
+.journeyPick input{width:23px;height:23px;accent-color:var(--green);flex:none}
 .heldRow{padding:4px 12px 4px 0;gap:4px}
 .heldRow .itemMain{flex:1;min-width:0}
 .heldRow>.soft{flex:none}
 .held .section{margin-top:18px}
 .paceChoice{display:flex;gap:12px;align-items:center;padding:13px 6px;border-bottom:1px solid var(--line);font-weight:800}
 .paceChoice input{flex:none;width:22px;height:22px;accent-color:var(--green)}
-.jPick+.jPick{margin-top:12px}
-.jPick .sub{padding:4px 0}
+.journeyPick+.journeyPick{margin-top:12px}
+.journeyPick .supportingText{padding:4px 0}
 .outcome .feature{display:flex;margin:8px 0 16px}
 .journey .section,.journey .line{flex-wrap:wrap}
 .journey textarea{resize:vertical}
-.journey .error,#jError{white-space:pre-line}
-.journey .jGroup button{border-radius:0}
+.journey .error,#journeyError{white-space:pre-line}
+.journey .journeyGroup button{border-radius:0}
 .journey .wide{white-space:normal}
-.large .jTabs button{font-size:.82em}
-@media(max-width:360px){.jQuest{gap:6px}.jQuest.branch .grow{margin-left:3px}.jQuest .grow,.jRow,.jPath,.jBox{padding:12px}.jQuest:after{max-width:22px}.jHero{padding:13px}.jPeriods{grid-template-columns:1fr}.jPeriods .field{margin-top:4px}}
-.jTools{gap:7px;flex-shrink:0}
-.jJump{padding:0 12px;border-radius:22px;font-size:.91em;height:44px;gap:6px}
-.jXP{width:100%;text-align:left;gap:12px;border:1px solid var(--border);background:var(--card);border-radius:20px;padding:14px;margin-top:10px}
-.jMeter .bar,.jQuest .bar{margin:7px 0}
-.jMeter strong{font-weight:900;color:var(--green)}
-.jStone{width:45px;height:45px;display:grid;place-items:center;flex:none;clip-path:polygon(25% 0,75% 0,100% 40%,50% 100%,0 40%);background:linear-gradient(145deg,#dce6e2,#556a61);padding-bottom:6px}
+.large .journeyTabs button{font-size:.82em}
+@media(max-width:360px){.journeyQuest{gap:6px}.journeyQuest .grow,.journeyRow,.journeyPath,.journeyBox{padding:12px}.journeyQuest:after{max-width:22px}.journeyHero{padding:13px}.journeyPeriods{grid-template-columns:1fr}.journeyPeriods .field{margin-top:4px}}
+.journeyTools{gap:7px;flex-shrink:0}
+.journeyJump{padding:0 12px;border-radius:22px;font-size:.91em;height:44px;gap:6px}
+.journeyExperience{width:100%;text-align:left;gap:12px;border:1px solid var(--border);background:var(--card);border-radius:20px;padding:14px;margin-top:10px}
+.journeyMeter .bar,.journeyQuest .bar{margin:7px 0}
+.journeyMeter strong{font-weight:900;color:var(--green)}
+.journeyStone{width:45px;height:45px;display:grid;place-items:center;flex:none;clip-path:polygon(25% 0,75% 0,100% 40%,50% 100%,0 40%);background:linear-gradient(145deg,#dce6e2,#556a61);padding-bottom:6px}
 .gem1{background:linear-gradient(145deg,#ffe4a1,#c97f1c)}
 .gem2{background:linear-gradient(145deg,#fff,#b4cabb)}
 .gem3{background:linear-gradient(135deg,#ffe4a1 50%,#c97f1c 51%)}
 .gem4{background:linear-gradient(135deg,#bef9f6 50%,#20654e 51%)}
-.plain .jStone{display:none}
-.jTrail{display:flex;gap:5px;align-items:center;color:var(--green);font-weight:850;margin:6px 0}
-.jPin.goal{border-radius:12px;border-width:3px;box-shadow:0 0 0 3px var(--card)}
-.jPin.goal.achieved{outline:2px solid var(--green);outline-offset:2px}
-.jNode{width:40px;height:40px;font-size:.8em}
-.jQuest:before,.jQuest:after{left:19px}
-.jTree{margin:10px 0}
-.jQuest .grow b,.jPath .grow b,.jTools,.jBack{overflow-wrap:anywhere}
-.jQuest .grow b{display:block}
-.jQuest .grow .jTrail{margin-top:0}
-.jQuest .grow .sub{margin-top:5px}
-.jRow .jMeter{margin-top:5px}
-.journey .jMap{margin-top:12px}
-.journey .jBox .sub,.journey .jQuest .sub{overflow-wrap:anywhere}
-.journey .jNode{flex-shrink:0}
-.journey .inner>.jRow{padding:12px 2px;color:var(--green)}
-@media(max-width:370px){.jJump{padding:0 10px}.jJump .pixel,.sky .brand .pixel{display:none}.jPin{font-size:.87em}.sky .brand{font-size:1em}.large .sky{padding-inline:12px}.large .jNode{font-size:.72em}}
+.plain .journeyStone{display:none}
+.journeyTrail{display:flex;gap:5px;align-items:center;color:var(--green);font-weight:850;margin:6px 0}
+.journeyPin.goal{border-radius:12px;border-width:3px;box-shadow:0 0 0 3px var(--card)}
+.journeyPin.goal.achieved{outline:2px solid var(--green);outline-offset:2px}
+.journeyNode{width:40px;height:40px;font-size:.8em}
+.journeyQuest:before,.journeyQuest:after{left:19px}
+.journeyTree{margin:10px 0}
+.journeyQuest .grow b,.journeyPath .grow b,.journeyTools,.journeyBack{overflow-wrap:anywhere}
+.journeyQuest .grow b{display:block}
+.journeyQuest .grow .journeyTrail{margin-top:0}
+.journeyQuest .grow .supportingText{margin-top:5px}
+.journeyRow .journeyMeter{margin-top:5px}
+.journey .journeyMap{margin-top:12px}
+.journey .journeyBox .supportingText,.journey .journeyQuest .supportingText{overflow-wrap:anywhere}
+.journey .journeyNode{flex-shrink:0}
+.journey .inner>.journeyRow{padding:12px 2px;color:var(--green)}
+@media(max-width:370px){.journeyJump{padding:0 10px}.journeyJump .pixel,.sky .brand .pixel{display:none}.journeyPin{font-size:.87em}.sky .brand{font-size:1em}.large .sky{padding-inline:12px}.large .journeyNode{font-size:.72em}}

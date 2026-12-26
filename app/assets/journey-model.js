@@ -1,6 +1,7 @@
 "use strict";
 
 const Journey = (() => {
+  const { icons, finished } = typeof module !== "undefined" ? require("./planner-rules") : PlannerRules;
   const format = "kotsukotsu.journey/2",
     legacy = "kotsukotsu.journey/1",
     limit = 2000;
@@ -43,7 +44,7 @@ const Journey = (() => {
     chapters: {},
   });
   const fields = (record, names) =>
-    isObject(record) && Object.keys(record).every((taskKey) => names.includes(taskKey));
+    isObject(record) && Object.keys(record).every((fieldName) => names.includes(fieldName));
   const isOptionalText = (inputText, maximumLength) =>
     inputText === undefined || text(inputText, maximumLength);
   const pathKeys = ["name", "role", "nodes", "skill"],
@@ -52,8 +53,8 @@ const Journey = (() => {
 
   /** Parent rows precede children, so deep outlines need no recursion. */
   function outline(journeyPath) {
-    const rows = journeyPath.nodes.map((milestone, localIndex) => ({
-      index: localIndex,
+    const rows = journeyPath.nodes.map((milestone, nodeIndex) => ({
+      index: nodeIndex,
       milestone,
       children: [],
       total: 0,
@@ -72,8 +73,8 @@ const Journey = (() => {
       row.depth = parent.depth + 1;
       row.locked = parent.locked || !!parent.milestone.when;
     }
-    for (let localIndex = rows.length - 1; localIndex >= 0; localIndex--) {
-      const outlineRow = rows[localIndex],
+    for (let rowIndex = rows.length - 1; rowIndex >= 0; rowIndex--) {
+      const outlineRow = rows[rowIndex],
         parent = rows[outlineRow.milestone.within];
       if (parent) {
         parent.total += 1 + outlineRow.total;
@@ -101,8 +102,8 @@ const Journey = (() => {
   function checkPath(journeyPath, saved, identifiers) {
     const identity = (record) =>
       !saved || (isIdentifier(record.id) && !identifiers.has(record.id) && identifiers.add(record.id));
-    const prior = (value, localIndex) =>
-      value == null || (Number.isInteger(value) && value >= 0 && value < localIndex);
+    const prior = (value, nodeIndex) =>
+      value == null || (Number.isInteger(value) && value >= 0 && value < nodeIndex);
     if (
       !fields(journeyPath, [...pathKeys, ...(saved ? ["id"] : ["optional"])]) ||
       (!saved && journeyPath.optional !== undefined && typeof journeyPath.optional !== "boolean") ||
@@ -117,7 +118,7 @@ const Journey = (() => {
       return false;
     if (
       !journeyPath.nodes.every(
-        (milestone, localIndex) =>
+        (milestone, nodeIndex) =>
           fields(milestone, [
             ...nodeKeys,
             ...(saved
@@ -143,8 +144,8 @@ const Journey = (() => {
           isOptionalText(milestone.routine, 200) &&
           isOptionalText(milestone.tip, 240) &&
           isOptionalText(milestone.context, 280) &&
-          prior(milestone.after, localIndex) &&
-          prior(milestone.within, localIndex) &&
+          prior(milestone.after, nodeIndex) &&
+          prior(milestone.within, nodeIndex) &&
           (milestone.target === undefined ||
             (Number.isInteger(milestone.target) && milestone.target > 0 && milestone.target <= 9999)) &&
           (!saved ||
@@ -175,20 +176,7 @@ const Journey = (() => {
         text(journeyData.roles, 200) &&
         text(journeyData.gear, 200) &&
         text(journeyData.party, 200) &&
-        [
-          "cat",
-          "leaf",
-          "star",
-          "sun",
-          "moon",
-          "book",
-          "cup",
-          "heart",
-          "house",
-          "case",
-          "apple",
-          "drop",
-        ].includes(journeyData.avatar) &&
+        icons.includes(journeyData.avatar) &&
         typeof journeyData.plain === "boolean" &&
         text(journeyData.equipped, 80) &&
         Array.isArray(journeyData.paths) &&
@@ -196,8 +184,8 @@ const Journey = (() => {
         journeyData.paths.every((journeyPath) => checkPath(journeyPath, true, identifiers)) &&
         isObject(journeyData.chapters) &&
         Object.entries(journeyData.chapters).every(
-          ([taskKey, value]) =>
-            (taskKey === "undated" || /^\d{4}(-(?:0[1-9]|1[0-2]))?$/.test(taskKey)) && text(value, 1600),
+          ([periodKey, value]) =>
+            (periodKey === "undated" || /^\d{4}(-(?:0[1-9]|1[0-2]))?$/.test(periodKey)) && text(value, 1600),
         )
       );
     } catch {
@@ -222,11 +210,11 @@ const Journey = (() => {
     )
       fail("Use a kotsukotsu journey with 1 to 40 paths.");
     const names = new Set();
-    data.paths.forEach((journeyPath, localIndex) => {
+    data.paths.forEach((journeyPath, pathIndex) => {
       if (!checkPath(journeyPath, false) || !journeyPath.nodes.length)
         fail(
           "Check path " +
-            (localIndex + 1) +
+            (pathIndex + 1) +
             ". Each step needs a name and challenge. A title needs a name for the award and must be at the top level. Parents must come earlier. Results, IDs and history cannot be imported.",
         );
       if (
@@ -253,8 +241,8 @@ const Journey = (() => {
             nodes: journeyPath.nodes.map((milestone) =>
               Object.fromEntries(
                 nodeKeys
-                  .filter((taskKey) => milestone[taskKey] !== undefined)
-                  .map((taskKey) => [taskKey, milestone[taskKey]]),
+                  .filter((fieldName) => milestone[fieldName] !== undefined)
+                  .map((fieldName) => [fieldName, milestone[fieldName]]),
               ),
             ),
           },
@@ -270,8 +258,10 @@ const Journey = (() => {
   function matchRoutine(milestone, tasks) {
     if (!milestone.routine) return;
     const matches = tasks.filter(
-      (localRoutine) =>
-        !localRoutine.archived && !localRoutine.sample && key(localRoutine.title) === key(milestone.routine),
+      (candidateRoutine) =>
+        !candidateRoutine.archived &&
+        !candidateRoutine.sample &&
+        key(candidateRoutine.title) === key(milestone.routine),
     );
     return matches.length === 1 ? matches[0] : undefined;
   }
@@ -311,9 +301,10 @@ const Journey = (() => {
   }
   function removeNode(path, index) {
     const promoted = path.nodes[index].within;
-    const shift = (item) => (item == null ? null : item > index ? item - 1 : item);
+    const shift = (referenceIndex) =>
+      referenceIndex == null ? null : referenceIndex > index ? referenceIndex - 1 : referenceIndex;
     return path.nodes
-      .filter((unused, localIndex) => localIndex !== index)
+      .filter((unused, nodeIndex) => nodeIndex !== index)
       .map((milestone) => ({
         ...milestone,
         after: shift(milestone.after === index ? null : milestone.after),
@@ -324,9 +315,7 @@ const Journey = (() => {
     const journeyData = state.journey || blank();
     const include = (calendarDay) => calendarDay <= until && calendarDay.startsWith(period);
     const logs = Object.entries(state.logs)
-      .filter(
-        ([entryKey, checkIn]) => include(entryKey.slice(-10)) && ["done", "mini"].includes(checkIn.status),
-      )
+      .filter(([entryKey, checkIn]) => include(entryKey.slice(-10)) && finished(checkIn))
       .map(([entryKey, checkIn]) => ({
         day: entryKey.slice(-10),
         task: entryKey.slice(0, -11),
@@ -334,7 +323,7 @@ const Journey = (() => {
         title: checkIn.title,
         small: checkIn.status === "mini",
       }))
-      .sort((firstItem, secondItem) => firstItem.day.localeCompare(secondItem.day));
+      .sort((firstLog, secondLog) => firstLog.day.localeCompare(secondLog.day));
     const wins = journeyData.paths
       .flatMap((journeyPath) =>
         journeyPath.nodes
@@ -350,12 +339,12 @@ const Journey = (() => {
             role: journeyPath.role,
           })),
       )
-      .sort((firstItem, secondItem) => firstItem.when.localeCompare(secondItem.when));
+      .sort((firstWin, secondWin) => firstWin.when.localeCompare(secondWin.when));
     const countBy = (records, groupBy) => {
       const countsByGroup = new Map();
       for (const value of records) {
-        let taskKey = groupBy(value);
-        countsByGroup.set(taskKey, (countsByGroup.get(taskKey) || 0) + 1);
+        let groupKey = groupBy(value);
+        countsByGroup.set(groupKey, (countsByGroup.get(groupKey) || 0) + 1);
       }
       return countsByGroup;
     };
@@ -364,8 +353,8 @@ const Journey = (() => {
     const days = [...new Set(logs.map((checkIn) => checkIn.day))];
     const small = logs.filter((checkIn) => checkIn.small).length;
     const comeBack = days.find(
-      (calendarDay, localIndex) =>
-        localIndex && Date.parse(calendarDay) - Date.parse(days[localIndex - 1]) >= 8 * 86400000,
+      (calendarDay, dayIndex) =>
+        dayIndex && Date.parse(calendarDay) - Date.parse(days[dayIndex - 1]) >= 8 * 86400000,
     );
     return {
       logs,
@@ -388,12 +377,12 @@ const Journey = (() => {
     ["Mythril", 1000],
   ];
   function rank(experiencePoints) {
-    let localIndex = 0;
-    while (tiers[localIndex + 1] && experiencePoints >= tiers[localIndex + 1][1]) localIndex++;
-    const [name, start] = tiers[localIndex],
-      next = tiers[localIndex + 1];
+    let tierIndex = 0;
+    while (tiers[tierIndex + 1] && experiencePoints >= tiers[tierIndex + 1][1]) tierIndex++;
+    const [name, start] = tiers[tierIndex],
+      next = tiers[tierIndex + 1];
     return {
-      index: localIndex,
+      index: tierIndex,
       name,
       start,
       next: next?.[0],
@@ -405,19 +394,19 @@ const Journey = (() => {
       areas = new Map(),
       paths = new Map();
     const getSkill = (name) => {
-      const taskKey = key(name);
-      if (!skills.has(taskKey))
-        skills.set(taskKey, {
+      const skillKey = key(name);
+      if (!skills.has(skillKey))
+        skills.set(skillKey, {
           name: name.trim(),
-          xp: 0,
+          experiencePoints: 0,
           links: new Set(),
         });
-      return skills.get(taskKey);
+      return skills.get(skillKey);
     };
     let steps = 0;
-    for (const [identifier, milestone] of journeyFacts.areas) areas.set(identifier, milestone * 10);
-    for (const localRoutine of plannerData.tasks)
-      if (localRoutine.skill?.trim()) getSkill(localRoutine.skill).links.add(localRoutine.id);
+    for (const [identifier, checkInCount] of journeyFacts.areas) areas.set(identifier, checkInCount * 10);
+    for (const linkedRoutine of plannerData.tasks)
+      if (linkedRoutine.skill?.trim()) getSkill(linkedRoutine.skill).links.add(linkedRoutine.id);
     for (const journeyPath of plannerData.journey?.paths || []) {
       const skill = getSkill(journeyPath.skill?.trim() || journeyPath.name),
         links = new Set();
@@ -436,21 +425,21 @@ const Journey = (() => {
         ) {
           steps++;
           experiencePoints += 10;
-          skill.xp += 10;
+          skill.experiencePoints += 10;
         }
       }
       for (const identifier of links) experiencePoints += (journeyFacts.counts.get(identifier) || 0) * 10;
       paths.set(journeyPath.id, experiencePoints);
     }
-    for (const localSkill of skills.values())
-      for (const identifier of localSkill.links)
-        localSkill.xp += (journeyFacts.counts.get(identifier) || 0) * 10;
+    for (const skillProgress of skills.values())
+      for (const identifier of skillProgress.links)
+        skillProgress.experiencePoints += (journeyFacts.counts.get(identifier) || 0) * 10;
     return {
       areas,
       paths,
       skills: [...skills.values()]
-        .filter((item) => item.xp)
-        .sort((firstItem, secondItem) => secondItem.xp - firstItem.xp),
+        .filter((item) => item.experiencePoints)
+        .sort((firstSkill, secondSkill) => secondSkill.experiencePoints - firstSkill.experiencePoints),
       steps,
       total: (steps + journeyFacts.logs.length) * 10,
     };

@@ -1,4 +1,3 @@
-// Fictional plan for QA and store screenshots. Restore only on an isolated emulator.
 const { initial, today, fromTemplate, addDays, schedule } = require("../app/assets/model.js");
 const fileSystem = require("node:fs");
 const calendarDay = today(),
@@ -17,7 +16,7 @@ plannerData.areas.push({
   icon: "star",
   goal: 3,
 });
-plannerData.tasks = [0, 5, 3, 6, 4, 7].map((count) => fromTemplate(count, start));
+plannerData.tasks = [0, 5, 3, 6, 4, 7].map((templateIndex) => fromTemplate(templateIndex, start));
 Object.assign(plannerData.tasks[1], {
   title: "Open the café",
   time: "09:00",

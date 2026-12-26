@@ -1,4 +1,5 @@
 param([switch]$Release,[switch]$Personal,[switch]$UseInstalledAndroidTools,[switch]$DisposableKey)
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Get-BuildTool($Name, $downloadAddress) {
@@ -29,12 +30,12 @@ $buildTools = (Get-ChildItem .tools/tools -Directory | Select-Object -First 1).F
 $android = (Resolve-Path .tools/platform/android-36/android.jar).Path
 }
 $work = "build/$([guid]::NewGuid().ToString('N'))"
-New-Item -ItemType Directory -Force "$work/classes","$work/gen",dist,.signing | Out-Null
+New-Item -ItemType Directory -Force "$work/classes","$work/generated",dist,.signing | Out-Null
 function Invoke-BuildCommand($executable) {
     & $executable @args
     if ($LASTEXITCODE) { throw "$executable failed with exit code $LASTEXITCODE" }
 }
-Invoke-BuildCommand "$buildTools/aapt2.exe" compile --dir app/resources -o "$work/res.zip"
+Invoke-BuildCommand "$buildTools/aapt2.exe" compile --dir app/resources -o "$work/resources.zip"
 $manifest = 'app/AndroidManifest.xml'
 $applicationPackage = 'dist/kotsukotsu.apk'
 $localManifest="$work/AndroidManifest.xml"
@@ -48,8 +49,13 @@ if($Release -or $Personal){
     $linkArguments=@('--rename-manifest-package','app.kotsukotsu.personal')
 }
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot $localManifest), $source, [Text.UTF8Encoding]::new($false))
-Invoke-BuildCommand "$buildTools/aapt2.exe" link -I $android --manifest $localManifest @linkArgs --java "$work/gen" -A $assets -o "$work/base.apk" "$work/res.zip"
-$sources = (Get-ChildItem app/source,"$work/gen" -Filter *.java -Recurse).FullName
+Invoke-BuildCommand "$buildTools/aapt2.exe" link -I $android --manifest $localManifest @linkArguments --java "$work/generated" -A $assets -o "$work/base.apk" "$work/resources.zip"
+$expectedPackage = if ($Release -or $Personal) { 'app.kotsukotsu.personal' } else { 'app.kotsukotsu' }
+$packageDetails = Invoke-BuildCommand "$buildTools/aapt2.exe" dump badging "$work/base.apk"
+if ($packageDetails[0] -notlike "package: name='$expectedPackage' *") {
+    throw "Expected package $expectedPackage but found $($packageDetails[0])"
+}
+$sources = (Get-ChildItem app/source,"$work/generated" -Filter *.java -Recurse).FullName
 Invoke-BuildCommand javac.exe -encoding UTF-8 -source 8 -target 8 '-Xlint:-options' -bootclasspath "$android;$buildTools/core-lambda-stubs.jar" -d "$work/classes" @sources
 Invoke-BuildCommand jar.exe cf "$work/classes.jar" -C "$work/classes" .
 Invoke-BuildCommand java.exe -cp "$buildTools/lib/d8.jar" com.android.tools.r8.D8 --lib $android --min-api 28 --output $work "$work/classes.jar"

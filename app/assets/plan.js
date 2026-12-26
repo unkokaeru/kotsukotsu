@@ -12,20 +12,7 @@ const PlanTransfer = (() => {
         };
   const format = "kotsukotsu.plan/1";
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const symbols = [
-    "drop",
-    "house",
-    "book",
-    "heart",
-    "case",
-    "leaf",
-    "star",
-    "cup",
-    "moon",
-    "apple",
-    "sun",
-    "cat",
-  ];
+  const { icons, closed } = typeof module !== "undefined" ? require("./planner-rules") : PlannerRules;
   const prompt =
     () => `Today is ${core.today()} in my local time. Help me turn my commitments and habits into an editable kotsukotsu plan. Ask me first about my fixed times, repeat days, goals, constraints and what makes starting difficult. Use my answers. Don’t look things up or contact anyone. If something is unclear, ask or leave it in notes. Keep names and sensitive details out unless I choose to include them.
 
@@ -69,7 +56,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
       if (!isValid) fail(prefix + message);
     }
     function fields(record, allowed) {
-      const extra = Object.keys(record).find((taskKey) => !allowed.includes(taskKey));
+      const extra = Object.keys(record).find((fieldName) => !allowed.includes(fieldName));
       check(extra === undefined, "Unexpected field “" + String(extra).slice(0, 45) + "”.");
     }
     function label(value, maximumLength, name) {
@@ -120,10 +107,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         ["fixed", "suggested", "optional"].includes(source),
         "Source must be fixed, suggested or optional.",
       );
-      check(
-        importRow.icon === undefined || symbols.includes(importRow.icon),
-        "Remove the unrecognised icon.",
-      );
+      check(importRow.icon === undefined || icons.includes(importRow.icon), "Remove the unrecognised icon.");
       check(
         Number.isInteger(importRow.minutes) && importRow.minutes > 0 && importRow.minutes <= 1440,
         "Enter minutes as a whole number from 1 to 1440.",
@@ -152,7 +136,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
             (Array.isArray(importRow.days) &&
               importRow.days.length > 0 &&
               importRow.days.length <= 7 &&
-              importRow.days.every((calendarDay) => weekdays.includes(calendarDay)) &&
+              importRow.days.every((weekday) => weekdays.includes(weekday)) &&
               new Set(importRow.days).size === importRow.days.length),
           "Use daily or a list of different weekdays, such as Mon and Wed.",
         );
@@ -161,7 +145,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         ? []
         : importRow.days === "daily"
           ? [0, 1, 2, 3, 4, 5, 6]
-          : importRow.days.map((calendarDay) => weekdays.indexOf(calendarDay)).sort();
+          : importRow.days.map((weekday) => weekdays.indexOf(weekday)).sort();
       const start = once ? importRow.date : importRow.start || core.today(),
         until = importRow.until || "";
       check(
@@ -188,7 +172,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         {
           length: 7,
         },
-        (localUnused, stepIndex) => core.addDays(first, stepIndex),
+        (unusedDay, dayOffset) => core.addDays(first, dayOffset),
       ).some((calendarDay) => core.occurs(value, calendarDay));
       return {
         area,
@@ -204,14 +188,14 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
       rows,
     };
   }
-  function identity(lifeArea, routine) {
+  function identity(areaName, routine) {
     const repeat =
       routine.repeat === "once"
         ? routine.start
         : routine.repeat === "weekly"
           ? [...routine.days].sort().join(",")
           : routine.repeat;
-    return JSON.stringify([key(lifeArea), key(routine.title), routine.time, repeat]);
+    return JSON.stringify([key(areaName), key(routine.title), routine.time, repeat]);
   }
   function analyse(plan, state, removeExamples) {
     const names = new Map(state.areas.map((lifeArea) => [lifeArea.id, lifeArea.name]));
@@ -232,7 +216,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
       remember(identity(names.get(routine.area), routine), routine);
     }
     return plan.rows.map((row) => {
-      const isIdentifier = identity(row.area, row.value);
+      const routineIdentity = identity(row.area, row.value);
       let value = row.value,
         renewAfter = "";
       const hasNext = (routine) =>
@@ -240,7 +224,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
           {
             length: 7,
           },
-          (localUnused, stepIndex) => core.addDays(routine.start, stepIndex),
+          (unusedDay, dayOffset) => core.addDays(routine.start, dayOffset),
         ).some((calendarDay) => core.occurs(routine, calendarDay));
 
       const overlaps = (routine) => {
@@ -263,7 +247,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         }
         return false;
       };
-      let match = seen.get(isIdentifier)?.find(overlaps);
+      let match = seen.get(routineIdentity)?.find(overlaps);
       while (
         match?.until &&
         !match.paused &&
@@ -278,10 +262,10 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         if (!hasNext(continuation)) break;
         renewAfter = match.until;
         value = continuation;
-        match = seen.get(isIdentifier)?.find(overlaps);
+        match = seen.get(routineIdentity)?.find(overlaps);
       }
       const duplicate = !!match;
-      if (!row.past && !duplicate) remember(isIdentifier, value);
+      if (!row.past && !duplicate) remember(routineIdentity, value);
       return {
         ...row,
         value,
@@ -311,7 +295,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
       dates = new Set();
     const now = core.today();
     const week = (calendarDay) => {
-      for (let stepIndex = 0; stepIndex < 7; stepIndex++) dates.add(core.addDays(calendarDay, stepIndex));
+      for (let dayOffset = 0; dayOffset < 7; dayOffset++) dates.add(core.addDays(calendarDay, dayOffset));
     };
     week(now);
     for (const { routine } of all)
@@ -325,7 +309,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         if (!core.occurs(routine, calendarDay)) continue;
         const log = index < 0 ? state.logs[routine.id + "@" + calendarDay] : null;
         const time = log?.time ?? routine.time;
-        if (!time || ["done", "skip", "mini"].includes(log?.status)) continue;
+        if (!time || closed(log)) continue;
         const start = Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
         blocks.push({
           start,
@@ -334,7 +318,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
           title: routine.title,
         });
       }
-      blocks.sort((firstItem, secondItem) => firstItem.start - secondItem.start);
+      blocks.sort((firstBlock, secondBlock) => firstBlock.start - secondBlock.start);
       let latest = null;
       for (const block of blocks) {
         if (latest && block.start < latest.end) {
@@ -421,8 +405,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
     };
     for (const identifier of unused) delete versions[identifier];
     const inUse = new Set(tasks.map((routine) => routine.area));
-    for (const list of Object.values(versions))
-      for (const localValue of list) inUse.add(localValue.task.area);
+    for (const list of Object.values(versions)) for (const revision of list) inUse.add(revision.task.area);
     for (const checkIn of Object.values(state.logs)) if (checkIn.area) inUse.add(checkIn.area);
     const areas = state.areas.filter((lifeArea) => lifeArea.importBatch !== batch || inUse.has(lifeArea.id));
     if (!areas.length) fail("Keep at least one life area.");

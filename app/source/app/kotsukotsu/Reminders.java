@@ -1,32 +1,14 @@
 package app.kotsukotsu;
 
+import static app.kotsukotsu.ReminderQueue.*;
+
 import android.app.*;
 import android.content.*;
-import android.graphics.Color;
 import java.time.*;
 import java.util.*;
 import org.json.*;
 
 public class Reminders extends BroadcastReceiver {
-
-  private static final String CHANNEL = "routines",
-    SNOOZE = "app.kotsukotsu.LATER";
-  private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-  private static final long MILLISECONDS_PER_MINUTE = 60_000L;
-
-  static SharedPreferences preferences(Context context) {
-    return context.getSharedPreferences("local", 0);
-  }
-
-  static synchronized String token(Context context) {
-    SharedPreferences data = preferences(context);
-    String saved = data.getString("ticket", null);
-    if (saved == null) {
-      saved = UUID.randomUUID().toString();
-      data.edit().putString("ticket", saved).apply();
-    }
-    return saved;
-  }
 
   static void channel(Context context) {
     NotificationChannel notificationChannel = new NotificationChannel(
@@ -61,16 +43,16 @@ public class Reminders extends BroadcastReceiver {
     channel(context);
     if (PlanCard.HIDE.equals(intent.getAction())) {
       String shown = intent.getStringExtra("cardDate");
-      if (LocalDate.now().toString().equals(shown)) preferences(context)
+      if (LocalDate.now().toString().equals(shown)) PlannerStore.preferences(context)
         .edit()
-        .putString("hideDate", shown)
+        .putString(PlannerStore.HIDDEN_DATE, shown)
         .apply();
     }
     if (SNOOZE.equals(intent.getAction())) {
       String key = intent.getStringExtra("key");
-      preferences(context)
+      PlannerStore.preferences(context)
         .edit()
-        .putLong("later:" + key, System.currentTimeMillis() + 10 * MILLISECONDS_PER_MINUTE)
+        .putLong(PlannerStore.SNOOZE_PREFIX + key, System.currentTimeMillis() + 10 * MILLISECONDS_PER_MINUTE)
         .apply();
       context.getSystemService(NotificationManager.class).cancel(key, 1);
     }
@@ -84,81 +66,16 @@ public class Reminders extends BroadcastReceiver {
     });
   }
 
-  static class Queue {
-
-    Context context;
-    SharedPreferences data;
-    JSONObject settings;
-    Set<String> live = new HashSet<>();
-    long now = System.currentTimeMillis(),
-      since,
-      next = Long.MAX_VALUE;
-    boolean nearby = false;
-
-    void wake(long at) {
-      if (at > now) next = Math.min(next, at);
-    }
-
-    Queue(Context applicationContext, SharedPreferences storedPreferences, JSONObject configuration) {
-      context = applicationContext;
-      data = storedPreferences;
-      settings = configuration;
-      long planned = storedPreferences.getLong("next", 0);
-      since = planned > 0 && planned <= now ? Math.max(now - 60 * MILLISECONDS_PER_MINUTE, planned) : now + 1;
-    }
-
-    void event(String key, String title, String message, long at, boolean snoozable) {
-      if (RoutineSchedule.quiet(settings, at)) return;
-      if (Math.abs(at - now) <= 15 * MILLISECONDS_PER_MINUTE) nearby = true;
-      if (at < since) return;
-      if (at > now) {
-        next = Math.min(next, at);
-        return;
-      }
-      if (RoutineSchedule.quiet(settings, now)) return;
-      Intent intent = new Intent(context, MainActivity.class)
-        .putExtra("ticket", token(context))
-        .setAction("app.kotsukotsu.OPEN." + key)
-        .putExtra("key", key)
-        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-      PendingIntent open = PendingIntent.getActivity(context, key.hashCode(), intent, FLAGS);
-      Notification.Builder notificationBuilder = new Notification.Builder(context, CHANNEL)
-        .setSmallIcon(R.drawable.leaf)
-        .setColor(Color.rgb(27, 101, 79))
-        .setContentTitle(title)
-        .setContentText(message)
-        .setStyle(new Notification.BigTextStyle().bigText(message))
-        .setVisibility(Notification.VISIBILITY_PRIVATE)
-        .setAutoCancel(true)
-        .setContentIntent(open)
-        .setTimeoutAfter(1000L * 60 * 90);
-      if (snoozable) {
-        Intent later = new Intent(context, Reminders.class)
-          .setData(android.net.Uri.fromParts("kotsu", key, null))
-          .setAction(SNOOZE)
-          .putExtra("key", key);
-        notificationBuilder.addAction(
-          new Notification.Action.Builder(
-            null,
-            "In 10 min",
-            PendingIntent.getBroadcast(context, key.hashCode(), later, FLAGS)
-          ).build()
-        );
-      }
-      context.getSystemService(NotificationManager.class).notify(key, 1, notificationBuilder.build());
-    }
-  }
-
   private static final java.util.concurrent.ExecutorService worker =
     java.util.concurrent.Executors.newSingleThreadExecutor();
 
   static void refresh(Context context, boolean alarm) {
-    Context app = context.getApplicationContext();
-    worker.execute(() -> schedule(app, alarm));
+    Context applicationContext = context.getApplicationContext();
+    worker.execute(() -> schedule(applicationContext, alarm));
   }
 
   private static void schedule(Context context, boolean alarm) {
-    SharedPreferences storedPreferences = preferences(context);
+    SharedPreferences storedPreferences = PlannerStore.preferences(context);
     NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
     AlarmManager alarmManager = context.getSystemService(AlarmManager.class);
     PendingIntent alarmIntent = PendingIntent.getBroadcast(
@@ -168,7 +85,7 @@ public class Reminders extends BroadcastReceiver {
       FLAGS
     );
     try {
-      JSONObject state = new JSONObject(storedPreferences.getString("state", "{}"));
+      JSONObject state = new JSONObject(storedPreferences.getString(PlannerStore.STATE, "{}"));
       JSONObject configuration = state.optJSONObject("settings");
       boolean timed = configuration != null && configuration.optBoolean("alerts") && allowed(context);
       boolean card = configuration != null && configuration.optBoolean("card") && PlanCard.allowed(context);
@@ -176,13 +93,10 @@ public class Reminders extends BroadcastReceiver {
       if (!timed && !card && !daily) {
         alarmManager.cancel(alarmIntent);
         notificationManager.cancelAll();
-        SharedPreferences.Editor clear = storedPreferences.edit().remove("next");
-        for (String preferenceKey : storedPreferences.getAll().keySet())
-          if (preferenceKey.startsWith("later:")) clear.remove(preferenceKey);
-        clear.apply();
+        PlannerStore.clearAlarms(storedPreferences, false);
         return;
       }
-      Queue queue = new Queue(context, storedPreferences, configuration);
+      ReminderQueue queue = new ReminderQueue(Reminders.class, context, storedPreferences, configuration);
       ZoneId zone = ZoneId.systemDefault();
       LocalDate today = LocalDate.now(zone);
       JSONArray tasks = state.getJSONArray("tasks");
@@ -228,7 +142,7 @@ public class Reminders extends BroadcastReceiver {
           if (message.isEmpty()) message = routine.optString("mini");
           if (message.isEmpty()) message = "Tap for your first step";
           String title = routine.getString("title");
-          long delay = storedPreferences.getLong("later:" + key, 0);
+          long delay = storedPreferences.getLong(PlannerStore.SNOOZE_PREFIX + key, 0);
           if (delay > 0) {
             queue.event(key, title, message, delay, false);
           } else {
@@ -274,13 +188,14 @@ public class Reminders extends BroadcastReceiver {
       SharedPreferences.Editor editor = storedPreferences.edit();
       for (String preferenceKey : storedPreferences.getAll().keySet())
         if (
-          preferenceKey.startsWith("later:") && !queue.live.contains(preferenceKey.substring(6))
+          preferenceKey.startsWith(PlannerStore.SNOOZE_PREFIX) &&
+          !queue.live.contains(preferenceKey.substring(PlannerStore.SNOOZE_PREFIX.length()))
         ) editor.remove(preferenceKey);
       if (queue.next == Long.MAX_VALUE) {
         alarmManager.cancel(alarmIntent);
-        editor.remove("next");
+        editor.remove(PlannerStore.NEXT_ALARM);
       } else {
-        if (alarm || storedPreferences.getLong("next", 0) != queue.next) {
+        if (alarm || storedPreferences.getLong(PlannerStore.NEXT_ALARM, 0) != queue.next) {
           if (exact(context)) {
             try {
               alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, queue.next, alarmIntent);
@@ -289,7 +204,7 @@ public class Reminders extends BroadcastReceiver {
             }
           } else alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, queue.next, alarmIntent);
         }
-        editor.putLong("next", queue.next);
+        editor.putLong(PlannerStore.NEXT_ALARM, queue.next);
       }
       editor.apply();
     } catch (Exception failure) {
