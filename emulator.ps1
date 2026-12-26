@@ -5,9 +5,9 @@ $env:ANDROID_HOME="$PSScriptRoot\.tools"
 $env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
 $env:ANDROID_AVD_HOME="$env:ANDROID_HOME\avd"
 $env:Path="$env:ANDROID_HOME\platform-tools;$env:Path"
-$dir="$env:ANDROID_AVD_HOME\Kotsu.avd"
-New-Item -ItemType Directory -Force $dir | Out-Null
-"avd.ini.encoding=UTF-8`npath=$dir`ntarget=android-35" | Set-Content "$env:ANDROID_AVD_HOME\Kotsu.ini" -Encoding ascii
+$directory="$env:ANDROID_AVD_HOME\Kotsu.avd"
+New-Item -ItemType Directory -Force $directory | Out-Null
+"avd.ini.encoding=UTF-8`npath=$directory`ntarget=android-35" | Set-Content "$env:ANDROID_AVD_HOME\Kotsu.ini" -Encoding ascii
 @'
 AvdId=Kotsu
 avd.ini.displayname=Kotsu
@@ -30,13 +30,13 @@ image.sysdir.1=system-images\android-35\default\x86_64\
 tag.id=default
 tag.display=Default
 target=android-35
-'@ | Set-Content "$dir\config.ini" -Encoding ascii
-$emulatorArgs=@('-avd','Kotsu','-port','5566','-no-snapshot','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-no-metrics')
-if($Headless){$emulatorArgs+='-no-window'}
+'@ | Set-Content "$directory\config.ini" -Encoding ascii
+$emulatorArguments=@('-avd','Kotsu','-port','5566','-no-snapshot','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-no-metrics')
+if($Headless){$emulatorArguments+='-no-window'}
 $running=adb.exe devices | Select-String 'emulator-5566\s+device'
 if($running -and !((adb.exe -s emulator-5566 emu avd name) -contains "Kotsu")){throw 'Emulator port 5566 already in use'}
 if(!$running){
-    Start-Process -FilePath "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList $emulatorArgs -WindowStyle $(if($Headless){"Hidden"}else{"Normal"}) -RedirectStandardOutput .tools/emu.log -RedirectStandardError .tools/emu.err
+    Start-Process -FilePath "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList $emulatorArguments -WindowStyle $(if($Headless){"Hidden"}else{"Normal"}) -RedirectStandardOutput .tools/emu.log -RedirectStandardError .tools/emu.err
 }
 $limit=(Get-Date).AddMinutes(3)
 do {
