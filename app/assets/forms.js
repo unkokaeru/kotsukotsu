@@ -346,7 +346,7 @@ function settings() {
   let preferences = plannerState.settings;
   let body = `${actionButton("guide", icon("steps", 20) + "Guided setup & tour", "soft wide")}${actionButton("bring", icon("plus", 18) + "Import a plan", "outline wide")}${supportingText("Choose a routine or journey file, paste a plan or copy a prompt.")}<h3 class="section">Comfort</h3>${check("single", "One thing at a time", preferences.single, "Hide the rest of today’s list while you focus.")}
     ${check("plain", "Simpler visuals", preferences.plain, "Remove scenery and simplify icons.")}
-    ${check("hideJourney", "Hide Journey", "Hide Journey on Today and Progress, including XP messages. Your records stay saved.")}
+    ${check("hideJourney", "Hide Journey", preferences.hideJourney, "Hide Journey on Today and Progress, including XP messages. Your records stay saved.")}
     ${check("story", "Sumi’s trail", preferences.story, "Read another page as you finish routines.")}
     ${check("large", "Larger text", preferences.large)}
     ${check("dark", "Dark theme", preferences.dark)}

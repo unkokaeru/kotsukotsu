@@ -66,7 +66,7 @@ function protectDraft(next, skip = false, review = false) {
   const form = findElement("#overlay form");
   if (
     !review &&
-    (!form || (!form.dataset.dirty && !(modal === "guide" && wizard?.t && wizard.stage === 3 && !skip)))
+    (!form || (!form.dataset.dirty && !(modal === "guide" && wizard?.routine && wizard.stage === 3 && !skip)))
   )
     return false;
   deferred = next;

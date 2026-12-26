@@ -132,9 +132,18 @@ const { launch } = require("./browser");
     await clickAction("restore");
     assert.equal((await state()).tasks.length, 5);
     await clickAction("settings");
+    assert.equal(await field("hideJourney").isChecked(), false);
     for (let settingName of ["large", "dark", "plain", "clock24", "single", "hideTimer"])
       await field(settingName).check();
     await save();
+    assert.equal((await state()).settings.hideJourney, false);
+    await clickAction("settings");
+    await field("hideJourney").check();
+    await save();
+    await clickAction("settings");
+    assert.equal(await field("hideJourney").isChecked(), true);
+    await save();
+    assert.equal((await state()).settings.hideJourney, true);
     await browserPage.setViewportSize({
       width: 330,
       height: 675,
@@ -174,6 +183,10 @@ const { launch } = require("./browser");
     for (const weekday of [2, 6])
       await browserPage.locator('#weekdays input[value="' + weekday + '"]').check();
     await save();
+    await clickAction("close");
+    assert.equal(await element("#discardPanel").isVisible(), true);
+    await clickAction("continueEdit");
+    assert.equal(await element("#guidePrompt").isVisible(), true);
     await clickAction("guideBack");
     assert.equal(await field("title").inputValue(), "Review <notes>");
     assert.equal(await browserPage.locator("#weekdays input:checked").count(), 2);
