@@ -1,4 +1,3 @@
-# Package only the upload bundle and the reviewed, public-facing store files.
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $items=@('dist/kotsukotsu.aab','dist/upload-certificate.pem','dist/SHA256.txt',

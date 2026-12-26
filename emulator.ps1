@@ -36,12 +36,12 @@ if($Headless){$emulatorArguments+='-no-window'}
 $running=adb.exe devices | Select-String 'emulator-5566\s+device'
 if($running -and !((adb.exe -s emulator-5566 emu avd name) -contains "Kotsu")){throw 'Emulator port 5566 already in use'}
 if(!$running){
-    Start-Process -FilePath "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList $emulatorArguments -WindowStyle $(if($Headless){"Hidden"}else{"Normal"}) -RedirectStandardOutput .tools/emu.log -RedirectStandardError .tools/emu.err
+    Start-Process -FilePath "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList $emulatorArguments -WindowStyle $(if($Headless){"Hidden"}else{"Normal"}) -RedirectStandardOutput .tools/emulator.log -RedirectStandardError .tools/emulator.errors
 }
 $limit=(Get-Date).AddMinutes(3)
 do {
     Start-Sleep -Seconds 3
-    if((Get-Date) -gt $limit){throw 'Emulator boot timed out. Check .tools/emu.err and .tools/emu.log'}
+    if((Get-Date) -gt $limit){throw 'Emulator boot timed out. Check .tools/emulator.errors and .tools/emulator.log'}
 } until((adb.exe devices | Select-String 'emulator-5566\s+device') -and ((adb.exe -s emulator-5566 shell getprop sys.boot_completed) -match '1'))
 adb.exe -s emulator-5566 shell input keyevent 82
 if(Test-Path dist/kotsukotsu.apk){
