@@ -11,8 +11,6 @@ import android.view.View;
 import android.webkit.*;
 import android.widget.Toast;
 import java.io.*;
-import java.nio.charset.StandardCharsets;
-import org.json.JSONObject;
 
 public final class PlannerBridge {
 
@@ -57,7 +55,7 @@ public final class PlannerBridge {
 
   @JavascriptInterface
   public String lastExport() {
-    return preferences.getString("lastExport", "");
+    return preferences.getString(PlannerStore.LAST_EXPORT, "");
   }
 
   @JavascriptInterface
@@ -91,7 +89,7 @@ public final class PlannerBridge {
 
   @JavascriptInterface
   public String load() {
-    return preferences.getString("state", "");
+    return preferences.getString(PlannerStore.STATE, "");
   }
 
   @JavascriptInterface
@@ -105,27 +103,10 @@ public final class PlannerBridge {
   }
 
   private boolean writeState(String data, boolean replace) {
-    try {
-      if (
-        data.getBytes(StandardCharsets.UTF_8).length > 8000000 || new JSONObject(data).optInt("version") != 1
-      ) return false;
-      String previous = preferences.getString("state", null);
-      if (!preferences.edit().putString("state", data).commit()) {
-        preferences.edit().putString("state", previous).commit();
-        return false;
-      }
-      if (replace) {
-        SharedPreferences.Editor reset = preferences.edit().remove("hideDate").remove("next");
-        for (String preferenceKey : preferences.getAll().keySet())
-          if (preferenceKey.startsWith("later:")) reset.remove(preferenceKey);
-        reset.apply();
-        activity.getSystemService(NotificationManager.class).cancelAll();
-      }
-      Reminders.refresh(activity, replace);
-      return true;
-    } catch (Exception failure) {
-      return false;
-    }
+    if (!PlannerStore.writeState(preferences, data, replace)) return false;
+    if (replace) activity.getSystemService(NotificationManager.class).cancelAll();
+    Reminders.refresh(activity, replace);
+    return true;
   }
 
   @JavascriptInterface
@@ -166,7 +147,7 @@ public final class PlannerBridge {
 
   @JavascriptInterface
   public void unhide() {
-    preferences.edit().remove("hideDate").apply();
+    preferences.edit().remove(PlannerStore.HIDDEN_DATE).apply();
     activity.runOnUiThread(() -> Reminders.refresh(activity, true));
   }
 

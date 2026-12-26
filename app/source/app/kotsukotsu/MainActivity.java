@@ -14,9 +14,6 @@ public class MainActivity extends Activity {
   private WebView plannerView;
   private FrameLayout root;
   private boolean ready;
-  private final int LOAD = 21,
-    SAVE = 22,
-    PLAN = 23;
   private String pending = "";
   private boolean begin;
   private PlanDocuments documents;
@@ -24,7 +21,7 @@ public class MainActivity extends Activity {
   @Override
   protected void onCreate(Bundle state) {
     super.onCreate(state);
-    SharedPreferences preferences = Reminders.preferences(this);
+    SharedPreferences preferences = PlannerStore.preferences(this);
     documents = new PlanDocuments(this, preferences, this::deliverDocument, this::resumePlanner);
     Reminders.channel(this);
     root = new FrameLayout(this);
@@ -102,7 +99,7 @@ public class MainActivity extends Activity {
   }
 
   private void handle(Intent intent) {
-    if (!Reminders.token(this).equals(intent.getStringExtra("ticket"))) return;
+    if (!PlannerStore.token(this).equals(intent.getStringExtra("ticket"))) return;
     String key = intent.getStringExtra("key");
     if (key != null && key.matches("[a-zA-Z0-9_-]{1,64}@[0-9-]{10}")) {
       pending = key;
