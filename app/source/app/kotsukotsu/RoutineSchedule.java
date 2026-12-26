@@ -5,6 +5,7 @@ import java.time.temporal.ChronoUnit;
 import org.json.*;
 
 final class RoutineSchedule {
+
   private RoutineSchedule() {}
 
   static boolean occurs(JSONObject routine, LocalDate day) throws JSONException {
