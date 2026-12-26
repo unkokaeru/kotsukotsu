@@ -1,6 +1,5 @@
 "use strict";
 
-// Reproduce the store graphics from packaged art and unaltered captures on KotsuQA2.
 const fileSystem = require("node:fs"),
   path = require("node:path"),
   assert = require("node:assert/strict");

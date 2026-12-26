@@ -1,4 +1,3 @@
-// Fictional plan for QA and store screenshots. Restore only on an isolated emulator.
 const { initial, today, fromTemplate, addDays, schedule } = require("../app/assets/model.js");
 const fileSystem = require("node:fs");
 const calendarDay = today(),
