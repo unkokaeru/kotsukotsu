@@ -1,4 +1,4 @@
-param([switch]$Release,[switch]$Personal,[switch]$UseInstalledAndroidTools,[switch]$DisposableKey)
+param([Alias('Personal')][switch]$Release,[switch]$UseInstalledAndroidTools,[switch]$DisposableKey)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -42,16 +42,24 @@ $localManifest="$work/AndroidManifest.xml"
 $source=(Get-Content -Raw -LiteralPath $manifest).Replace('android:label="kotsukotsu"','android:label="kotsukotsu test"')
 $assets='app/assets'
 $linkArguments=@()
-if($Release -or $Personal){
+if($Release){
     New-Item -ItemType Directory -Force dist/release | Out-Null
-    $applicationPackage=if($Personal){'dist/kotsukotsu-fresh.apk'}else{'dist/release/kotsukotsu.apk'}
+    $applicationPackage='dist/release/kotsukotsu.apk'
     $source=Get-Content -Raw -LiteralPath $manifest
     $linkArguments=@('--rename-manifest-package','app.kotsukotsu.personal')
 }
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot $localManifest), $source, [Text.UTF8Encoding]::new($false))
 Invoke-BuildCommand "$buildTools/aapt2.exe" link -I $android --manifest $localManifest @linkArguments --java "$work/generated" -A $assets -o "$work/base.apk" "$work/resources.zip"
-$expectedPackage = if ($Release -or $Personal) { 'app.kotsukotsu.personal' } else { 'app.kotsukotsu' }
+$expectedPackage = if ($Release) { 'app.kotsukotsu.personal' } else { 'app.kotsukotsu' }
 $packageDetails = Invoke-BuildCommand "$buildTools/aapt2.exe" dump badging "$work/base.apk"
+if ($Release) {
+    $application = ([xml]$source).manifest.application
+    foreach ($attribute in 'debuggable', 'testOnly') {
+        if ($application.GetAttribute("android:$attribute") -notin '', 'false') {
+            throw "Release builds cannot enable android:$attribute"
+        }
+    }
+}
 if ($packageDetails[0] -notlike "package: name='$expectedPackage' *") {
     throw "Expected package $expectedPackage but found $($packageDetails[0])"
 }
@@ -64,13 +72,17 @@ Invoke-BuildCommand "$buildTools/zipalign.exe" -f -p 4 "$work/base.apk" "$work/a
 $key = if($DisposableKey){"$work/disposable.jks"}else{'.signing/prototype.jks'}
 if($DisposableKey){$applicationPackage="$work/disposable.apk"}
 if(!(Test-Path $key)){
-    if(($Release -or $Personal) -and !$DisposableKey){throw 'Restore .signing/prototype.jks before building an update. Use -DisposableKey only on a clean checkout for isolated testing.'}
+    if($Release -and !$DisposableKey){throw 'Restore .signing/prototype.jks before building an update. Use -DisposableKey only on a clean checkout for isolated testing.'}
     Invoke-BuildCommand keytool.exe -genkeypair -keystore $key -storepass android -keypass android -alias kotsu -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Kotsukotsu Local Prototype'
 }
 Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" sign --ks $key --ks-pass pass:android --out $applicationPackage "$work/aligned.apk"
 Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" verify --verbose $applicationPackage
-if(($Release -or $Personal) -and !$DisposableKey){
+if($Release -and !$DisposableKey){
     $certificate=Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" verify --print-certs $applicationPackage
     if(($certificate -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw "Wrong signing certificate for this release"}
+}
+if ($Release) {
+    $entries = Invoke-BuildCommand jar.exe tf $applicationPackage
+    ./tests/release-contents.ps1 -Entries $entries
 }
 Get-FileHash $applicationPackage -Algorithm SHA256 | Format-List

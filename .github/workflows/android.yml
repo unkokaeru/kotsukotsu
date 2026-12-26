@@ -66,10 +66,8 @@ jobs:
           }
           $certificate = & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar "$env:ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" verify --print-certs dist/release/kotsukotsu.apk
           if($LASTEXITCODE -or ($certificate -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw 'Certificate mismatch'}
-          # Keep earlier latest/download QR codes working with an identical file.
-          Copy-Item dist/release/kotsukotsu.apk dist/kotsukotsu-personal.apk
           $hash = (Get-FileHash dist/release/kotsukotsu.apk).Hash.ToLower()
-          @("$hash  kotsukotsu.apk", "$hash  kotsukotsu-personal.apk") | Set-Content -Encoding ascii dist/SHA256.txt
+          "$hash  kotsukotsu.apk" | Set-Content -Encoding ascii dist/release/SHA256.txt
       - name: Publish APK and checksum
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,10 +76,6 @@ jobs:
           [Download kotsukotsu.apk](https://github.com/unkokaeru/kotsukotsu/releases/download/VERSION/kotsukotsu.apk) for Android 9 or later with an up-to-date Android System WebView.
 
           **Updating from the GitHub release?** Export a backup in Settings first. Open the APK on the same device and choose **Update**. Keep the existing app installed. Uninstalling or clearing storage deletes your local plan.
-
-          This patch keeps your Journey visibility setting when you save other preferences and asks before discarding a routine on the last setup screen. It also improves scheduling consistency and checks the Android package identity during the build.
-
-          Both APK files are identical. Download just one.
           '@
           $notes = $notes.Replace('VERSION', $env:GITHUB_REF_NAME)
-          gh release create $env:GITHUB_REF_NAME --verify-tag --title "kotsukotsu $env:GITHUB_REF_NAME" --notes $notes dist/release/kotsukotsu.apk dist/kotsukotsu-personal.apk dist/SHA256.txt
+          gh release create $env:GITHUB_REF_NAME --verify-tag --title "kotsukotsu $env:GITHUB_REF_NAME" --notes $notes dist/release/kotsukotsu.apk dist/release/SHA256.txt
