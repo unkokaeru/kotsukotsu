@@ -20,7 +20,11 @@ function createSchedule({ today, parseCalendarDate, daysBetween, formatCalendarD
       (routine.until && calendarDay > routine.until)
     )
       return false;
-    return repeats.includes(routine.repeat) && recurrenceRules[routine.repeat](routine, calendarDay);
+    return (
+      typeof routine.repeat === "string" &&
+      Object.hasOwn(recurrenceRules, routine.repeat) &&
+      recurrenceRules[routine.repeat](routine, calendarDay)
+    );
   }
   function revise(plannerData, routine, newTask, currentDay = today()) {
     const list = (plannerData.versions[routine.id] ??= []);

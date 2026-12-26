@@ -38,19 +38,18 @@ function showFocus() {
   }
   const millisecondsLeft = remaining(focusSession);
   if (!millisecondsLeft) return finishReview();
-  renderFocus(routine, focusSession);
+  renderFocus(focusSummary(routine, focusSession, new Date()));
 }
-function renderFocus(routine, focusSession) {
+function focusSummary(routine, focusSession, now) {
   const nextStepIndex = routine.steps.findIndex(
       (unused, stepIndex) => !routine.log.steps?.includes(stepIndex),
     ),
     checked = routine.log.steps?.length || 0;
 
-  let now = new Date(),
-    later = formatClockMinutes(now.getHours() * 60 + now.getMinutes());
+  const later = formatClockMinutes(now.getHours() * 60 + now.getMinutes());
   let next =
-    routine.date === today()
-      ? schedule(plannerState, routine.date).find(
+    routine.date === formatCalendarDate(now)
+      ? schedule(plannerState, routine.date, "", formatCalendarDate(now)).find(
           (candidate) =>
             candidate.id !== routine.id &&
             !closed(candidate.log) &&
@@ -71,12 +70,37 @@ function renderFocus(routine, focusSession) {
     focusSession.end &&
     plannerState.settings.alerts &&
     inQuiet(plannerState.settings, formatClockMinutes(end.getHours() * 60 + end.getMinutes()));
+  return {
+    routine,
+    running: Boolean(focusSession.end),
+    nextStepIndex,
+    checked,
+    next,
+    nextInstruction,
+    plain,
+    muted,
+    hideTimer: plannerState.settings.hideTimer,
+    areaIcon: area(routine.area).icon,
+  };
+}
+function renderFocus({
+  routine,
+  running,
+  nextStepIndex,
+  checked,
+  next,
+  nextInstruction,
+  plain,
+  muted,
+  hideTimer,
+  areaIcon,
+}) {
   const main = `<div class="center">
-        ${!plain ? sprite(area(routine.area).icon, 36) : ""}${title(routine.title, 2)}
-        ${supportingText(focusSession.end ? "In focus" : "Paused")}
+        ${!plain ? sprite(areaIcon, 36) : ""}${title(routine.title, 2)}
+        ${supportingText(running ? "In focus" : "Paused")}
         ${muted ? supportingText("Quiet hours will mute the timer alert.") : ""}
-        <div class="dial${plannerState.settings.hideTimer ? " hiddenTime" : ""}"><div class="timer"></div></div>
-        <div class="actions">${actionButton("pause", icon(focusSession.end ? "pause" : "play", 16) + (focusSession.end ? "Pause" : "Continue"), "soft", "", "", 'id="pauseTimer"')}${actionButton("extend", "+5 min", "soft")}</div>
+        <div class="dial${hideTimer ? " hiddenTime" : ""}"><div class="timer"></div></div>
+        <div class="actions">${actionButton("pause", icon(running ? "pause" : "play", 16) + (running ? "Pause" : "Continue"), "soft", "", "", 'id="pauseTimer"')}${actionButton("extend", "+5 min", "soft")}</div>
         </div><div class="focusCue">${supportingText(routine.steps.length ? checked + " of " + routine.steps.length + " steps" : "Starting cue")}
         ${title(nextInstruction, 3)}${nextStepIndex >= 0 ? actionButton("focusStep", icon("check", 17) + "Step done", "soft wide", routine.key + "|" + nextStepIndex) : ""}</div>
         ${actionButton("finishSession", "Finish session", "primary wide", routine.key)}

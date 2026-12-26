@@ -19,7 +19,9 @@ const { icons, starterAreas, templates, createIdentifier, task, fromTemplate, in
 const { occurs, schedule, choose, revise, repeats, finished, closed } = (
   typeof module !== "undefined" ? require("./schedule") : createSchedule
 )({ today, parseCalendarDate, daysBetween, formatCalendarDate, parseClockMinutes });
-const { results, updatedCheckIn } = (typeof module !== "undefined" ? require("./progress") : createProgress)({
+const { results, updatedCheckIn, applyTaskStatus } = (
+  typeof module !== "undefined" ? require("./progress") : createProgress
+)({
   finished,
   closed,
 });
@@ -44,6 +46,7 @@ if (typeof module !== "undefined")
     revise,
     results,
     updatedCheckIn,
+    applyTaskStatus,
     validBackup,
     addDays,
     daysBetween,

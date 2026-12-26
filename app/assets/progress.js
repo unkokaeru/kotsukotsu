@@ -36,6 +36,29 @@ function createProgress({ finished, closed }) {
     return checkIn;
   }
 
-  return { results, updatedCheckIn };
+  function applyTaskStatus(plannerState, routine, status, timestamp) {
+    const taskKey = routine.key;
+    const previous = plannerState.logs[taskKey];
+    const interruptedFocus = plannerState.focus?.key === taskKey ? plannerState.focus : null;
+    const checkIn = updatedCheckIn(routine, status, timestamp);
+    const next = {
+      ...plannerState,
+      logs: { ...plannerState.logs, [taskKey]: checkIn },
+      focus: interruptedFocus ? null : plannerState.focus,
+    };
+    function undo(currentState) {
+      const logs = { ...currentState.logs };
+      if (previous) logs[taskKey] = previous;
+      else delete logs[taskKey];
+      return { ...currentState, logs, focus: currentState.focus ?? interruptedFocus };
+    }
+    return {
+      next,
+      undo,
+      status: checkIn.status,
+      earnedProgress: finished(checkIn) && !finished(routine.log),
+    };
+  }
+  return { results, updatedCheckIn, applyTaskStatus };
 }
 if (typeof module !== "undefined") module.exports = createProgress;

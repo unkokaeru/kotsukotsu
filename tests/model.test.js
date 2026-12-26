@@ -197,3 +197,41 @@ test("checking in leaves the held timer intact for undo", () => {
     steps: [0],
   });
 });
+test("undo restores the prior check-in and focus without replacing another active timer", () => {
+  const { applyTaskStatus } = require("../app/assets/model");
+  const routine = { key: "study@2026-12-20", title: "Study", area: "study", log: { steps: [1] } };
+  const focus = { key: routine.key, end: 2000, duration: 1000, left: 0 };
+  const state = { logs: { [routine.key]: routine.log }, focus };
+  const change = applyTaskStatus(state, routine, "toggle", 1500);
+  assert.equal(change.next.focus, null);
+  assert.equal(change.status, "done");
+  assert.equal(change.earnedProgress, true);
+  assert.equal(state.focus, focus);
+  assert.deepEqual(state.logs[routine.key], { steps: [1] });
+  assert.deepEqual(change.undo(change.next), state);
+  const anotherFocus = { ...focus, key: "home@2026-12-20" };
+  assert.equal(change.undo({ ...change.next, focus: anotherFocus }).focus, anotherFocus);
+});
+test("undo restores a held timer and removes a newly created check-in", () => {
+  const { applyTaskStatus } = require("../app/assets/model");
+  const key = "home@2026-12-20";
+  for (const logs of [{}, { [key]: { held: { duration: 60000, left: 4000 } } }]) {
+    const state = { logs, focus: null };
+    const change = applyTaskStatus(
+      state,
+      { key, log: logs[key] || {}, title: "Water plants", area: "home" },
+      "mini",
+      1000,
+    );
+    assert.equal(change.next.logs[key].held, undefined);
+    assert.deepEqual(change.undo(change.next), state);
+  }
+});
+test("historical schedules use the supplied revision date", () => {
+  const state = initial(true),
+    routine = { ...task("home", "2040-01-01"), title: "Original" };
+  state.tasks.push(routine);
+  revise(state, routine, { ...routine, title: "Revised" }, "2040-02-01");
+  assert.equal(schedule(state, "2040-01-31", "", "2040-02-01")[0].title, "Original");
+  assert.equal(schedule(state, "2040-02-01", "", "2040-02-01")[0].title, "Revised");
+});

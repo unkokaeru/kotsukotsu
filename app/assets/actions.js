@@ -3,16 +3,10 @@
 function logAction(taskKey, status) {
   const routine = get(taskKey);
   if (!routine || routine.date > today()) return;
-  const previous = plannerState.logs[taskKey],
-    focus = plannerState.focus;
-  const checkIn = updatedCheckIn(routine, status, Date.now());
-  plannerState.logs[taskKey] = checkIn;
-  if (plannerState.focus?.key === taskKey) plannerState.focus = null;
+  const change = applyTaskStatus(plannerState, routine, status, Date.now());
+  plannerState = change.next;
   const gain =
-    finished(checkIn) &&
-    !finished(routine.log) &&
-    !plannerState.settings.hideJourney &&
-    !plannerState.journey?.plain
+    change.earnedProgress && !plannerState.settings.hideJourney && !plannerState.journey?.plain
       ? " · +10 XP"
       : "";
   closeView();
@@ -22,11 +16,9 @@ function logAction(taskKey, status) {
       done: "Checked off",
       mini: "Small step recorded",
       skip: "Skipped for this day",
-    }[checkIn.status] + gain,
+    }[change.status] + gain,
     () => {
-      if (previous) plannerState.logs[taskKey] = previous;
-      else delete plannerState.logs[taskKey];
-      if (focus?.key === taskKey && !plannerState.focus) plannerState.focus = focus;
+      plannerState = change.undo(plannerState);
       closeView();
       commit();
     },
