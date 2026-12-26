@@ -27,7 +27,7 @@ const journeyModel = require("../app/assets/journey-model"),
     first(
       ':not([inert] *)[data-action="' + actionType + '"]' + (value ? '[data-value="' + value + '"]' : ""),
     ).click();
-  const field = (milestone) => first('[name="' + milestone + '"]');
+  const field = (fieldName) => first('[name="' + fieldName + '"]');
   const save = () => first('button[type="submit"]').click();
   const fit = async () =>
     assert.ok(
@@ -331,8 +331,8 @@ const journeyModel = require("../app/assets/journey-model"),
       await paste(sourceText);
       await browserPage.waitForSelector('[data-action="journey:Accept"]');
       await fit();
-      const milestone = await browserPage.locator('[name="pathChoice"]:checked').count();
-      assert.ok(milestone > 0);
+      const selectedPathCount = await browserPage.locator('[name="pathChoice"]:checked').count();
+      assert.ok(selectedPathCount > 0);
       const hasRecords = (await browserPage.locator('[name="attest"]').count()) > 0;
       const proposed = await browserPage.locator('[name="achievement"]:checked:not(:disabled)').count();
       if (hasRecords) await field("attest").check();
@@ -340,14 +340,14 @@ const journeyModel = require("../app/assets/journey-model"),
       await browserPage.reload();
       assert.ok(await evaluatePage("validBackup(plannerState)"));
       assert.equal(await evaluatePage("Journey.facts(plannerState,today()).wins.length"), proposed);
-      assert.equal(await evaluatePage("plannerState.journey.paths.length"), milestone);
+      assert.equal(await evaluatePage("plannerState.journey.paths.length"), selectedPathCount);
       await evaluatePage("importPlan()");
       await paste(sourceText);
       await browserPage.waitForSelector('[data-action="journey:Accept"]');
       assert.ok(await first('[data-action="journey:Accept"]').isDisabled());
       console.log(
         "Private import passed review, save and duplicate checks.",
-        milestone,
+        selectedPathCount,
         "selected paths",
         proposed,
         "approved proposals",
