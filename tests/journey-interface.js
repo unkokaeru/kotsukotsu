@@ -61,7 +61,7 @@ const journeyModel = require("../app/assets/journey-model"),
     assert.equal(await evaluatePage("pace()"), "rest");
     assert.equal(await evaluatePage("JSON.stringify(plannerState.tasks)"), oldPlan);
     assert.equal(await evaluatePage('lightToday({planSource:"fixed"})'), false);
-    await evaluatePage("plannerState.pace.date=add(today(),-1);commit()");
+    await evaluatePage("plannerState.pace.date=addDays(today(),-1);commit()");
     assert.equal(await evaluatePage("pace()"), "auto");
     await actionName("start");
     const taskKey = await evaluatePage("plannerState.focus.key");

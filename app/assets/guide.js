@@ -218,7 +218,7 @@ function coach() {
   const routine = original(plannerState.coach);
   const next =
     routine && !occurs(routine, today()) && !routine.archived && !routine.paused
-      ? range(routine.start > today() ? routine.start : add(today(), 1), 367).find((calendarDay) =>
+      ? range(routine.start > today() ? routine.start : addDays(today(), 1), 367).find((calendarDay) =>
           occurs(routine, calendarDay),
         )
       : null;

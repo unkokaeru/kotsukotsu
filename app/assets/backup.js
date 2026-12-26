@@ -1,5 +1,14 @@
 "use strict";
-function createBackup({ date, formatCalendarDate, initial, journeyModel, icons, repeats, closed, finished }) {
+function createBackup({
+  parseCalendarDate,
+  formatCalendarDate,
+  initial,
+  journeyModel,
+  icons,
+  repeats,
+  closed,
+  finished,
+}) {
   function migrateGuide(plannerData) {
     plannerData.settings.card ??= false;
     plannerData.settings.daily ??= false;
@@ -11,7 +20,9 @@ function createBackup({ date, formatCalendarDate, initial, journeyModel, icons, 
       typeof item === "string" && /^[a-z0-9_-]{1,64}$/i.test(item) && !(item in Object.prototype);
     const isText = (item, count = 200) => typeof item === "string" && item.length <= count;
     const day = (item) =>
-      isText(item, 10) && /^\d{4}-\d{2}-\d{2}$/.test(item) && formatCalendarDate(date(item)) === item;
+      isText(item, 10) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(item) &&
+      formatCalendarDate(parseCalendarDate(item)) === item;
     const time = (item) => isText(item, 5) && /^([01]\d|2[0-3]):[0-5]\d$/.test(item);
     const isBoundedInteger = (item, upperBound) => Number.isInteger(item) && item >= 0 && item <= upperBound;
     const isObject = (item) => !!item && typeof item === "object" && !Array.isArray(item);

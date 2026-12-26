@@ -121,15 +121,12 @@ function quietNote(routine, preferences = plannerState.settings) {
   const muted = [];
   if (
     +routine.lead &&
-    inQuiet(
-      preferences,
-      formatClockMinutes((1440 + minutesSinceMidnight(routine.time) - routine.lead) % 1440),
-    )
+    inQuiet(preferences, formatClockMinutes((1440 + parseClockMinutes(routine.time) - routine.lead) % 1440))
   )
     muted.push("the advance warning");
   if (
     routine.follow &&
-    inQuiet(preferences, formatClockMinutes((minutesSinceMidnight(routine.time) + 15) % 1440))
+    inQuiet(preferences, formatClockMinutes((parseClockMinutes(routine.time) + 15) % 1440))
   )
     muted.push("the follow-up");
   return muted.length ? "Quiet hours mute " + muted.join(" and ") + "." : "";
@@ -232,8 +229,8 @@ function saveTask(data) {
         candidate.time &&
         !closed(candidate.log) &&
         occurs(item, item.start) &&
-        minutesSinceMidnight(candidate.time) < minutesSinceMidnight(item.time) + item.minutes &&
-        minutesSinceMidnight(item.time) < minutesSinceMidnight(candidate.time) + candidate.minutes,
+        parseClockMinutes(candidate.time) < parseClockMinutes(item.time) + item.minutes &&
+        parseClockMinutes(item.time) < parseClockMinutes(candidate.time) + candidate.minutes,
     );
   if (tab === "plan" && mode === "calendar" && !old) {
     day = item.start;

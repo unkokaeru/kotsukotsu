@@ -1,5 +1,5 @@
 "use strict";
-function createRoutines({ today, date }) {
+function createRoutines({ today, parseCalendarDate }) {
   const createIdentifier = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
   const icons = [
     "drop",
@@ -100,7 +100,7 @@ function createRoutines({ today, date }) {
       until: "",
       repeat: "daily",
       every: 2,
-      days: [date(calendarDay).getDay()],
+      days: [parseCalendarDate(calendarDay).getDay()],
       cue: "",
       steps: [],
       mini: "",
@@ -110,14 +110,14 @@ function createRoutines({ today, date }) {
     };
   }
   function fromTemplate(templateIndex, calendarDay = today()) {
-    let [area, title, time, minutes, cue, mini, steps] = templates[templateIndex];
+    let [area, title, time, minutes, cue, smallVersion, steps] = templates[templateIndex];
     return {
       ...task(area, calendarDay),
       title,
       time,
       minutes,
       cue,
-      mini,
+      mini: smallVersion,
       steps: [...steps],
     };
   }

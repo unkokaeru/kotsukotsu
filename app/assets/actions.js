@@ -206,7 +206,7 @@ function dispatch(actionName, value, confirmed = false) {
       span = +value;
       return render();
     case "month": {
-      const calendarDay = date(day);
+      const calendarDay = parseCalendarDate(day);
       calendarDay.setDate(1);
       calendarDay.setMonth(calendarDay.getMonth() + Number(value));
       day = formatCalendarDate(calendarDay);

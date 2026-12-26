@@ -4,22 +4,23 @@ function createCalendar() {
   const formatCalendarDate = (calendarDay) =>
     [calendarDay.getFullYear(), pad(calendarDay.getMonth() + 1), pad(calendarDay.getDate())].join("-");
   const today = () => formatCalendarDate(new Date());
-  const date = (dateText) => new Date(dateText + "T12:00:00");
-  const add = (dateText, count) => {
-    let calendarDay = date(dateText);
+  const parseCalendarDate = (dateText) => new Date(dateText + "T12:00:00");
+  const addDays = (dateText, count) => {
+    let calendarDay = parseCalendarDate(dateText);
     calendarDay.setDate(calendarDay.getDate() + count);
     return formatCalendarDate(calendarDay);
   };
-  const daysBetween = (firstItem, secondItem) => Math.round((date(secondItem) - date(firstItem)) / 86400000);
-  const monday = (calendarDay) => add(calendarDay, -((date(calendarDay).getDay() + 6) % 7));
+  const daysBetween = (firstItem, secondItem) =>
+    Math.round((parseCalendarDate(secondItem) - parseCalendarDate(firstItem)) / 86400000);
+  const monday = (calendarDay) => addDays(calendarDay, -((parseCalendarDate(calendarDay).getDay() + 6) % 7));
   const range = (dateText, count) =>
     Array.from(
       {
         length: count,
       },
-      (unused, index) => add(dateText, index),
+      (unused, index) => addDays(dateText, index),
     );
-  const minutesSinceMidnight = (clockTime) => +clockTime.slice(0, 2) * 60 + Number(clockTime.slice(-2));
+  const parseClockMinutes = (clockTime) => +clockTime.slice(0, 2) * 60 + Number(clockTime.slice(-2));
   const formatClockMinutes = (localMinutes) =>
     pad(Math.floor(localMinutes / 60)) + ":" + pad(localMinutes % 60);
   const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -28,12 +29,12 @@ function createCalendar() {
     pad,
     formatCalendarDate,
     today,
-    date,
-    add,
+    parseCalendarDate,
+    addDays,
     daysBetween,
     monday,
     range,
-    minutesSinceMidnight,
+    parseClockMinutes,
     formatClockMinutes,
     week,
   };

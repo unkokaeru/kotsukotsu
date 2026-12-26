@@ -160,7 +160,7 @@ const packed = "K1." + zlib.gzipSync(sample).toString("base64url");
         routines: [
           {
             ...one,
-            until: await evaluatePage("add(today(),7)"),
+            until: await evaluatePage("addDays(today(),7)"),
           },
         ],
       }),
@@ -173,7 +173,7 @@ const packed = "K1." + zlib.gzipSync(sample).toString("base64url");
     await browserPage.locator("#planRows input").first().check();
     await actionName("planAdd");
     const renewed = await state();
-    assert.equal(renewed.tasks[1].start, await evaluatePage("add(today(),8)"));
+    assert.equal(renewed.tasks[1].start, await evaluatePage("addDays(today(),8)"));
     const input = process.argv[2];
     if (input) {
       // Local QA only. Never print, upload or screenshot the user's entries.

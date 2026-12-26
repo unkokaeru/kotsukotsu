@@ -196,7 +196,7 @@ test("practice alone never grants a credential or projects an earned record", ()
   const plannerData = plannerModel.initial(true);
   plannerData.journey = get();
   for (let index = 0; index < 110; index++)
-    plannerData.logs["x@" + plannerModel.add("2023-01-01", index)] = {
+    plannerData.logs["x@" + plannerModel.addDays("2023-01-01", index)] = {
       title: "Study",
       status: "done",
       area: "study",
@@ -307,7 +307,7 @@ test("XP counts small and full check-ins once, even across repeated links and sk
   for (const journeyPath of plannerData.journey.paths)
     for (const milestone of journeyPath.nodes) milestone.link = routine.id;
   for (const [index, status] of ["done", "mini", "skip", "open", "done"].entries())
-    plannerData.logs[routine.id + "@" + plannerModel.add(calendarDay, index)] = {
+    plannerData.logs[routine.id + "@" + plannerModel.addDays(calendarDay, index)] = {
       title: routine.title,
       area: routine.area,
       status,

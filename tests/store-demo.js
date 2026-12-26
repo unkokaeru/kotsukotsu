@@ -1,8 +1,8 @@
 // Fictional plan for QA and store screenshots. Restore only on an isolated emulator.
-const { initial, today, fromTemplate, add, schedule } = require("../app/assets/model.js");
+const { initial, today, fromTemplate, addDays, schedule } = require("../app/assets/model.js");
 const fileSystem = require("node:fs");
 const calendarDay = today(),
-  start = add(calendarDay, -12);
+  start = addDays(calendarDay, -12);
 const plannerData = initial(true);
 plannerData.guided = true;
 plannerData.settings.clock24 = true;
@@ -65,7 +65,7 @@ plannerData.tasks.push({
   days: [1, 3, 6],
 });
 for (let index = 12; index >= 0; index--) {
-  const day = add(calendarDay, -index),
+  const day = addDays(calendarDay, -index),
     entries = schedule(plannerData, day);
   const number = index ? [0, 3, 2, 4, 1, 0, 4, 3, 4, 2, 3, 1, 4][index] : 3;
   for (let routine of entries.slice(0, number))
@@ -76,7 +76,7 @@ for (let index = 12; index >= 0; index--) {
       when: new Date(day + "T" + (routine.time || "12:00") + ":00").getTime(),
     };
 }
-plannerData.journal[add(calendarDay, -2)] = {
+plannerData.journal[addDays(calendarDay, -2)] = {
   text: "Put the book by the kettle again. That worked.",
   energy: "steady",
 };

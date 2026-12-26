@@ -37,7 +37,7 @@ test("the prompt reads the date on each copy", (testContext) => {
 test("offer only new dates when continuing a class that ends soon", () => {
   const plannerData = model.initial(true),
     today = model.today(),
-    end = model.add(today, 14);
+    end = model.addDays(today, 14);
   const old = parse({
     ...routine,
     until: end,
@@ -48,11 +48,11 @@ test("offer only new dates when continuing a class that ends soon", () => {
   const [row] = planTransfer.analyse(more, existing, false);
   assert.equal(row.disabled, false);
   assert.equal(row.renewAfter, end);
-  assert.equal(row.value.start, model.add(end, 1));
+  assert.equal(row.value.start, model.addDays(end, 1));
   assert.equal(more.rows[0].value.start, today);
   const { next } = planTransfer.merge(existing, more, select(0), false, () => String(++localCount));
   for (let index = 0; index < 30; index++) {
-    const calendarDay = model.add(today, index);
+    const calendarDay = model.addDays(today, index);
     assert.equal(
       next.tasks.filter((localRoutine) => model.occurs(localRoutine, calendarDay)).length,
       Number(model.occurs(more.rows[0].value, calendarDay)),
@@ -194,7 +194,7 @@ test("only untouched examples can go, optional choices and past dates are respec
     {
       ...routine,
       days: undefined,
-      date: model.add(model.today(), -1),
+      date: model.addDays(model.today(), -1),
     },
   );
   const { next, count } = planTransfer.merge(plannerData, parsedPlan, select(0, 2), true, () => "music");
@@ -232,7 +232,7 @@ test("warn on overlaps with saved and new routines, excluding adjacent times", (
 });
 test("adjacent terms with the same slot, ended, archived and paused matches", () => {
   const today = model.today(),
-    tomorrow = model.add(today, 1);
+    tomorrow = model.addDays(today, 1);
   const actionType = {
       ...routine,
       days: "daily",
@@ -253,7 +253,7 @@ test("adjacent terms with the same slot, ended, archived and paused matches", ()
     ...parsedPlan.rows[0].value,
     area: "home",
     title: routine.title,
-    start: model.add(today, -10),
+    start: model.addDays(today, -10),
     until: "",
   };
   plannerData.tasks.push(old);
@@ -267,7 +267,7 @@ test("adjacent terms with the same slot, ended, archived and paused matches", ()
   old.paused = true;
   assert.equal(planTransfer.analyse(next, plannerData, false)[0].matchPaused, true);
   old.paused = false;
-  old.until = model.add(today, -1);
+  old.until = model.addDays(today, -1);
   assert.equal(planTransfer.analyse(next, plannerData, false)[0].duplicate, false);
 });
 test("prose outside a single plan is allowed, ambiguous plans are refused", () => {

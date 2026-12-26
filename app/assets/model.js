@@ -4,27 +4,27 @@ const {
   pad,
   formatCalendarDate,
   today,
-  date,
-  add,
+  parseCalendarDate,
+  addDays,
   daysBetween,
   monday,
   range,
-  minutesSinceMidnight,
+  parseClockMinutes,
   formatClockMinutes,
   week,
 } = (typeof module !== "undefined" ? require("./calendar") : createCalendar)();
 const { icons, starterAreas, templates, createIdentifier, task, fromTemplate, initial } = (
   typeof module !== "undefined" ? require("./routines") : createRoutines
-)({ today, date });
+)({ today, parseCalendarDate });
 const { occurs, schedule, choose, revise, repeats, finished, closed } = (
   typeof module !== "undefined" ? require("./schedule") : createSchedule
-)({ today, date, daysBetween, formatCalendarDate, minutesSinceMidnight });
+)({ today, parseCalendarDate, daysBetween, formatCalendarDate, parseClockMinutes });
 const { results, updatedCheckIn } = (typeof module !== "undefined" ? require("./progress") : createProgress)({
   finished,
   closed,
 });
 const { validBackup, migrateGuide } = (typeof module !== "undefined" ? require("./backup") : createBackup)({
-  date,
+  parseCalendarDate,
   formatCalendarDate,
   initial,
   journeyModel,
@@ -45,7 +45,7 @@ if (typeof module !== "undefined")
     results,
     updatedCheckIn,
     validBackup,
-    add,
+    addDays,
     daysBetween,
     monday,
     today,

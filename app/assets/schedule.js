@@ -1,14 +1,14 @@
 "use strict";
-function createSchedule({ today, date, daysBetween, formatCalendarDate, minutesSinceMidnight }) {
+function createSchedule({ today, parseCalendarDate, daysBetween, formatCalendarDate, parseClockMinutes }) {
   const recurrenceRules = {
     once: (routine, calendarDay) => calendarDay === routine.start,
     daily: () => true,
-    weekly: (routine, calendarDay) => routine.days.includes(date(calendarDay).getDay()),
+    weekly: (routine, calendarDay) => routine.days.includes(parseCalendarDate(calendarDay).getDay()),
     interval: (routine, calendarDay) => daysBetween(routine.start, calendarDay) % routine.every === 0,
     monthly(routine, calendarDay) {
-      const candidate = date(calendarDay);
+      const candidate = parseCalendarDate(calendarDay);
       const lastDay = new Date(candidate.getFullYear(), candidate.getMonth() + 1, 0).getDate();
-      return candidate.getDate() === Math.min(lastDay, date(routine.start).getDate());
+      return candidate.getDate() === Math.min(lastDay, parseCalendarDate(routine.start).getDate());
     },
   };
   const repeats = Object.keys(recurrenceRules);
@@ -73,17 +73,15 @@ function createSchedule({ today, date, daysBetween, formatCalendarDate, minutesS
     if (current || calendarDay !== formatCalendarDate(now)) return current || open[0];
 
     const due = open.filter(
-      (scheduledTask) => scheduledTask.time && minutesSinceMidnight(scheduledTask.time) <= minutes,
+      (scheduledTask) => scheduledTask.time && parseClockMinutes(scheduledTask.time) <= minutes,
     );
     return (
       due
         .filter(
-          (scheduledTask) => minutesSinceMidnight(scheduledTask.time) + scheduledTask.minutes + 15 >= minutes,
+          (scheduledTask) => parseClockMinutes(scheduledTask.time) + scheduledTask.minutes + 15 >= minutes,
         )
         .pop() ||
-      open.find(
-        (scheduledTask) => scheduledTask.time && minutesSinceMidnight(scheduledTask.time) > minutes,
-      ) ||
+      open.find((scheduledTask) => scheduledTask.time && parseClockMinutes(scheduledTask.time) > minutes) ||
       open.find((scheduledTask) => !scheduledTask.time) ||
       due.pop()
     );

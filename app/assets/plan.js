@@ -8,7 +8,7 @@ const PlanTransfer = (() => {
           task,
           occurs,
           today,
-          add,
+          addDays,
         };
   const format = "kotsukotsu.plan/1";
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -38,7 +38,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
   const object = (item) => item !== null && typeof item === "object" && !Array.isArray(item);
   const key = (item) => item.trim().normalize("NFKC").replace(/\s+/g, " ").toLowerCase();
   const day = (item) =>
-    typeof item === "string" && /^(19|20|21)\d\d-\d\d-\d\d$/.test(item) && core.add(item, 0) === item;
+    typeof item === "string" && /^(19|20|21)\d\d-\d\d-\d\d$/.test(item) && core.addDays(item, 0) === item;
   const fail = (textValue) => {
     throw new Error(textValue);
   };
@@ -188,7 +188,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
         {
           length: 7,
         },
-        (localUnused, stepIndex) => core.add(first, stepIndex),
+        (localUnused, stepIndex) => core.addDays(first, stepIndex),
       ).some((calendarDay) => core.occurs(value, calendarDay));
       return {
         area,
@@ -240,13 +240,13 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
           {
             length: 7,
           },
-          (localUnused, stepIndex) => core.add(routine.start, stepIndex),
+          (localUnused, stepIndex) => core.addDays(routine.start, stepIndex),
         ).some((calendarDay) => core.occurs(routine, calendarDay));
 
       const overlaps = (routine) => {
         const start = [now, routine.start, value.start].sort().at(-1);
         for (let index = 0; index < 7; index++) {
-          const calendarDay = core.add(start, index);
+          const calendarDay = core.addDays(start, index);
           if (
             core.occurs(
               routine.paused
@@ -273,7 +273,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
       ) {
         const continuation = {
           ...value,
-          start: core.add(match.until, 1),
+          start: core.addDays(match.until, 1),
         };
         if (!hasNext(continuation)) break;
         renewAfter = match.until;
@@ -311,7 +311,7 @@ Use 1 to 100 routines. Each needs title (up to 80 characters), area (48), minute
       dates = new Set();
     const now = core.today();
     const week = (calendarDay) => {
-      for (let stepIndex = 0; stepIndex < 7; stepIndex++) dates.add(core.add(calendarDay, stepIndex));
+      for (let stepIndex = 0; stepIndex < 7; stepIndex++) dates.add(core.addDays(calendarDay, stepIndex));
     };
     week(now);
     for (const { routine } of all)

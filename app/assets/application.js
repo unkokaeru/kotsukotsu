@@ -78,7 +78,7 @@ const formatDate = (
     day: "numeric",
     month: "short",
   },
-) => date(calendarDay).toLocaleDateString("en-GB", options);
+) => parseCalendarDate(calendarDay).toLocaleDateString("en-GB", options);
 const longDate = (calendarDay) =>
   formatDate(calendarDay, {
     weekday: "long",
@@ -104,7 +104,7 @@ const repeatDescription = (routine) =>
       .map((index) => week[index])
       .join(", "),
     interval: "Every " + routine.every + " days",
-    monthly: "Monthly · day " + date(routine.start).getDate(),
+    monthly: "Monthly · day " + parseCalendarDate(routine.start).getDate(),
   })[routine.repeat];
 const actionButton = (actionName, inner, classNames = "", fieldValue = "", label = "", attributes = "") =>
   `<button type="button" data-act="${actionName}" data-v="${escapeMarkup(fieldValue)}" class="${classNames}" ${label ? `aria-label="${escapeMarkup(label)}"` : ""} ${attributes}>${inner}</button>`;
@@ -239,7 +239,7 @@ function weekBar() {
         count = localEntries.filter((routine) => finished(routine.log)).length;
       return actionButton(
         "date",
-        `<span>${week[date(calendarDay).getDay()]}</span><b>${date(calendarDay).getDate()}</b><i class="${count ? "lit" : localEntries.length ? "dot" : ""}"></i>`,
+        `<span>${week[parseCalendarDate(calendarDay).getDay()]}</span><b>${parseCalendarDate(calendarDay).getDate()}</b><i class="${count ? "lit" : localEntries.length ? "dot" : ""}"></i>`,
         calendarDay === day ? "chosen" : calendarDay === today() ? "now" : "",
         calendarDay,
         longDate(calendarDay) + ", " + count + " done",
@@ -253,11 +253,11 @@ function todayPage() {
     now = day === today(),
     label = now
       ? "Today"
-      : day === add(today(), 1)
+      : day === addDays(today(), 1)
         ? "Tomorrow"
-        : day === add(today(), -1)
+        : day === addDays(today(), -1)
           ? "Yesterday"
-          : week[date(day).getDay()] + " " + date(day).getDate();
+          : week[parseCalendarDate(day).getDay()] + " " + parseCalendarDate(day).getDate();
   const head = `<header class="sky">
         ${line(`<strong class="brand">${sprite("leaf", 23)} kotsukotsu</strong>`, `<div class="row jTools">${preferences.hideJourney ? "" : actionButton("jrPaths", sprite(plannerState.journey?.avatar || "cat", 22) + "Journey", "glass jJump", "", "Your journey")}${iconButton("settings", "gear", "Settings", "", "glass")}</div>`)}
         ${actionButton("calendar", `<h1>${label}${icon("down", 22)}</h1><span>${longDate(day)}</span>`, "dateTitle", "", "Choose date")}
@@ -355,7 +355,7 @@ function taskRow(routine) {
 }
 function month() {
   const first = day.slice(0, 8) + "01";
-  const days = range(monday(first), daysBetween(monday(first), add(first, 31)) > 35 ? 42 : 35);
+  const days = range(monday(first), daysBetween(monday(first), addDays(first, 31)) > 35 ? 42 : 35);
   return `<section class="month panel">
         ${line(
           iconButton("month", "left", "Previous month", "-1"),
@@ -374,7 +374,7 @@ function month() {
             let localEntries = schedule(plannerState, calendarDay, filter);
             return actionButton(
               "date",
-              date(calendarDay).getDate() +
+              parseCalendarDate(calendarDay).getDate() +
                 `<i class="${localEntries.some((routine) => finished(routine.log)) ? "lit" : localEntries.length ? "dot" : ""}"></i>`,
               day === calendarDay
                 ? "chosen"
@@ -436,10 +436,10 @@ function areasPage() {
       result = results(plannerState, begin, today(), lifeArea.id);
     return `<div class="content">${line(actionButton("allareas", icon("left", 18) + "All areas", "text"), iconButton("areaedit", "edit", "Edit area", lifeArea.id))}
         <div class="areahead">${badge(lifeArea.icon)}${title(lifeArea.name, 1)}${supportingText(escapeMarkup(lifeArea.why))}</div>
-        ${stats(result, "This week")}${comparison(result.done, results(plannerState, add(begin, -7), add(today(), -7), lifeArea.id).done, "Same days last week")}${lifeArea.goal ? `<div class="panel goal">Weekly goal · ${result.done} of ${lifeArea.goal}${bar(result.done, lifeArea.goal)}</div>` : ""}
+        ${stats(result, "This week")}${comparison(result.done, results(plannerState, addDays(begin, -7), addDays(today(), -7), lifeArea.id).done, "Same days last week")}${lifeArea.goal ? `<div class="panel goal">Weekly goal · ${result.done} of ${lifeArea.goal}${bar(result.done, lifeArea.goal)}</div>` : ""}
         ${line(title("Routines"), actionButton("add", icon("plus", 18) + "Add", "text"), "section")}
         ${tasks.length ? `<div class="list">${tasks.map(taskRow).join("")}</div>` : empty("Choose something that matters in this area.", actionButton("add", "Create routine", "primary"), lifeArea.icon)}
-        ${history(results(plannerState, add(today(), -27), today(), lifeArea.id).entries)}</div>`;
+        ${history(results(plannerState, addDays(today(), -27), today(), lifeArea.id).entries)}</div>`;
   }
   return `<div class="content">${heading("Life areas", "Your week so far", iconButton("areaedit", "plus", "New area", "", "disc"))}<div class="areaList">${plannerState.areas
     .map((lifeArea) => {
@@ -539,7 +539,7 @@ function pattern(identifier) {
   let routine = original(identifier);
   if (!routine) return;
   const calendarDay = today(),
-    days = range(add(calendarDay, -27), 28);
+    days = range(addDays(calendarDay, -27), 28);
   const cells = days.map((recordDate) => {
     const item = schedule(plannerState, recordDate).find((candidate) => candidate.id === identifier);
     return {
@@ -549,7 +549,7 @@ function pattern(identifier) {
   });
   const counts = (key) => cells.filter((cell) => cell.status === key).length;
   const done = counts("done") + counts("mini"),
-    previous = results(plannerState, add(calendarDay, -55), add(calendarDay, -28)).entries.filter(
+    previous = results(plannerState, addDays(calendarDay, -55), addDays(calendarDay, -28)).entries.filter(
       ([taskKey]) => taskKey.startsWith(identifier + "@"),
     ).length;
   const labels = {
@@ -572,9 +572,9 @@ function pattern(identifier) {
     `<h3>Last 28 days</h3>${supportingText(formatDate(days[0]) + " – " + formatDate(calendarDay))}
         <div class="pattern">${cells
           .slice(0, 7)
-          .map((cell) => `<small>${week[date(cell.date).getDay()]}</small>`)
+          .map((cell) => `<small>${week[parseCalendarDate(cell.date).getDay()]}</small>`)
           .join("")}
-        ${cells.map((cell) => actionButton("dateFromHistory", date(cell.date).getDate(), "p-" + cell.status, cell.date, formatDate(cell.date) + ", " + labels[cell.status])).join("")}</div>
+        ${cells.map((cell) => actionButton("dateFromHistory", parseCalendarDate(cell.date).getDate(), "p-" + cell.status, cell.date, formatDate(cell.date) + ", " + labels[cell.status])).join("")}</div>
         <div class="tags">${Object.keys(labels)
           .map((taskKey) => `<span class="tag p-${taskKey}">${labels[taskKey]} · ${counts(taskKey)}</span>`)
           .join("")}</div>
@@ -583,7 +583,7 @@ function pattern(identifier) {
   );
 }
 function progressPage() {
-  let start = add(today(), 1 - span),
+  let start = addDays(today(), 1 - span),
     progress = results(plannerState, start, today()),
     dates = range(start, span),
     all = results(plannerState, "", today()).done;
@@ -606,9 +606,9 @@ function progressPage() {
   return `<div class="content">${heading("Progress", "Totals include small steps.")}${plannerState.settings.hideJourney ? "" : JourneyView.entry()}${chapter}
     <div class="segment">${[7, 28].map((localCount) => actionButton("span", "Last " + localCount + " days", localCount === span ? "on" : "", localCount, "", `aria-pressed="${localCount === span}"`)).join("")}</div>
     ${stats(progress, formatDate(start) + " – " + formatDate(today()))}
-    ${comparison(progress.done, results(plannerState, add(start, -span), add(start, -1)).done, "Previous " + span + " days")}
+    ${comparison(progress.done, results(plannerState, addDays(start, -span), addDays(start, -1)).done, "Previous " + span + " days")}
     <section class="panel plot"><h3>Routines done</h3><div class="columns ${span === 28 ? "dense" : ""}">
-    ${span === 28 ? values.map((localItem) => `<i aria-hidden="true" style="height:${4 + (76 * localItem) / maximum}px"></i>`).join("") : values.map((localItem, index) => actionButton("dateFromHistory", `<i style="height:${4 + (76 * localItem) / maximum}px">${span === 7 && localItem ? `<b>${localItem}</b>` : ""}</i>${span === 7 ? week[date(dates[index]).getDay()] : ""}`, "", dates[index], formatDate(dates[index]) + " · " + localItem + " done")).join("")}</div>
+    ${span === 28 ? values.map((localItem) => `<i aria-hidden="true" style="height:${4 + (76 * localItem) / maximum}px"></i>`).join("") : values.map((localItem, index) => actionButton("dateFromHistory", `<i style="height:${4 + (76 * localItem) / maximum}px">${span === 7 && localItem ? `<b>${localItem}</b>` : ""}</i>${span === 7 ? week[parseCalendarDate(dates[index]).getDay()] : ""}`, "", dates[index], formatDate(dates[index]) + " · " + localItem + " done")).join("")}</div>
     ${
       span === 28
         ? line(supportingText(formatDate(start)), supportingText("Today")) +

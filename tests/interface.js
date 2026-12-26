@@ -293,7 +293,7 @@ const { launch } = require("./browser");
     assert.equal(await value("window.requestCount"), 1);
     assert.ok(await element(".coach [data-act=permission]").isVisible());
     await value(
-      "plannerState.coach=plannerState.tasks[0].id;plannerState.tasks[0].repeat='once';plannerState.tasks[0].start=add(today(),-2);render()",
+      "plannerState.coach=plannerState.tasks[0].id;plannerState.tasks[0].repeat='once';plannerState.tasks[0].start=addDays(today(),-2);render()",
     );
     assert.doesNotMatch(await element(".coach").textContent(), /Monday|Next on/);
     await value("localStorage.clear()");

@@ -9,17 +9,17 @@ const {
   revise,
   results,
   validBackup,
-  add,
+  addDays,
   daysBetween,
   monday,
   today,
 } = require("../app/assets/model.js");
 test("Monday spans Sunday, leap year and DST", () => {
   assert.equal(monday("2026-12-27"), "2026-12-21");
-  assert.equal(add("2024-03-01", -1), "2024-02-29");
+  assert.equal(addDays("2024-03-01", -1), "2024-02-29");
   assert.equal(daysBetween("2026-03-06", "2026-03-10"), 4);
   assert.equal(daysBetween("2026-10-30", "2026-11-03"), 4);
-  assert.equal(add("2026-12-31", 1), "2027-01-01");
+  assert.equal(addDays("2026-12-31", 1), "2027-01-01");
 });
 test("interval and inclusive limits across DST", () => {
   let routine = {
@@ -115,15 +115,15 @@ test("area check-ins, small wins, skips, active focus and overrides", () => {
   assert.equal(results(plannerData, calendarDay, calendarDay).done, 1);
   assert.equal(results(plannerData, calendarDay, calendarDay, items[1].area).small, 1);
   assert.equal(results(plannerData, calendarDay, calendarDay, "work").done, 0);
-  assert.equal(schedule(plannerData, add(calendarDay, 1))[0].title, items[0].title);
+  assert.equal(schedule(plannerData, addDays(calendarDay, 1))[0].title, items[0].title);
   assert.ok(validBackup(plannerData));
 });
 test("versioned edits protect earlier schedules and completed identities", () => {
   let plannerData = initial(true),
     calendarDay = today(),
-    verticalPosition = add(calendarDay, -1);
+    yesterday = addDays(calendarDay, -1);
   let routine = {
-    ...task("home", verticalPosition),
+    ...task("home", yesterday),
     title: "Dishes",
   };
   plannerData.tasks.push(routine);
@@ -141,9 +141,9 @@ test("versioned edits protect earlier schedules and completed identities", () =>
     ...plannerData.tasks[0],
     archived: true,
   });
-  assert.equal(schedule(plannerData, verticalPosition)[0].title, "Dishes");
+  assert.equal(schedule(plannerData, yesterday)[0].title, "Dishes");
   assert.equal(schedule(plannerData, calendarDay)[0].area, "home");
-  assert.equal(schedule(plannerData, add(calendarDay, 1)).length, 0);
+  assert.equal(schedule(plannerData, addDays(calendarDay, 1)).length, 0);
   assert.ok(validBackup(plannerData));
 });
 test("reject invalid imports without changing state", () => {

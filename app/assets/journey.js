@@ -1164,9 +1164,9 @@ const JourneyView = (() => {
       const wins = attest?.checked
         ? document.querySelectorAll('[name="achievement"]:checked:not(:disabled)').length
         : 0;
-      const add = findElement('[data-act="jrAccept"]');
-      add.disabled = !selectionCount;
-      add.textContent = selectionCount
+      const acceptButton = findElement('[data-act="jrAccept"]');
+      acceptButton.disabled = !selectionCount;
+      acceptButton.textContent = selectionCount
         ? "Add " + count(selectionCount, "path") + (wins ? " · " + count(wins, "achievement") : " · all open")
         : "No new paths selected";
     };
