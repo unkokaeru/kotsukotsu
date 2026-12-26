@@ -1,6 +1,6 @@
-param([string]$PlayId="app.kotsukotsu.planner")
+param([string]$PlayIdentifier="app.kotsukotsu.planner")
 $ErrorActionPreference='Stop'
-if ($PlayId -notmatch '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$' -or $PlayId -eq 'app.kotsukotsu'){throw 'Choose a distinct, valid Play application ID'}
+if ($PlayIdentifier -notmatch '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$' -or $PlayIdentifier -eq 'app.kotsukotsu'){throw 'Choose a distinct, valid Play application ID'}
 . "$PSScriptRoot/build.ps1"
 $bundleTool=".tools/bundletool.jar"
 if(!(Test-Path $bundleTool)){
@@ -9,7 +9,7 @@ if(!(Test-Path $bundleTool)){
 if ((Get-FileHash $bundleTool).Hash -ne 'A099CFA1543F55593BC2ED16A70A7C67FE54B1747BB7301F37FDFD6D91028E29'){throw "Unexpected bundletool digest"}
 $base="$work/module"
 New-Item -ItemType Directory "$base/manifest","$base/dex" -Force | Out-Null
-Invoke-BuildCommand "$bt/aapt2.exe" link --proto-format --rename-manifest-package $PlayId -I $android --manifest $manifest -A app/assets -o "$work/module.apk" "$work/res.zip"
+Invoke-BuildCommand "$buildTools/aapt2.exe" link --proto-format --rename-manifest-package $PlayIdentifier -I $android --manifest $manifest -A app/assets -o "$work/module.apk" "$work/res.zip"
 Invoke-BuildCommand tar.exe -xf "$work/module.apk" -C $base --exclude AndroidManifest.xml
 Invoke-BuildCommand tar.exe -xf "$work/module.apk" -C "$base/manifest" AndroidManifest.xml
 Copy-Item "$work/classes.dex" "$base/dex/classes.dex"
@@ -22,9 +22,9 @@ try {
     if(!(Test-Path $upload)){
         if((Test-Path $secret) -or (Test-Path $bundle)){throw 'Missing upload key. Restore it before rebuilding.'}
         $bytes=New-Object byte[] 36
-        $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
-        $rng.GetBytes($bytes)
-        $rng.Dispose()
+        $randomNumberGenerator=[Security.Cryptography.RandomNumberGenerator]::Create()
+        $randomNumberGenerator.GetBytes($bytes)
+        $randomNumberGenerator.Dispose()
         $env:KOTSU_PASS=[Convert]::ToBase64String($bytes)
         ConvertTo-SecureString -String $env:KOTSU_PASS -AsPlainText -Force | Export-Clixml -Path $secret
         Invoke-BuildCommand keytool.exe -genkeypair -storetype PKCS12 -keystore $upload '-storepass:env' KOTSU_PASS '-keypass:env' KOTSU_PASS -alias upload -keyalg RSA -keysize 4096 -validity 15000 -dname 'CN=Kotsukotsu Upload'
@@ -41,9 +41,9 @@ Invoke-BuildCommand java.exe -jar $bundleTool validate "--bundle=$work/signed.aa
 # Derive the installable test APK from this exact bundle. Only Play can sign the production APK.
 Invoke-BuildCommand java.exe -jar $bundleTool build-apks "--bundle=$work/signed.aab" "--output=$work/verify.apks" --mode=universal "--ks=$key" --ks-key-alias=kotsu --ks-pass=pass:android
 Invoke-BuildCommand tar.exe -xf "$work/verify.apks" -C $work universal.apk
-Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" verify "$work/universal.apk"
+Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" verify "$work/universal.apk"
 Copy-Item "$work/universal.apk" .tools/play-test.apk
 Copy-Item "$work/signed.aab" $bundle
-Get-FileHash $apk,$bundle | ForEach-Object { $_.Hash.ToLower()+'  '+[IO.Path]::GetFileName($_.Path) } | Set-Content -Encoding ascii dist/SHA256.txt
+Get-FileHash $applicationPackage,$bundle | ForEach-Object { $_.Hash.ToLower()+'  '+[IO.Path]::GetFileName($_.Path) } | Set-Content -Encoding ascii dist/SHA256.txt
 Get-Content dist/SHA256.txt
 

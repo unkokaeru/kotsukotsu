@@ -10,9 +10,9 @@ foreach($name in @('kotsukotsu.aab','kotsukotsu.apk')){
     $sum=(Get-FileHash "dist/$name").Hash.ToLower()
     if((Get-Content dist/SHA256.txt) -notcontains "$sum  $name"){throw 'Rerun play.ps1 to update stale checksums.'}
 }
-$zip='dist/kotsukotsu-play-kit.zip'
-tar.exe -a -cf $zip @items
+$archive='dist/kotsukotsu-play-kit.zip'
+tar.exe -a -cf $archive @items
 if($LASTEXITCODE){throw 'Could not package kit'}
-$contents=tar.exe -tf $zip
+$contents=tar.exe -tf $archive
 if($LASTEXITCODE -or (Compare-Object $contents $items)){throw 'Unexpected kit contents'}
-Write-Output "Packaged $($items.Count) files in $zip"
+Write-Output "Packaged $($items.Count) files in $archive"

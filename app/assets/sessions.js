@@ -1,52 +1,99 @@
 "use strict";
-function saveHeld(f){
-    const log=S.logs[f.key]??={};
-    log.held={duration:f.duration,left:Math.min(f.duration,remaining(f))};
-    if(S.focus?.key===f.key)S.focus=null;
+
+function saveHeld(focusSession) {
+  const log = (plannerState.logs[focusSession.key] ??= {});
+  log.held = {
+    duration: focusSession.duration,
+    left: Math.min(focusSession.duration, remaining(focusSession)),
+  };
+  if (plannerState.focus?.key === focusSession.key) plannerState.focus = null;
 }
-function holdTask(k){
-    const t=get(k);
-    if(!t||closed(t.log)||t.log.held)return;
-    const duration=t.minutes*60000;
-    saveHeld(S.focus?.key===k?S.focus:{key:k,duration,left:duration,end:0});
-    go("today");commit("Paused. Find it under Set aside.");
+function holdTask(taskKey) {
+  const routine = get(taskKey);
+  if (!routine || closed(routine.log) || routine.log.held) return;
+  const duration = routine.minutes * 60000;
+  saveHeld(
+    plannerState.focus?.key === taskKey
+      ? plannerState.focus
+      : {
+          key: taskKey,
+          duration,
+          left: duration,
+          end: 0,
+        },
+  );
+  go("today");
+  commit("Paused. Find it under Set aside.");
 }
-function heldList(){
-    const held=Object.entries(S.logs).filter(([,l])=>l.held).map(([k])=>get(k)).filter(Boolean);
-    if(!held.length)return "";
-    return `<section class="held"><h3 class="section">Set aside · ${held.length}</h3><div class="list">${held.map(t=>{
-        const f=t.log.held;
-        const time=S.settings.hideTimer?"Paused":f.left?Math.ceil(f.left/60000)+" min left":"Review session";
-        return `<div class="heldRow">${btn("detail",`<div class="grow"><b>${esc(t.title)}</b>${sub((t.date===today()?"":fmt(t.date)+" · ")+time)}</div>`,"itemMain",t.key)}${btn("start",f.left?"Resume":"Review","soft",t.key,"Resume "+t.title)}</div>`;
-    }).join("")}</div></section>`;
+function heldList() {
+  const held = Object.entries(plannerState.logs)
+    .filter(([, checkIn]) => checkIn.held)
+    .map(([taskKey]) => get(taskKey))
+    .filter(Boolean);
+  if (!held.length) return "";
+  return `<section class="held"><h3 class="section">Set aside · ${held.length}</h3><div class="list">${held
+    .map((routine) => {
+      const focusSession = routine.log.held;
+      const time = plannerState.settings.hideTimer
+        ? "Paused"
+        : focusSession.left
+          ? Math.ceil(focusSession.left / 60000) + " min left"
+          : "Review session";
+      return `<div class="heldRow">${actionButton("detail", `<div class="grow"><b>${escapeMarkup(routine.title)}</b>${supportingText((routine.date === today() ? "" : formatDate(routine.date) + " · ") + time)}</div>`, "itemMain", routine.key)}${actionButton("start", focusSession.left ? "Resume" : "Review", "soft", routine.key, "Resume " + routine.title)}</div>`;
+    })
+    .join("")}</div></section>`;
 }
-function finishReview(){
-    const f=S.focus,t=get(f?.key);
-    if(!t)return;
-    const left=Math.min(remaining(f),f.duration);
-    const small=t.mini?btn("tiny","I did the small version","soft wide",t.key)+sub(esc(t.mini)):"";
-    const steps=t.steps.length?sub((t.log.steps||[]).length+" of "+t.steps.length+" steps checked"):"";
-    modalView("outcome",left?"Finish session":"Time’s up",`<div class="outcome">
-        <div class="feature">${badge(area(t.area).icon)}<div class="grow"><h3>${esc(t.title)}</h3>${steps}</div></div>
+function finishReview() {
+  const focusSession = plannerState.focus,
+    routine = get(focusSession?.key);
+  if (!routine) return;
+  const left = Math.min(remaining(focusSession), focusSession.duration);
+  const small = routine.mini
+    ? actionButton("tiny", "I did the small version", "soft wide", routine.key) +
+      supportingText(escapeMarkup(routine.mini))
+    : "";
+  const steps = routine.steps.length
+    ? supportingText((routine.log.steps || []).length + " of " + routine.steps.length + " steps checked")
+    : "";
+  modalView(
+    "outcome",
+    left ? "Finish session" : "Time’s up",
+    `<div class="outcome">
+        <div class="feature">${badge(area(routine.area).icon)}<div class="grow"><h3>${escapeMarkup(routine.title)}</h3>${steps}</div></div>
         <h2>Did you finish?</h2>
-        <p>${left?"The timer is paused. ":""}Your checked steps are saved.</p>
-        ${btn("completeSession","Yes, mark it done","primary wide",t.key)}${small}
-        ${btn("stop","Not yet · leave it open","outline wide")}
-        ${left?btn("holdTask","Pause & set aside","soft wide",t.key)+btn("continueSession","Keep going","text wide"):btn("extend","Keep going for 5 min","soft wide")}
-        </div>`);
-    if(f.end&&left){
-        f.end=0;f.left=left;
-        if(!commit())closeView();
-    }
+        <p>${left ? "The timer is paused. " : ""}Your checked steps are saved.</p>
+        ${actionButton("completeSession", "Yes, mark it done", "primary wide", routine.key)}${small}
+        ${actionButton("stop", "Not yet · leave it open", "outline wide")}
+        ${left ? actionButton("holdTask", "Pause & set aside", "soft wide", routine.key) + actionButton("continueSession", "Keep going", "text wide") : actionButton("extend", "Keep going for 5 min", "soft wide")}
+        </div>`,
+  );
+  if (focusSession.end && left) {
+    focusSession.end = 0;
+    focusSession.left = left;
+    if (!commit()) closeView();
+  }
 }
-function switchToTask(k,force,short){
-    const t=get(k);
-    if(!t||closed(t.log)||t.date>today())return;
-    if(S.focus?.key===k)return showFocus();
-    if(S.focus&&!force)return ask("Switch focus?","Your current task will wait under Set aside with its timer and steps saved.",short?"switchShort":"switch",k,"Pause & switch");
-    if(S.focus)saveHeld(S.focus);
-    const saved=t.log.held,duration=saved?.duration||(short?2:t.minutes)*60000;
-    if(saved)delete t.log.held;
-    S.focus={key:k,duration,end:Date.now()+(saved?.left??duration),left:0};
-    if(commit())showFocus();
+function switchToTask(taskKey, { force = false, short = false } = {}) {
+  const routine = get(taskKey);
+  if (!routine || closed(routine.log) || routine.date > today()) return;
+  if (plannerState.focus?.key === taskKey) return showFocus();
+  if (plannerState.focus && !force)
+    return ask(
+      "Switch focus?",
+      "Your current task will wait under Set aside with its timer and steps saved.",
+      short ? "switchShort" : "switch",
+      taskKey,
+      "Pause & switch",
+    );
+  if (plannerState.focus) saveHeld(plannerState.focus);
+  const saved = routine.log.held,
+    duration = saved?.duration || (short ? 2 : routine.minutes) * 60000;
+  if (saved) delete routine.log.held;
+  plannerState.focus = {
+    key: taskKey,
+    duration,
+    end: Date.now() + (saved?.left ?? duration),
+    left: 0,
+  };
+  if (commit()) showFocus();
 }

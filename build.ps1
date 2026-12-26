@@ -1,22 +1,22 @@
-param([switch]$Release,[switch]$Personal,[switch]$UseInstalledSdk,[switch]$DisposableKey)
+param([switch]$Release,[switch]$Personal,[switch]$UseInstalledAndroidTools,[switch]$DisposableKey)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-function Get-BuildTool($Name, $Url) {
-    $dir = ".tools/$Name"
-    if(!(Test-Path $dir)){
+function Get-BuildTool($Name, $downloadAddress) {
+    $directory = ".tools/$Name"
+    if(!(Test-Path $directory)){
         New-Item -ItemType Directory -Force .tools | Out-Null
-        curl.exe -fsSL --retry 3 $Url -o "$dir.zip"
+        curl.exe -fsSL --retry 3 $downloadAddress -o "$directory.zip"
         if ($LASTEXITCODE) { throw "Download failed for $Name" }
-        New-Item -ItemType Directory -Force "$dir.tmp" | Out-Null
-        tar.exe -xf "$dir.zip" -C "$dir.tmp"
+        New-Item -ItemType Directory -Force "$directory.tmp" | Out-Null
+        tar.exe -xf "$directory.zip" -C "$directory.tmp"
         if ($LASTEXITCODE) { throw "Extraction failed for $Name" }
-        Rename-Item -LiteralPath "$dir.tmp" -NewName $Name
+        Rename-Item -LiteralPath "$directory.tmp" -NewName $Name
     }
 }
-if($UseInstalledSdk){
-    $bt=Join-Path $env:ANDROID_HOME 'build-tools/36.0.0'
+if($UseInstalledAndroidTools){
+    $buildTools=Join-Path $env:ANDROID_HOME 'build-tools/36.0.0'
     $android=Join-Path $env:ANDROID_HOME 'platforms/android-36/android.jar'
-    if(!(Test-Path "$bt/aapt2.exe") -or !(Test-Path $android)){throw 'Install Android Platform 36 and Build Tools 36.0.0 first'}
+    if(!(Test-Path "$buildTools/aapt2.exe") -or !(Test-Path $android)){throw 'Install Android Platform 36 and Build Tools 36.0.0 first'}
     if($env:JAVA_HOME_17_X64){$env:JAVA_HOME=$env:JAVA_HOME_17_X64}
     $env:Path="$env:JAVA_HOME\bin;$env:Path"
 }else{
@@ -25,46 +25,46 @@ Get-BuildTool 'tools' 'https://dl.google.com/android/repository/build-tools_r36_
 Get-BuildTool 'jdk' 'https://corretto.aws/downloads/latest/amazon-corretto-17-x64-windows-jdk.zip'
 $env:JAVA_HOME = (Get-ChildItem .tools/jdk -Directory | Select-Object -First 1).FullName
 $env:Path="$env:JAVA_HOME\bin;$env:Path"
-$bt = (Get-ChildItem .tools/tools -Directory | Select-Object -First 1).FullName
+$buildTools = (Get-ChildItem .tools/tools -Directory | Select-Object -First 1).FullName
 $android = (Resolve-Path .tools/platform/android-36/android.jar).Path
 }
 $work = "build/$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force "$work/classes","$work/gen",dist,.signing | Out-Null
-function Invoke-BuildCommand($Exe) {
-    & $Exe @args
-    if ($LASTEXITCODE) { throw "$Exe failed with exit code $LASTEXITCODE" }
+function Invoke-BuildCommand($executable) {
+    & $executable @args
+    if ($LASTEXITCODE) { throw "$executable failed with exit code $LASTEXITCODE" }
 }
-Invoke-BuildCommand "$bt/aapt2.exe" compile --dir app/resources -o "$work/res.zip"
+Invoke-BuildCommand "$buildTools/aapt2.exe" compile --dir app/resources -o "$work/res.zip"
 $manifest = 'app/AndroidManifest.xml'
-$apk = 'dist/kotsukotsu.apk'
+$applicationPackage = 'dist/kotsukotsu.apk'
 $localManifest="$work/AndroidManifest.xml"
 $source=(Get-Content -Raw -LiteralPath $manifest).Replace('android:label="kotsukotsu"','android:label="kotsukotsu test"')
 $assets='app/assets'
-$linkArgs=@()
+$linkArguments=@()
 if($Release -or $Personal){
     New-Item -ItemType Directory -Force dist/release | Out-Null
-    $apk=if($Personal){'dist/kotsukotsu-fresh.apk'}else{'dist/release/kotsukotsu.apk'}
+    $applicationPackage=if($Personal){'dist/kotsukotsu-fresh.apk'}else{'dist/release/kotsukotsu.apk'}
     $source=Get-Content -Raw -LiteralPath $manifest
-    $linkArgs=@('--rename-manifest-package','app.kotsukotsu.personal')
+    $linkArguments=@('--rename-manifest-package','app.kotsukotsu.personal')
 }
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot $localManifest), $source, [Text.UTF8Encoding]::new($false))
-Invoke-BuildCommand "$bt/aapt2.exe" link -I $android --manifest $localManifest @linkArgs --java "$work/gen" -A $assets -o "$work/base.apk" "$work/res.zip"
+Invoke-BuildCommand "$buildTools/aapt2.exe" link -I $android --manifest $localManifest @linkArgs --java "$work/gen" -A $assets -o "$work/base.apk" "$work/res.zip"
 $sources = (Get-ChildItem app/source,"$work/gen" -Filter *.java -Recurse).FullName
-Invoke-BuildCommand javac.exe -encoding UTF-8 -source 8 -target 8 '-Xlint:-options' -bootclasspath "$android;$bt/core-lambda-stubs.jar" -d "$work/classes" @sources
+Invoke-BuildCommand javac.exe -encoding UTF-8 -source 8 -target 8 '-Xlint:-options' -bootclasspath "$android;$buildTools/core-lambda-stubs.jar" -d "$work/classes" @sources
 Invoke-BuildCommand jar.exe cf "$work/classes.jar" -C "$work/classes" .
-Invoke-BuildCommand java.exe -cp "$bt/lib/d8.jar" com.android.tools.r8.D8 --lib $android --min-api 28 --output $work "$work/classes.jar"
+Invoke-BuildCommand java.exe -cp "$buildTools/lib/d8.jar" com.android.tools.r8.D8 --lib $android --min-api 28 --output $work "$work/classes.jar"
 Invoke-BuildCommand jar.exe uf "$work/base.apk" -C $work classes.dex
-Invoke-BuildCommand "$bt/zipalign.exe" -f -p 4 "$work/base.apk" "$work/aligned.apk"
+Invoke-BuildCommand "$buildTools/zipalign.exe" -f -p 4 "$work/base.apk" "$work/aligned.apk"
 $key = if($DisposableKey){"$work/disposable.jks"}else{'.signing/prototype.jks'}
-if($DisposableKey){$apk="$work/disposable.apk"}
+if($DisposableKey){$applicationPackage="$work/disposable.apk"}
 if(!(Test-Path $key)){
     if(($Release -or $Personal) -and !$DisposableKey){throw 'Restore .signing/prototype.jks before building an update. Use -DisposableKey only on a clean checkout for isolated testing.'}
     Invoke-BuildCommand keytool.exe -genkeypair -keystore $key -storepass android -keypass android -alias kotsu -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Kotsukotsu Local Prototype'
 }
-Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" sign --ks $key --ks-pass pass:android --out $apk "$work/aligned.apk"
-Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" verify --verbose $apk
+Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" sign --ks $key --ks-pass pass:android --out $applicationPackage "$work/aligned.apk"
+Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" verify --verbose $applicationPackage
 if(($Release -or $Personal) -and !$DisposableKey){
-    $cert=Invoke-BuildCommand java.exe -jar "$bt/lib/apksigner.jar" verify --print-certs $apk
-    if(($cert -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw "Wrong signing certificate for this release"}
+    $certificate=Invoke-BuildCommand java.exe -jar "$buildTools/lib/apksigner.jar" verify --print-certs $applicationPackage
+    if(($certificate -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw "Wrong signing certificate for this release"}
 }
-Get-FileHash $apk -Algorithm SHA256 | Format-List
+Get-FileHash $applicationPackage -Algorithm SHA256 | Format-List

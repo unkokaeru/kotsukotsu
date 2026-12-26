@@ -111,8 +111,8 @@ final class PlanCard {
       .atZone(zone)
       .toInstant()
       .toEpochMilli();
-    if (daily && !Reminders.quiet(configuration, prompt)) queue.wake(prompt);
-    if (Reminders.quiet(configuration, queue.now)) {
+    if (daily && !RoutineSchedule.quiet(configuration, prompt)) queue.wake(prompt);
+    if (RoutineSchedule.quiet(configuration, queue.now)) {
       notificationManager.cancel(TAG, 2);
       notificationManager.cancel(TAG, 3);
       return;
@@ -146,7 +146,7 @@ final class PlanCard {
         done++;
         continue;
       }
-      if (checkIn.has("held") || !"open".equals(status) || !Reminders.occurs(routine, today)) continue;
+      if (checkIn.has("held") || !"open".equals(status) || !RoutineSchedule.occurs(routine, today)) continue;
       left++;
       String at = checkIn.optString("time", routine.optString("time"));
       // Mirror the stable ordering in model.js choose(). Each band is wider than a day.
@@ -229,7 +229,7 @@ final class PlanCard {
       notificationManager.notify(TAG, 2, notification);
     } else notificationManager.cancel(TAG, 2);
     boolean eligible =
-      daily && done == 0 && focus == null && !queue.nearby && !Reminders.quiet(configuration, prompt);
+      daily && done == 0 && focus == null && !queue.nearby && !RoutineSchedule.quiet(configuration, prompt);
     if (!eligible || queue.now < prompt || queue.now >= prompt + 3600000L) notificationManager.cancel(TAG, 3);
     if (
       eligible &&
