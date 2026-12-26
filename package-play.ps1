@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $items=@('dist/kotsukotsu.aab','dist/upload-certificate.pem','dist/SHA256.txt',
-         'play/Release.md','play/listing.txt','play/privacy.html','play/icon.png','play/feature.png',
+         'play/listing.txt','play/privacy.html','play/icon.png','play/feature.png',
          'play/phone/01-today.png','play/phone/02-focus-step.png','play/phone/03-plan.png',
          'play/phone/04-areas.png','play/phone/05-progress.png','play/phone/06-welcome.png')
 foreach($item in $items){if(!(Test-Path $item -PathType Leaf)){throw "Missing $item"}}

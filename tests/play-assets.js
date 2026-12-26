@@ -28,7 +28,7 @@ function exportPNG(bytes,file,w,h,alpha=false){
         span{letter-spacing:-.023em}</style><main><h1>kotsukotsu</h1><span>One routine at a time.</span></main>`);
         await page.evaluate(()=>document.fonts.ready);
         exportPNG(await page.screenshot(),"feature",1024,500);
-        const cat=fs.readFileSync("app/res/drawable/cat.xml","utf8");
+        const cat=fs.readFileSync("app/resources/drawable/cat.xml","utf8");
         const parts=[...cat.matchAll(/android:fillColor="([^"]+)" android:pathData="([^"]+)"/g)];
         assert.equal(parts.length,4);
         await page.setViewportSize({width:512,height:512});

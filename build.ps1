@@ -34,7 +34,7 @@ function Invoke-BuildCommand($Exe) {
     & $Exe @args
     if ($LASTEXITCODE) { throw "$Exe failed with exit code $LASTEXITCODE" }
 }
-Invoke-BuildCommand "$bt/aapt2.exe" compile --dir app/res -o "$work/res.zip"
+Invoke-BuildCommand "$bt/aapt2.exe" compile --dir app/resources -o "$work/res.zip"
 $manifest = 'app/AndroidManifest.xml'
 $apk = 'dist/kotsukotsu.apk'
 $localManifest="$work/AndroidManifest.xml"
@@ -49,7 +49,7 @@ if($Release -or $Personal){
 }
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot $localManifest), $source, [Text.UTF8Encoding]::new($false))
 Invoke-BuildCommand "$bt/aapt2.exe" link -I $android --manifest $localManifest @linkArgs --java "$work/gen" -A $assets -o "$work/base.apk" "$work/res.zip"
-$sources = (Get-ChildItem app/src,"$work/gen" -Filter *.java -Recurse).FullName
+$sources = (Get-ChildItem app/source,"$work/gen" -Filter *.java -Recurse).FullName
 Invoke-BuildCommand javac.exe -encoding UTF-8 -source 8 -target 8 '-Xlint:-options' -bootclasspath "$android;$bt/core-lambda-stubs.jar" -d "$work/classes" @sources
 Invoke-BuildCommand jar.exe cf "$work/classes.jar" -C "$work/classes" .
 Invoke-BuildCommand java.exe -cp "$bt/lib/d8.jar" com.android.tools.r8.D8 --lib $android --min-api 28 --output $work "$work/classes.jar"
@@ -68,4 +68,3 @@ if(($Release -or $Personal) -and !$DisposableKey){
     if(($cert -join ' ') -notmatch 'certificate SHA-256 digest: be4c2c3ea163cb936b931f9573eb5a51c845e2cfe0f9a8e041721012d560f5b1'){throw "Wrong signing certificate for this release"}
 }
 Get-FileHash $apk -Algorithm SHA256 | Format-List
-
